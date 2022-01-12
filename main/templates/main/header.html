@@ -1,0 +1,88 @@
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <img style="height:35px; max-width: 100%;" src="https://digital.techubique.com/brand/tud-logo-fav.png" alt="TechAlongERP"> | <img style="height:30px; max-width: 100%;" src="/media/imgs/logo2.png" alt="TechAlongERP">
+    </a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+    <ul class="navbar-nav mr-auto">
+      <li class="nav-item active">
+        <a class="nav-link" href="/">HOME</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="">RCC LAYOUT</a>
+      </li>
+
+
+
+      {% if perms.booking_form.view_invoice %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            SALES
+          </a>
+          <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <a class="dropdown-item" href="">INVOICE</a>
+            <a class="dropdown-item" href="">SALE TARGET</a>
+            <a class="dropdown-item" href="">REPORT</a>
+          </div>
+        </li>
+      {% endif %}
+
+
+
+
+
+
+
+
+
+    </ul>
+
+    <div class="my-2 my-lg-0 ">
+       <span class="text-white"> <small>Welcome</small><a href="">{{ user }}</a></span>
+      <a href="" ><button class="btn btn-sm btn-outline-primary" >Logout</button></a>
+    </div>
+  </div>
+    </div>
+</nav>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+
+
+
+<script>
+  $(document).ready(function(){
+    $(window).scroll(function(){
+        if($(window).scrollTop() > 25){
+            $(".navbar").css({"background-color":"black"});
+        }
+        else{
+            $(".navbar").css({"background-color":""});
+        }
+
+    })
+})
+</script>
+
+<script id="notificationr"></script>
+
+<script>
+$("#btn-modal-notify-allow").click(function()
+	{
+		var url = $("#btn-modal-notify-allow").attr("data-url");
+		var nameId = $(this).val();
+		$.ajax({
+					url: url,
+					data: {
+					  'name': nameId
+					},
+					success: function (data) {
+					  $("#notificationr").html(data);
+					}
+			  });
+	});
+</script>

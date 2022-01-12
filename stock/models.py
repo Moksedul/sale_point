@@ -1,6 +1,7 @@
 from django.contrib.auth.models import User
 from django.db import models
-from django.db.models.functions import Now
+
+from django.utils.timezone import now
 
 from setting.models import Product
 
@@ -10,7 +11,7 @@ class StockEntry(models.Model):
     quantity = models.FloatField()
     buying_rate = models.FloatField()
     min_sale_rate = models.FloatField()
-    date_added = models.DateField(default=Now)
+    date_added = models.DateField(default=now)
     added_by = models.ForeignKey(User, on_delete=models.Empty, null=True, blank=True, related_name='stock_added_by')
     updated_by = models.ForeignKey(User, on_delete=models.Empty, null=True, blank=True, related_name='stock_updated_by')
     time_updated = models.DateTimeField(auto_now=True)

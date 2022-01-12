@@ -1,0 +1,34 @@
+{% load static %}
+<style>
+.float{
+	position:fixed;
+	width:40px;
+	height:40px;
+	top:100px;
+	left:40px;
+	color: white;
+	background-color: #090b26;
+	border-radius:50px;
+	text-align:center;
+	z-index: 100;
+	cursor: pointer;
+}
+
+.float:hover{
+    background-color: #633995;
+}
+
+.my-float{
+	margin-top:13px;
+}
+
+ :root{
+  --color: #f0f;
+}
+.shadow {
+  box-shadow: 0px 0px 10px 5px var(--color)!important;
+}
+</style>
+<div id="print" class="float shadow">
+<div class="my-float"><img style="width: 1.2em; height:1.2em;" src="{% static 'main/print.ico' %}"></div>
+</div>
