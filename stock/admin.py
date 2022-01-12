@@ -1,3 +1,6 @@
 from django.contrib import admin
 
-# Register your models here.
+from stock.models import StockEntry, StockInventory
+
+admin.site.register(StockEntry)
+admin.site.register(StockInventory)
