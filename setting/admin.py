@@ -1,0 +1,8 @@
+from django.contrib import admin
+
+from setting.models import *
+
+admin.site.register(Product)
+admin.site.register(Unit)
+admin.site.register(Currency)
+
