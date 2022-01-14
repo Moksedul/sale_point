@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.urls import reverse
 
 from django.utils.timezone import now
 
@@ -17,13 +18,40 @@ class StockEntry(models.Model):
     time_updated = models.DateTimeField(auto_now=True)
     time_stamp = models.DateTimeField(auto_now_add=True)
 
+    __pev_qty = None
+
     def __str__(self):
         return str(self.product) + '-' + str(self.pk)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__pev_qty = self.quantity
+
+    def save(self, *args, **kwargs):
+        inventory = StockInventory.objects.get(product=self.product)
+        if self.quantity != self.__pev_qty:
+            inventory.available_quantity += self.quantity
+            inventory.buy_quantity += self.quantity
+            inventory.save()
+        super(StockEntry, self).save(*args, **kwargs)
+
+    def delete(self, using=None, keep_parents=False):
+        inventory = StockInventory.objects.get(product=self.product)
+        inventory.available_quantity -= self.quantity
+        inventory.buy_quantity -= self.quantity
+        inventory.save()
+        super(StockEntry, self).delete()
+
+    @staticmethod
+    def get_absolute_url():
+        return reverse('stock-list')
+
 
 class StockInventory(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    quantity = models.FloatField()
+    product = models.OneToOneField(Product, on_delete=models.CASCADE)
+    buy_quantity = models.FloatField(default=0)
+    sold_quantity = models.FloatField(default=0)
+    available_quantity = models.FloatField(default=0)
     time_stamp = models.DateTimeField(auto_now_add=True)
     time_updated = models.DateTimeField(auto_now=True)
 

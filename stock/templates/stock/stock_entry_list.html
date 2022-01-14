@@ -1,0 +1,85 @@
+{% extends 'main/base.html' %}
+{% load tu_extra %}
+{% load static %}
+{% block content %}
+	<form method="GET" id="search">
+		<div class="form-row">
+				<div class="form-group col-md-2">
+					<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'new-stock-entry' %}">New Entry</a>
+				</div>
+                <div class="form-group col-md-3">
+					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
+						<option selected>{{ product_selected }}</option>
+						  {% for product in products %}
+						<option>{{ product }}</option>
+						  {% endfor %}
+					  </select>
+            	</div>
+				<div class="col-md-2">
+					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
+					<a href="{% url 'stock-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
+				</div>
+			</div>
+        </form>
+	<div class="card card-body">
+	<div class="text-center form-title">{{tittle}}</div>
+		<div class="table-container infinite-trigger">
+			<table id="myTable" class="table table-sm table-striped table-bordered">
+				<tr>
+					<th>SL</th>
+					<th>Product Name</th>
+					<th>QTY</th>
+					<th>Buy Rate</th>
+					<th>MSR</th>
+					<th>Date</th>
+					{% if user.is_superuser %}
+					<th>Added By</th>
+					<th>Added Time</th>
+					{% endif %}
+					<th>Controls</th>
+				</tr>
+				<tbody class="infinite-container">
+				{% for object in objects %}
+					<tr class="infinite-item">
+						<td>{{ object.id }}</td>
+						<td>{{ object.product }}</td>
+						<td>{{ object.quantity }} {{ object.product.unit }}</td>
+						<td>{{ object.buying_rate }} {{ object.product.currency }}</td>
+						<td>{{ object.min_sale_rate }} {{ object.product.currency }}</td>
+						<td>{{ object.date_added|date:"d-m-y" }}</td>
+						{% if user.is_superuser %}
+						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>
+						<td>{{object.time_stamp}}</td>
+						{% endif %}
+						<td>
+							<a class="" href="#">&#128195;</a>
+							{% if perms.stock.change_stockentry %}
+							|<a class="" href="{% url 'update-stock-entry' object.id %}"><i class="fa fa-edit"></i></a>
+							{% endif %}
+							{% if perms.stock.delete_stockentry %}
+							|<a class="" href="{% url 'delete-stock-entry' object.id %}"><i class="fa fa-trash"></i></a>
+							{% endif %}
+						</td>
+					</tr>
+				{% endfor %}
+				</tbody>
+
+			</table>
+		</div>
+		<span>{% include 'main/pagination.html' %}</span>
+	</div>
+
+
+
+<!-- search options function-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+<!--for infinite scrolling-->
+<script type="text/javascript" src="{% static 'main/js/jquery.waypoints.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'main/js/infinite.min.js' %}"></script>
+<!--this file also includes responsive container height-calculator -->
+<script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
+<!--for infinite scrolling-->
+
+
+{% endblock content %}

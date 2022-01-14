@@ -1,3 +1,111 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
+from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 
-# Create your views here.
+from sale.forms import OrderForm
+from sale.models import Order
+from setting.models import Product
+from stock.models import StockInventory, StockEntry
+
+
+class OrderList(LoginRequiredMixin, ListView):
+    model = Order
+    template_name = 'sale/order_list.html'
+    context_object_name = 'objects'
+    ordering = '-id'
+    paginate_by = 10
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        products = Product.objects.all()
+
+        product_contains = self.request.GET.get('product')
+        if product_contains is None:
+            product_contains = 'Select Product'
+
+        context['products'] = products
+        context['product_selected'] = product_contains
+        context['tittle'] = 'Order List'
+        return context
+
+    def get_queryset(self):
+        orders = Order.objects.all().order_by('-id')
+        product_contains = self.request.GET.get('product')
+
+        if product_contains != 'Select Product' and product_contains is not None:
+            product = Product.objects.get(product_name=product_contains)
+            orders = orders.filter(product=product)
+
+        return orders
+
+
+class OrderCreate(LoginRequiredMixin, CreateView):
+    form_class = OrderForm
+    template_name = 'sale/order_form.html'
+
+    def form_valid(self, form):
+        stock_entry = StockEntry.objects.filter(product=form.instance.product).last()
+        form.instance.buy_rate = stock_entry.buying_rate
+        form.instance.added_by = self.request.user
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_name'] = 'New Order'
+        context['button_name'] = 'Save'
+        context['tittle'] = 'New Order | Sale Point'
+        return context
+
+
+class OrderUpdate(LoginRequiredMixin, UpdateView):
+    model = Order
+    form_class = OrderForm
+    template_name = 'sale/order_form.html'
+
+    def form_valid(self, form):
+        if not form.instance.added_by:
+            form.instance.added_by = self.request.user
+        form.instance.updated_by = self.request.user
+        stock_entry = StockEntry.objects.filter(product=form.instance.product).last()
+        form.instance.buy_rate = stock_entry.buying_rate
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_name'] = 'Update Order'
+        context['button_name'] = 'Update'
+        context['tittle'] = 'Update Order | Sale Point'
+        return context
+
+
+class OrderDelete(LoginRequiredMixin, DeleteView):
+    model = Order
+    template_name = 'main/confirm_delete.html'
+    success_url = '/order_list'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['object_name'] = 'Order'
+        context['tittle'] = 'Order Delete'
+        context['cancel_url'] = '/order_list'
+        return context
+
+
+def load_pre_order_info(request):
+    product_id = request.GET.get('product')
+
+    try:
+        stock_entry = StockEntry.objects.filter(product_id=product_id).last()
+    except:
+        stock_entry = None
+
+    try:
+        inventory = StockInventory.objects.get(product_id=product_id)
+    except:
+        inventory = None
+
+    context = {
+        'stock_entry': stock_entry,
+        'inventory': inventory,
+    }
+    return render(request, 'sale/order_pre_info.html', context)

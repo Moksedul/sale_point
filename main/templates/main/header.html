@@ -1,88 +1,147 @@
-<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-  <div class="container">
-    <a class="navbar-brand" href="/">
-      <img style="height:35px; max-width: 100%;" src="https://digital.techubique.com/brand/tud-logo-fav.png" alt="TechAlongERP"> | <img style="height:30px; max-width: 100%;" src="/media/imgs/logo2.png" alt="TechAlongERP">
-    </a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
+  <a id="show-sidebar" class="btn btn-sm btn-dark" href="#">
+    <i class="fas fa-bars"></i>
+  </a>
+  <nav id="sidebar" class="sidebar-wrapper">
+    <div class="sidebar-content">
+      <div class="sidebar-brand">
+        <a href="#">Zuri Pavilion|Sale Point</a>
+        <div id="close-sidebar">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="sidebar-header">
+        <div class="user-pic">
+          <img class="img-responsive img-rounded" src="/media/default.jpg"
+            alt="User picture">
+        </div>
+        <div class="user-info">
+          <span class="user-name">{{user.first_name}}
+            <strong>{{user.last_name}}</strong>
+          </span>
+          <span class="user-role">
+            {% if user.is_staff and user.is_superuser%}
+            Admin
+            {% elif user.is_staff %}
+            Staff
+            {% else %}
+            Member
+            {% endif %}
 
-  <div class="collapse navbar-collapse" id="navbarSupportedContent">
-    <ul class="navbar-nav mr-auto">
-      <li class="nav-item active">
-        <a class="nav-link" href="/">HOME</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="">RCC LAYOUT</a>
-      </li>
-
-
-
-      {% if perms.booking_form.view_invoice %}
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            SALES
-          </a>
-          <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-            <a class="dropdown-item" href="">INVOICE</a>
-            <a class="dropdown-item" href="">SALE TARGET</a>
-            <a class="dropdown-item" href="">REPORT</a>
+          </span>
+          <span class="user-status">
+            <i class="fa fa-circle"></i>
+            <span>
+              {% if user.is_active %}
+                Active
+              {% else %}
+                Inactive
+              {% endif %}
+            </span>
+          </span>
+        </div>
+      </div>
+      <!-- sidebar-header  -->
+      <div class="sidebar-search">
+        <div>
+          <div class="input-group">
+            <input type="text" class="form-control search-menu" placeholder="Search...">
+            <div class="input-group-append">
+              <span class="input-group-text">
+                <i class="fa fa-search" aria-hidden="true"></i>
+              </span>
+            </div>
           </div>
-        </li>
-      {% endif %}
+        </div>
+      </div>
+      <!-- sidebar-search  -->
+      <div class="sidebar-menu">
+        <ul>
+          <li class="header-menu">
+            <span>General</span>
+          </li>
+          <li class="sidebar-dropdown">
+            <a href="{% url 'main-home' %}">
+              <i class="fa fa-tachometer-alt"></i>
+              <span>Dashboard</span>
+              <span class="badge badge-pill badge-warning">New</span>
+            </a>
+            <div class="sidebar-submenu">
+              <ul>
+                <li>
+                  <a href="#">Dashboard 1
+                    <span class="badge badge-pill badge-success">Pro</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#">Dashboard 2</a>
+                </li>
+                <li>
+                  <a href="#">Dashboard 3</a>
+                </li>
+              </ul>
+            </div>
+          </li>
+          <li class="sidebar-dropdown">
+            <a href="#">
+              <i class="far fa-gem"></i>
+              <span>Stock</span>
+              <span class="badge badge-pill badge-danger">{{ new_stock }}</span>
+            </a>
+            <div class="sidebar-submenu">
+              <ul>
+                <li>
+                  <a href="{% url 'product-list' %}">Products</a>
+                </li>
+                <li>
+                  <a href="{% url 'stock-list' %}">
+                    Stock Entry
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'inventory' %}">
+                    Inventory
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </li>
 
+          <li class="sidebar-dropdown">
+            <a href="#">
+              <i class="fa fa-shopping-cart"></i>
+              <span>Sales</span>
+            </a>
+            <div class="sidebar-submenu">
+              <ul>
+                <li>
+                  <a href="{% url 'order-list' %}">Orders</a>
+                </li>
+              </ul>
+            </div>
+          </li>
 
-
-
-
-
-
-
-
-    </ul>
-
-    <div class="my-2 my-lg-0 ">
-       <span class="text-white"> <small>Welcome</small><a href="">{{ user }}</a></span>
-      <a href="{% url 'logout' %}" ><button class="btn btn-sm btn-outline-primary" >Logout</button></a>
+          <li class="header-menu">
+            <span>Extra</span>
+          </li>
+          <li>
+            <a href="#">
+              <i class="fa fa-book"></i>
+              <span>Report</span>
+              <span class="badge badge-pill badge-primary">Beta</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <!-- sidebar-menu  -->
     </div>
-  </div>
+    <!-- sidebar-content  -->
+    <div class="sidebar-footer">
+      <a href="admin/">
+        <i class="fa fa-cog"></i>
+      </a>
+      <a href="{% url 'logout' %}">
+        <i class="fa fa-power-off"></i>
+      </a>
     </div>
-</nav>
-
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
-
-
-
-<script>
-  $(document).ready(function(){
-    $(window).scroll(function(){
-        if($(window).scrollTop() > 25){
-            $(".navbar").css({"background-color":"black"});
-        }
-        else{
-            $(".navbar").css({"background-color":""});
-        }
-
-    })
-})
-</script>
-
-<script id="notificationr"></script>
-
-<script>
-$("#btn-modal-notify-allow").click(function()
-	{
-		var url = $("#btn-modal-notify-allow").attr("data-url");
-		var nameId = $(this).val();
-		$.ajax({
-					url: url,
-					data: {
-					  'name': nameId
-					},
-					success: function (data) {
-					  $("#notificationr").html(data);
-					}
-			  });
-	});
-</script>
+  </nav>
+  <!-- sidebar-wrapper  -->

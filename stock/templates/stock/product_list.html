@@ -1,0 +1,75 @@
+{% extends 'main/base.html' %}
+{% load tu_extra %}
+{% load static %}
+{% block content %}
+	<form method="GET" id="search">
+		<div class="form-row">
+				<div class="form-group col-md-2">
+					<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'add-product' %}">Add Product</a>
+				</div>
+                <div class="form-group col-md-3">
+					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
+						<option selected>{{ product_selected }}</option>
+						  {% for product in products %}
+						<option>{{ product }}</option>
+						  {% endfor %}
+					  </select>
+            	</div>
+				<div class="col-md-2">
+					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
+					<a href="{% url 'stock-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
+				</div>
+			</div>
+        </form>
+	<div class="card card-body">
+	<div class="text-center form-title">{{tittle}}</div>
+		<div class="table-container infinite-trigger">
+			<table id="myTable" class="table table-sm table-striped table-bordered">
+				<tr>
+					<th>SL</th>
+					<th>Product Name</th>
+					<th>Unit</th>
+					<th>Currency</th>
+					<th>Controls</th>
+				</tr>
+				<tbody class="infinite-container">
+				{% for object in objects %}
+					<tr class="infinite-item">
+						<td>{{ object.id }}</td>
+						<td>{{ object.product_name }}</td>
+						<td>{{ object.unit }}</td>
+						<td>{{ object.currency }}</td>
+
+
+						<td>
+							<a class="" href="#">&#128195;</a>
+							{% if perms.setting.change_product %}
+							|<a class="" href="{% url 'update-product' object.id %}"><i class="fa fa-edit"></i></a>
+							{% endif %}
+							{% if perms.setting.delete_product %}
+							|<a class="" href="{% url 'delete-product' object.id %}"><i class="fa fa-trash"></i></a>
+							{% endif %}
+						</td>
+					</tr>
+				{% endfor %}
+				</tbody>
+
+			</table>
+		</div>
+		<span >{% include 'main/pagination.html' %}</span>
+	</div>
+
+
+
+<!-- search options function-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+<!--for infinite scrolling-->
+<script type="text/javascript" src="{% static 'main/js/jquery.waypoints.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'main/js/infinite.min.js' %}"></script>
+<!--this file also includes responsive container height-calculator -->
+<script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
+<!--for infinite scrolling-->
+
+
+{% endblock content %}

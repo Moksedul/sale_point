@@ -2,14 +2,18 @@ from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.contrib import admin
 from django.urls import path, include
+from django.views.i18n import JavaScriptCatalog
 
 from sale_point import settings
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('main.urls')),
+    path('', include('stock.urls')),
+    path('', include('sale.urls')),
     path('login/', auth_views.LoginView.as_view(template_name='main/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('jsi18n/', JavaScriptCatalog.as_view(), name='javascript-catalog'),  # for date time wizards
 ]
 
 if settings.DEBUG:

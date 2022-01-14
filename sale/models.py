@@ -1,8 +1,10 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.urls import reverse
 from django.utils.timezone import now
 
 from setting.models import Product
+from stock.models import StockInventory
 
 
 class Order(models.Model):
@@ -12,7 +14,7 @@ class Order(models.Model):
     product = models.ForeignKey(Product, on_delete=models.PROTECT)
     quantity = models.FloatField()
     price = models.FloatField()
-    buy_rate = models.FloatField()
+    buy_rate = models.FloatField(default=0)
     delivery_charge = models.FloatField(default=0)
     order_date = models.DateField(default=now)
     time_stamp = models.DateTimeField(auto_now_add=True)
@@ -20,5 +22,30 @@ class Order(models.Model):
     added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_added_by')
     updated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_updated_by')
 
+    __prev_qty = None
+
     def __str__(self):
         return str(self.product)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__pev_qty = self.quantity
+
+    def save(self, *args, **kwargs):
+        inventory = StockInventory.objects.get(product=self.product)
+        if self.quantity != self.__pev_qty:
+            inventory.available_quantity -= self.quantity
+            inventory.sold_quantity += self.quantity
+            inventory.save()
+        super(Order, self).save(*args, **kwargs)
+
+    def delete(self, using=None, keep_parents=False):
+        inventory = StockInventory.objects.get(product=self.product)
+        inventory.available_quantity += self.quantity
+        inventory.sold_quantity -= self.quantity
+        inventory.save()
+        super(Order, self).delete()
+
+    @staticmethod
+    def get_absolute_url():
+        return reverse('order-list')

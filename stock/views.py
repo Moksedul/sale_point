@@ -1,3 +1,204 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
+from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 
-# Create your views here.
+from setting.models import Product
+from stock.forms import StockEntryForm, ProductForm
+from stock.models import StockEntry, StockInventory
+
+
+class StockEntryList(LoginRequiredMixin, ListView):
+    model = StockEntry
+    template_name = 'stock/stock_entry_list.html'
+    context_object_name = 'objects'
+    ordering = '-id'
+    paginate_by = 10
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        stock_entry_selections = StockEntry.objects.all()
+        products = Product.objects.all()
+
+        stock_contains = self.request.GET.get('stock_entry')
+        if stock_contains is None:
+            stock_contains = 'Select Stock'
+        product_contains = self.request.GET.get('product')
+        if product_contains is None:
+            product_contains = 'Select Product'
+
+        context['products'] = products
+        context['stock_selected'] = stock_contains
+        context['stock_entry_selections'] = stock_entry_selections
+        context['product_selected'] = product_contains
+        context['tittle'] = 'Stock Entry List'
+        return context
+
+    def get_queryset(self):
+        stock_entries = StockEntry.objects.all().order_by('-id')
+        stock_contains = self.request.GET.get('stock_entry')
+        product_contains = self.request.GET.get('product')
+
+        if product_contains != 'Select Product' and product_contains is not None:
+            product = Product.objects.get(product_name=product_contains)
+            stock_entries = stock_entries.filter(product=product)
+
+        if stock_contains is not None and stock_contains != 'Select Voucher':
+            stock_contains = stock_contains.split('-')[-1]
+            stock_entries = stock_entries.filter(id=stock_contains)
+
+        return stock_entries
+
+
+class StockEntryCreate(LoginRequiredMixin, CreateView):
+    form_class = StockEntryForm
+    template_name = 'stock/stock_entry_form.html'
+
+    def form_valid(self, form):
+        form.instance.added_by = self.request.user
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_name'] = 'New Stock Entry'
+        context['button_name'] = 'Save'
+        context['tittle'] = 'New Stock Entry | Sale Point'
+        return context
+
+
+class StockEntryUpdate(LoginRequiredMixin, UpdateView):
+    model = StockEntry
+    form_class = StockEntryForm
+    template_name = 'stock/stock_entry_form.html'
+
+    def form_valid(self, form):
+        if not form.instance.added_by:
+            form.instance.added_by = self.request.user
+        form.instance.updated_by = self.request.user
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_name'] = 'Update Stock Entry'
+        context['button_name'] = 'Update'
+        context['tittle'] = 'Update Stock Entry | Sale Point'
+        return context
+
+
+class StockEntryDelete(LoginRequiredMixin, DeleteView):
+    model = StockEntry
+    template_name = 'main/confirm_delete.html'
+    success_url = '/stock_list'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['object_name'] = 'Stock Entry'
+        context['tittle'] = 'Stock Entry Delete'
+        context['cancel_url'] = '/stock_list'
+        return context
+
+
+def inventory(request):
+    products = Product.objects.all()
+    inventories = StockInventory.objects.all()
+
+    context = {
+        'objects': inventories,
+        'products': products,
+    }
+
+    return render(request, 'stock/inventory.html', context)
+
+
+class Inventories(LoginRequiredMixin, ListView):
+    model = StockInventory
+    template_name = 'stock/inventory.html'
+    context_object_name = 'objects'
+    ordering = '-id'
+    paginate_by = 10
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        products = Product.objects.all()
+
+        product_contains = self.request.GET.get('product')
+        if product_contains is None:
+            product_contains = 'Select Product'
+
+        context['products'] = products
+        context['product_selected'] = product_contains
+        context['tittle'] = 'Product Inventory'
+        return context
+
+    def get_queryset(self):
+        inventories = StockInventory.objects.all().order_by('-id')
+        product_contains = self.request.GET.get('product')
+
+        if product_contains != 'Select Product' and product_contains is not None:
+            product = Product.objects.get(product_name=product_contains)
+            inventories = inventories.filter(product=product)
+
+        return inventories
+
+
+class ProductList(LoginRequiredMixin, ListView):
+    model = Product
+    template_name = 'stock/product_list.html'
+    context_object_name = 'objects'
+    ordering = '-id'
+    paginate_by = 10
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        product_contains = self.request.GET.get('product')
+
+        context['product_selected'] = product_contains
+        context['tittle'] = 'Product List'
+        return context
+
+    def get_queryset(self):
+        products = Product.objects.all().order_by('-id')
+        product_contains = self.request.GET.get('product')
+
+        if product_contains != '' and product_contains is not None:
+            products = products.objects.filter(product_name__contains=product_contains)
+
+        return products
+
+
+class ProductCreate(LoginRequiredMixin, CreateView):
+    form_class = ProductForm
+    template_name = 'stock/product_form.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_name'] = 'Add Product'
+        context['button_name'] = 'Save'
+        context['tittle'] = 'Add Product | Sale Point'
+        return context
+
+
+class ProductUpdate(LoginRequiredMixin, UpdateView):
+    model = Product
+    form_class = ProductForm
+    template_name = 'stock/product_form.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_name'] = 'Update Product'
+        context['button_name'] = 'Update'
+        context['tittle'] = 'Update Product | Sale Point'
+        return context
+
+
+class ProductDelete(LoginRequiredMixin, DeleteView):
+    model = Product
+    template_name = 'main/confirm_delete.html'
+    success_url = '/product_list'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['object_name'] = 'Product'
+        context['tittle'] = 'Product Delete'
+        context['cancel_url'] = '/product_list'
+        return context

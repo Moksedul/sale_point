@@ -1,0 +1,88 @@
+{% extends "main/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<style>
+    .info-box{
+    height: 50px;
+    width: 200px;
+    padding: 5px;
+    }
+</style>
+    <div class="container">
+        <div class="card card-body">
+        <div class="text-center form-title">{{form_name}}</div>
+            <div class="">
+                <span id="pre_order_info" class="info-box border border-info float-right">
+                    Available: 1000.00 pcs
+                    Min. Price: 1000.00 BDT.
+                </span>
+            </div>
+        <hr>
+        <form method="post" id="order_form" data-info-url="{% url 'load-order-pre-info' %}" novalidate>
+            {% csrf_token %}
+
+                <div class="form-row">
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.customer_name|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.phone_no|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.address|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.product|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.quantity|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.price|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                        {{ form.order_date|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.delivery_charge|as_crispy_field }}
+                    </div>
+                </div>
+            <button class="btn btn-outline-info" type="submit">{{button_name}}</button>
+        </form>
+    </div>
+    </div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+
+<script>
+$(document).ready(function ()
+{
+   var $select1 = $('#id_product');
+       $select1.on('change',function()
+       {
+            var url2 = $("#order_form").attr("data-info-url");
+            var productId = $(this).val();
+             $.ajax({
+                        url: url2,
+                        data: {
+                          'product': productId
+                        },
+                        success: function (data) {
+                          $("#pre_order_info").html(data);
+                        }
+                  });
+       }).trigger('change');
+});
+</script>
+
+<script>
+    $(document).ready(function ()
+{
+     var text = $("textarea")
+     text.attr("oninput","this.style.height = '';this.style.height = this.scrollHeight + 3");
+     text.attr('rows', 1)
+});
+</script>
+{% endblock content %}

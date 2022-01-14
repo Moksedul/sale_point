@@ -79,6 +79,23 @@ table thead tr th {
   top: 0;
 }
 
+.table td, .table th, .table tr {
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+
+td .fa-edit{
+color: #005266;
+}
+
+td .fa-trash{
+color: red;
+}
+
+td .btn{
+display:inline;
+}
 
 table.hover-able tr:hover {
 background-color:gray!important;
@@ -96,6 +113,24 @@ animation-direction: alternate;
 animation-iteration-count: 2;
 
 }
+
+
+tr:hover {
+  background-color:gray!important;
+  box-shadow: 0px 0px 10px gray;
+  z-index:2;
+  -webkit-transition: background-color 1000ms linear;
+  -moz-transition: background-color 1000ms linear;
+  -o-transition: background-color 1000ms linear;
+  -ms-transition: background-color 1000ms linear;
+  transition: background-color 1000ms linear;
+  -webkit-animation-direction: alternate; /* Chrome, Safari, Opera */
+  animation-direction: alternate;
+
+  -webkit-animation-iteration-count: 2; /* Chrome, Safari, Opera */
+  animation-iteration-count: 2;
+
+  }
 
 table.hover-able tr:hover a {
 color: #331919;

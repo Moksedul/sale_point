@@ -1,0 +1,33 @@
+{% extends "main/base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+    <div class="container">
+        <div class="card card-body">
+        <div class="text-center form-title">{{form_name}}</div>
+        <hr>
+        <form method="post">
+            {% csrf_token %}
+
+                <div class="form-row">
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.product|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.quantity|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                       {{ form.buying_rate|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                            {{ form.min_sale_rate|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-3 mb-0" >
+                            {{ form.date_added|as_crispy_field }}
+                    </div>
+                </div>
+            <button class="btn btn-outline-info" type="submit">{{button_name}}</button>
+        </form>
+    </div>
+    </div>
+
+{% endblock content %}
