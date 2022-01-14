@@ -6,3 +6,4 @@ from .views import *
 urlpatterns = [
     path('', home, name='main-home'),
 ]
+
