@@ -16,7 +16,7 @@ class Order(models.Model):
     price = models.FloatField()
     buy_rate = models.FloatField(default=0)
     delivery_charge = models.FloatField(default=0)
-    order_date = models.DateField(default=now)
+    order_date = models.DateField(auto_now_add=True)
     time_stamp = models.DateTimeField(auto_now_add=True)
     time_updated = models.DateTimeField(auto_now=True)
     added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_added_by')
@@ -45,6 +45,11 @@ class Order(models.Model):
         inventory.sold_quantity -= self.quantity
         inventory.save()
         super(Order, self).delete()
+
+    @property
+    def total_amount(self):
+        total_amount = self.quantity * self.price
+        return total_amount
 
     @staticmethod
     def get_absolute_url():

@@ -63,22 +63,8 @@
             <a href="{% url 'main-home' %}">
               <i class="fa fa-tachometer-alt"></i>
               <span>Dashboard</span>
-              <span class="badge badge-pill badge-warning">New</span>
             </a>
             <div class="sidebar-submenu">
-              <ul>
-                <li>
-                  <a href="#">Dashboard 1
-                    <span class="badge badge-pill badge-success">Pro</span>
-                  </a>
-                </li>
-                <li>
-                  <a href="#">Dashboard 2</a>
-                </li>
-                <li>
-                  <a href="#">Dashboard 3</a>
-                </li>
-              </ul>
             </div>
           </li>
           <li class="sidebar-dropdown">
@@ -89,19 +75,25 @@
             </a>
             <div class="sidebar-submenu">
               <ul>
+                {% if perms.setting.view_product %}
                 <li>
                   <a href="{% url 'product-list' %}">Products</a>
                 </li>
+                {% endif %}
+                {% if perms.stock.view_stockentry %}
                 <li>
                   <a href="{% url 'stock-list' %}">
                     Stock Entry
                   </a>
                 </li>
+                 {% endif %}
+                {% if perms.stock.view_stockinventory %}
                 <li>
                   <a href="{% url 'inventory' %}">
-                    Inventory
+                    Inventory (History)
                   </a>
                 </li>
+                {% endif %}
               </ul>
             </div>
           </li>
@@ -113,9 +105,16 @@
             </a>
             <div class="sidebar-submenu">
               <ul>
+                {% if perms.sale.add_order %}
                 <li>
-                  <a href="{% url 'order-list' %}">Orders</a>
+                  <a href="{% url 'new-order' %}">New Order</a>
                 </li>
+                {% endif %}
+                {% if perms.sale.view_order %}
+                <li>
+                  <a href="{% url 'order-list' %}">Orders List</a>
+                </li>
+                {% endif %}
               </ul>
             </div>
           </li>
@@ -127,7 +126,6 @@
             <a href="#">
               <i class="fa fa-book"></i>
               <span>Report</span>
-              <span class="badge badge-pill badge-primary">Beta</span>
             </a>
           </li>
         </ul>

@@ -1,2 +1,6 @@
-<div>Min Price: {{stock_entry.min_sale_rate}} {{stock_entry.product.currency}}</div>
-<div>Available Qty: {{inventory.available_quantity}} {{inventory.product.unit}}</div>
+{% if stock_entry %}
+<div class="info-box border border-info float-left">
+<div>Min Price: <span class="text-danger">{{stock_entry.min_sale_rate}} {{stock_entry.product.currency}}</span></div>
+<div>Available Qty: <span class="text-danger">{{inventory.available_quantity}} {{inventory.product.unit}}</span></div>
+</div>
+{% endif %}

@@ -9,6 +9,6 @@ from sale.models import Order
 class OrderAdmin(ImportExportModelAdmin):
     list_display = (
         "customer_name", "phone_no", "product",
-        "quantity", "price", "buy_rate", 'delivery_charge',
+        "quantity", "price", "buy_rate", 'total_amount', 'delivery_charge',
         'order_date', 'added_by',
                     )

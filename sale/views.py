@@ -29,7 +29,12 @@ class OrderList(LoginRequiredMixin, ListView):
         return context
 
     def get_queryset(self):
-        orders = Order.objects.all().order_by('-id')
+        staff = self.request.user.is_staff
+        if staff:
+            orders = Order.objects.all().order_by('-id')
+        else:
+            orders = Order.objects.filter(added_by=self.request.user)
+
         product_contains = self.request.GET.get('product')
 
         if product_contains != 'Select Product' and product_contains is not None:
@@ -109,3 +114,20 @@ def load_pre_order_info(request):
         'inventory': inventory,
     }
     return render(request, 'sale/order_pre_info.html', context)
+
+
+def load_order_total_amount(request):
+    product_id = request.GET.get('product')
+
+    rate = request.GET.get('rate')
+    quantity = request.GET.get('quantity')
+    if rate and quantity:
+        total_amount = float(rate) * float(quantity)
+    else:
+        total_amount = 0
+
+    context = {
+        'total_amount': total_amount,
+    }
+
+    return render(request, 'sale/order_total_amount.html', context)
