@@ -6,6 +6,10 @@ from django.views.i18n import JavaScriptCatalog
 
 from sale_point import settings
 
+admin.site.site_header = 'Sale Point Admin'
+admin.site.site_title = 'Sale Point Admin'
+admin.site.index_title = 'Sale Point Admin'
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('main.urls')),
