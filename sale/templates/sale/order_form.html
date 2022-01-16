@@ -4,21 +4,14 @@
 {% block content %}
 <style>
     .info-box{
-    height: 50px;
-    width: 200px;
     padding: 5px;
     font-weight: 700;
-    
-    }
-    .responsive-form
-    {
-        width: 50%;
     }
 </style>
     <div class="container">
-        <div class="card card-body">
+        <div class="card card-body responsive-form">
         <div class="text-center form-title">{{form_name}}</div>
-        <form class="responsive-form" method="post" id="order_form" 
+        <form method="post" id="order_form"
         data-info-url="{% url 'load-order-pre-info' %}" data-info-url2="{% url 'load-order-total-amount' %}" novalidate>
             {% csrf_token %}
                 <div class="form-row">
@@ -42,12 +35,12 @@
                     <div class="form-group col-md-12 mb-0" >
                        {{ form.price|as_crispy_field }}
                     </div>
-                    <span id="total_amount" class=""></span>
                     <div class="form-group col-md-12 mb-0" >
                        {{ form.delivery_charge|as_crispy_field }}
                     </div>
+                    <span id="total_amount" class=""></span>
                 </div>
-            <button class="btn btn-outline-info" type="submit">{{button_name}}</button>
+            <button class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
         </form>
     </div>
     </div>
@@ -58,10 +51,12 @@
 <script>
 $(document).ready(function ()
 {
-   var $select1 = $('#id_product');
-   var $select2 = $("#id_price")
+   var $productNmae = $('#id_product');
+   var $priceField = $("#id_price");
+   var $quantityField = $("#id_quantity");
+   var $deliveryChargefield = $("#id_delivery_charge")
 
-       $select1.on('change',function()
+       $productNmae.on('change',function()
        {
             var url1 = $("#order_form").attr("data-info-url");
             var productId = $(this).val();
@@ -76,24 +71,47 @@ $(document).ready(function ()
                   });
        }).trigger('change');
 
-       $select2.on('change',function()
+       $priceField.on('keyup',function()
        {
             var url2 = $("#order_form").attr("data-info-url2");
             var productId = $(this).val();
             var quantity = $("#id_quantity").val();
             var rate = $("#id_price").val();
+            var deliveryCharge = $("#id_delivery_charge").val();
              $.ajax({
                         url: url2,
                         data: {
                           'product': productId,
                           'rate': rate,
                           'quantity':quantity,
+                          'delivery_charge': deliveryCharge,
                         },
                         success: function (data) {
                           $("#total_amount").html(data);
                         }
                   });
-       }).trigger('change');
+       }).trigger('keyup');
+
+       $deliveryChargefield.on('keyup',function()
+       {
+            var url2 = $("#order_form").attr("data-info-url2");
+            var productId = $(this).val();
+            var quantity = $("#id_quantity").val();
+            var rate = $("#id_price").val();
+            var deliveryCharge = $("#id_delivery_charge").val();
+             $.ajax({
+                        url: url2,
+                        data: {
+                          'product': productId,
+                          'rate': rate,
+                          'quantity':quantity,
+                          'delivery_charge': deliveryCharge,
+                        },
+                        success: function (data) {
+                          $("#total_amount").html(data);
+                        }
+                  });
+       }).trigger('keyup');
 });
 </script>
 

@@ -121,10 +121,14 @@ def load_order_total_amount(request):
 
     rate = request.GET.get('rate')
     quantity = request.GET.get('quantity')
+    delivery_charge = request.GET.get('delivery_charge')
     if rate and quantity:
         total_amount = float(rate) * float(quantity)
     else:
         total_amount = 0
+
+    if delivery_charge:
+        total_amount += float(delivery_charge)
 
     context = {
         'total_amount': total_amount,
