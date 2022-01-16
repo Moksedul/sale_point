@@ -1,0 +1,27 @@
+{% extends "main/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+{% if perms.report.view_orderreport %}
+<div class="card card-body responsive-form">
+    <div class="text-center form-title">{{tittle}}</div>
+    <h6>Please Select Date Range</h6>
+    <form action="{% url 'order-report' %}" method="post">
+        {% csrf_token %}
+        <label for="date_from">Date From</label>:
+        <input class="form-control"  id="date_from" name="date_from"  type="date">
+
+        <label for="date_to">Date To</label>:
+        <input class="form-control"  id="date_to" name="date_to"  type="date">
+
+        <label for="formate">Select Formate</label>:
+        <select class="form-control" name="formate" id="formate">
+            <option value="" selected>-------</option>
+            <option value="csv">.csv</option>
+            <option value="xlsx">.xlsx</option>
+        </select>
+        <button class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
+    </form>
+</div>
+{% endif %}
+{% endblock content %}

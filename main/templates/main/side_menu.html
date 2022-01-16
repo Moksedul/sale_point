@@ -122,11 +122,20 @@
           <li class="header-menu">
             <span>Extra</span>
           </li>
-          <li>
+          <li class="sidebar-dropdown">
             <a href="#">
               <i class="fa fa-book"></i>
-              <span>Report</span>
+              <span>Reports</span>
             </a>
+            <div class="sidebar-submenu">
+              <ul>
+                {% if perms.report.view_orderreport %}
+                <li>
+                  <a href="{% url 'order-report' %}">Order Report</a>
+                </li>
+                {% endif %}
+              </ul>
+            </div>
           </li>
         </ul>
       </div>
