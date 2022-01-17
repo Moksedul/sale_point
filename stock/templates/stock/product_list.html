@@ -35,7 +35,7 @@
 				<tbody class="infinite-container">
 				{% for object in objects %}
 					<tr class="infinite-item">
-						<td>{{ object.id }}</td>
+						<td> {{ page_obj.start_index|add:forloop.counter0 }}</td>
 						<td>{{ object.product_name }}</td>
 						<td>{{ object.unit }}</td>
 						<td>{{ object.currency }}</td>

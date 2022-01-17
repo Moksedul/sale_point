@@ -60,7 +60,7 @@ background-color: black;
 }
 
 
-.responsive-table{
+.table-container{
     height: 60vh;
     overflow-y: auto;
     overflow-x: auto;
@@ -270,7 +270,7 @@ margin-bottom: 0;
 
 body {
  overflow: hidden;
-  margin-top: 3rem;
+  margin-top: 1rem;
   background-color: #002933;
 }
 

@@ -24,9 +24,9 @@ var infinite = new Waypoint.Infinite({
 //for responsive table container height
 $(document).ready(function(){
 	var bodyHeight = $("body").height();
-	var formHeight = $("#search").height() + 13;
+	var formHeight = $("#search").height()+60;
 	var footerHeight = $('.footer').height();
 	var contentHeight = bodyHeight - formHeight - footerHeight;
 	console.log(contentHeight);
-	$('.responsive-table').css('height', contentHeight);
+	$('.table-container').css('height', contentHeight);
 });

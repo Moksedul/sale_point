@@ -34,8 +34,8 @@
 					<th>Product Name</th>
 					<th>QTY</th>
 					<th>Sale Rate</th>
-					<th>Total Amount</th>
 					<th>Delivery Charge</th>
+					<th>Total Amount</th>
 					<th>Date</th>
 					{% if user.is_superuser %}
 					<th>Added By</th>
@@ -46,14 +46,14 @@
 				<tbody class="infinite-container">
 				{% for object in objects %}
 					<tr class="infinite-item">
-						<td>{{ object.id }}</td>
+						<td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
 						<td>{{ object.customer_name }}</td>
 						<td>{{ object.phone_no }}</td>
 						<td>{{ object.product }}</td>
 						<td>{{ object.quantity }} {{ object.product.unit }}</td>
 						<td>{{ object.price }} {{ object.product.currency }}</td>
-						<td>{{ object.total_amount }} {{ object.product.currency }}</td>
 						<td>{{ object.delivery_charge }}</td>
+						<td>{{ object.total_amount }} {{ object.product.currency }}</td>
 						<td>{{ object.order_date|date:"d-m-y" }}</td>
 						{% if user.is_superuser %}
 						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>

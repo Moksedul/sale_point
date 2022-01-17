@@ -48,8 +48,14 @@ class Order(models.Model):
 
     @property
     def total_amount(self):
-        total_amount = self.quantity * self.price
+        total_amount = (self.quantity * self.price) + self.delivery_charge
         return total_amount
+
+    @property
+    def profit(self):
+        total_amount = (self.quantity * self.price) + self.delivery_charge
+        profit = total_amount - (self.buy_rate * self.quantity)
+        return profit
 
     @staticmethod
     def get_absolute_url():
