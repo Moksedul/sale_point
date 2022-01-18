@@ -8,7 +8,7 @@ from sale.models import Order
 @admin.register(Order)
 class OrderAdmin(ImportExportModelAdmin):
     list_display = (
-        "customer_name", "phone_no", "product",
-        "quantity", "price", "buy_rate", 'delivery_charge', 'total_amount', 'profit',
+        "customer_name", "phone_no", 'address', "product",
+        "quantity", "price", 'delivery_charge', 'total_amount',  'buy_rate', 'profit',
         'order_date', 'added_by',
                     )

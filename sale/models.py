@@ -12,7 +12,7 @@ class Order(models.Model):
     phone_no = models.CharField(max_length=20)
     address = models.TextField(max_length=1000)
     product = models.ForeignKey(Product, on_delete=models.PROTECT)
-    quantity = models.FloatField()
+    quantity = models.FloatField(default=1)
     price = models.FloatField()
     buy_rate = models.FloatField(default=0)
     delivery_charge = models.FloatField(default=0)
