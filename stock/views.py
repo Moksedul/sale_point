@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 
+from sale.models import Order
 from setting.models import Product
 from stock.forms import StockEntryForm, ProductForm
 from stock.models import StockEntry, StockInventory
@@ -202,3 +203,31 @@ class ProductDelete(LoginRequiredMixin, DeleteView):
         context['tittle'] = 'Product Delete'
         context['cancel_url'] = '/product_list'
         return context
+
+
+# for use only when inventory update not gone well through normal process
+def inventory_update():
+    products = Product.objects.all()
+
+    for product in products:
+        inv = StockInventory.objects.get(product=product)
+        orders = Order.objects.filter(product=product)
+        stock_entries = StockEntry.objects.filter(product=product)
+
+        total_bought_quantity = 0
+        for stock_entry in stock_entries:
+            total_bought_quantity += stock_entry.quantity
+
+        total_sold_quantity = 0
+        for order in orders:
+            total_sold_quantity += order.quantity
+
+        balance = total_bought_quantity - total_sold_quantity
+
+        inv.buy_quantity = total_bought_quantity
+        inv.sold_quantity = total_sold_quantity
+        inv.available_quantity = balance
+        inv.save()
+        print(str(inv.id) + ' Updated')
+
+    return 0

@@ -33,7 +33,8 @@ class Order(models.Model):
 
     def save(self, *args, **kwargs):
         inventory = StockInventory.objects.get(product=self.product)
-        if self.quantity != self.__pev_qty:
+
+        if str(self.quantity) != str(self.__pev_qty):
             inventory.available_quantity -= self.quantity
             inventory.sold_quantity += self.quantity
             inventory.save()

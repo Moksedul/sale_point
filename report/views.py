@@ -5,9 +5,11 @@ from django.shortcuts import render
 from django.utils.timezone import now
 
 from sale.models import Order
+from stock.views import inventory_update
 
 
 def order_report(request):
+    # inventory_update()
     date_from = request.POST.get('date_from')
     date_to = request.POST.get('date_to')
     formate = request.POST.get('formate')
