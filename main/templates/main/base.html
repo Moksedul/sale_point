@@ -12,6 +12,7 @@
     <link rel="stylesheet" type="text/css" href="{% static 'main/main.css'%}">
     <link rel="stylesheet" type="text/css" href="{% static 'main/main2.css'%}">
     <link rel="shortcut icon" href="">
+
 {%if form%}
     <link rel="stylesheet" type="text/css" href="{% static 'admin/css/widgets.css' %}"/>
 {%endif%}
@@ -114,5 +115,9 @@ $("#show-sidebar").click(function() {
 
 });
 </script>
+
+    <!--for bottom js loading-->
+    {% block bottom_js %}{% endblock %}
+
 </body>
 </html>

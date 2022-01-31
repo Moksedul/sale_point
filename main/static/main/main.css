@@ -496,14 +496,11 @@ color: gray;
 }
 
 h4 {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  margin: 0;
+
   font-weight: 200;
   opacity: .5;
-	font-family: sans-serif;
-  color: #fff;
+  font-family: sans-serif;
+
 }
 
 

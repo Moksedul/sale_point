@@ -18,6 +18,8 @@ class OrderList(LoginRequiredMixin, ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         products = Product.objects.all()
+        filter_value = self.request.GET.get('filter')
+        filter_place_holder = 'type to search'
 
         product_contains = self.request.GET.get('product')
         if product_contains is None:
@@ -26,6 +28,8 @@ class OrderList(LoginRequiredMixin, ListView):
         context['products'] = products
         context['product_selected'] = product_contains
         context['tittle'] = 'Order List'
+        context['filter'] = filter_value
+        context['filter_place_holder'] = filter_place_holder
         return context
 
     def get_queryset(self):
@@ -40,6 +44,18 @@ class OrderList(LoginRequiredMixin, ListView):
         if product_contains != 'Select Product' and product_contains is not None:
             product = Product.objects.get(product_name=product_contains)
             orders = orders.filter(product=product)
+
+        filter_val = self.request.GET.get('filter')
+        if filter_val != '' and filter_val:
+            orders_by_name = orders.filter(customer_name__contains=filter_val)
+            if not orders_by_name.exists():
+                orders_by_phone = orders.filter(phone_no__contains=filter_val)
+                if orders_by_phone.exists():
+                    orders = orders_by_phone
+                elif not orders_by_phone.exists():
+                    orders = orders.filter(email__contains=filter_val)
+            else:
+                orders = orders_by_name
 
         return orders
 

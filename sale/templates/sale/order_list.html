@@ -1,6 +1,11 @@
 {% extends 'main/base.html' %}
 {% load tu_extra %}
 {% load static %}
+{% block styles %}
+<!--for auto complete function with name and phone number-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+{% endblock %}
+
 {% block content %}
 	<form method="GET" id="search">
 		<div class="form-row">
@@ -9,7 +14,12 @@
 					<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'new-order' %}">New Order</a>
 				</div>
 				{% endif %}
-                <div class="form-group col-md-3">
+			    <div class="form-group col-md-3">
+					<input id="filter" class="form-control"
+						   placeholder="{% if filter %}{% else %}{{filter_place_holder}}{% endif %}"
+						   value="{% if filter %}{{filter}}{% else %}{% endif %}" name="filter">
+            	</div>
+                <div class="form-group col-md-2">
 					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
 						<option selected>{{ product_selected }}</option>
 						  {% for product in products %}
@@ -91,5 +101,22 @@
 <script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
 <!--for infinite scrolling-->
 
+
+
+{% block bottom_js %}
+
+<!--for auto complete function-->
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<script>
+    $(function () {
+        $("#filter").autocomplete({
+            source: '{% url 'autocomplete-search-customer' %}',
+            minLength: 2
+        });
+    });
+</script>
+
+{% endblock %}
 
 {% endblock content %}
