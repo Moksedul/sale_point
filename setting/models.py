@@ -2,6 +2,17 @@ from django.db import models
 from django.urls import reverse
 
 
+class Business(models.Model):
+    business_name = models.CharField(max_length=500)
+    address = models.TextField(max_length=1000)
+    phone_no = models.CharField(max_length=20)
+    business_logo = models.ImageField(upload_to='business_logo', default='default.jpg')
+    email = models.EmailField(max_length=254)
+
+    def __str__(self):
+        return str(self.business_name)
+
+
 class Unit(models.Model):
     unit_name = models.CharField(max_length=15)
 
@@ -27,3 +38,4 @@ class Product(models.Model):
     @staticmethod
     def get_absolute_url():
         return reverse('product-list')
+
