@@ -9,7 +9,7 @@ from setting.models import Product
 
 class StockEntry(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    quantity = models.FloatField()
+    # quantity = models.FloatField()
     buying_rate = models.FloatField()
     min_sale_rate = models.FloatField()
     date_added = models.DateField(default=now)
@@ -17,29 +17,30 @@ class StockEntry(models.Model):
     updated_by = models.ForeignKey(User, on_delete=models.Empty, null=True, blank=True, related_name='stock_updated_by')
     time_updated = models.DateTimeField(auto_now=True)
     time_stamp = models.DateTimeField(auto_now_add=True)
+    sold = models.BooleanField(default=False)
 
-    __pev_qty = None
+    # __pev_qty = None
 
     def __str__(self):
         return str(self.product) + '-' + str(self.pk)
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.__pev_qty = self.quantity
+    # def __init__(self, *args, **kwargs):
+    #     super().__init__(*args, **kwargs)
+    #     self.__pev_qty = self.quantity
 
     def save(self, *args, **kwargs):
-        inventory = StockInventory.objects.get(product=self.product)
-        if self.quantity != self.__pev_qty:
-            inventory.available_quantity += self.quantity
-            inventory.buy_quantity += self.quantity
-            inventory.save()
+        # inventory = StockInventory.objects.get(product=self.product)
+        # if self.quantity != self.__pev_qty:
+        #     inventory.available_quantity += self.quantity
+        #     inventory.buy_quantity += self.quantity
+        #     inventory.save()
         super(StockEntry, self).save(*args, **kwargs)
 
     def delete(self, using=None, keep_parents=False):
-        inventory = StockInventory.objects.get(product=self.product)
-        inventory.available_quantity -= self.quantity
-        inventory.buy_quantity -= self.quantity
-        inventory.save()
+        # inventory = StockInventory.objects.get(product=self.product)
+        # inventory.available_quantity -= self.quantity
+        # inventory.buy_quantity -= self.quantity
+        # inventory.save()
         super(StockEntry, self).delete()
 
     @staticmethod

@@ -5,12 +5,13 @@ from django.utils.timezone import now
 
 from crm.models import Customer
 from setting.models import Product
-from stock.models import StockInventory
+from stock.models import StockInventory, StockEntry
 
 
 class Order(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT)
     delivery_charge = models.FloatField(default=0)
+    discount = models.FloatField(default=0)
     order_date = models.DateField(auto_now_add=True)
     time_stamp = models.DateTimeField(auto_now_add=True)
     time_updated = models.DateTimeField(auto_now=True)
@@ -61,7 +62,7 @@ class Order(models.Model):
 class OrderItem(models.Model):
     order_no = models.ForeignKey(Order, on_delete=models.CASCADE)
     product = models.ForeignKey(Product, on_delete=models.PROTECT)
-    product_serial = models.ForeignKey()
+    product_serial = models.ForeignKey(StockEntry, on_delete=models.PROTECT)
     quantity = models.FloatField()
     price = models.FloatField()
 
