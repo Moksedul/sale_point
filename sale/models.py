@@ -9,7 +9,7 @@ from stock.models import StockInventory, StockEntry
 
 
 class Order(models.Model):
-    customer = models.ForeignKey(Customer, on_delete=models.PROTECT)
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, null=True)
     delivery_charge = models.FloatField(default=0)
     discount = models.FloatField(default=0)
     order_date = models.DateField(auto_now_add=True)
