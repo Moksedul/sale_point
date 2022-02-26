@@ -1,8 +1,10 @@
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.forms import formset_factory
 from django.shortcuts import render
 from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 
-from sale.forms import OrderForm
+from sale.forms import OrderForm, OrderItemForm
 from sale.models import Order
 from setting.models import Product
 from stock.models import StockInventory, StockEntry
@@ -151,3 +153,31 @@ def load_order_total_amount(request):
     }
 
     return render(request, 'sale/order_total_amount.html', context)
+
+
+@login_required
+def order_create(request, pk):
+    order_form = OrderForm(request.POST or None)
+    order_item_set = formset_factory(OrderItemForm)
+    order_item_form_set = order_item_set(request.POST or None, request.FILES)
+    if request.method == 'POST':
+        order_form = ProcessingStockForm(request.POST or None, instance=pro_stock)
+        order_item_form_set = order_item_set(request.POST, instance=pro_stock)
+        if order_form.is_valid():
+            order_form.save()
+            if order_item_form_set.is_valid():
+                order_item_form_set.save()
+            return redirect('/stock_processing_list')
+    else:
+        order_form = order_form
+        order_item_form_set = order_item_form_set
+
+    context = {
+        'processing_stock': pro_stock,
+        'tittle': 'Processing Update',
+        'form': order_form,
+        'form2set': order_item_form_set,
+        'button_name': 'Update',
+        'formset_name': 'poststock_set',
+    }
+    return render(request, 'stocks/processing_stock_form.html', context=context)
