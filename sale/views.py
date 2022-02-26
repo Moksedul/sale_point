@@ -161,8 +161,7 @@ def order_create(request, pk):
     order_item_set = formset_factory(OrderItemForm)
     order_item_form_set = order_item_set(request.POST or None, request.FILES)
     if request.method == 'POST':
-        order_form = ProcessingStockForm(request.POST or None, instance=pro_stock)
-        order_item_form_set = order_item_set(request.POST, instance=pro_stock)
+        order_item_form_set = order_item_set(request.POST, instance=order_form)
         if order_form.is_valid():
             order_form.save()
             if order_item_form_set.is_valid():
