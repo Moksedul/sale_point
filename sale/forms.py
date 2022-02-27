@@ -18,6 +18,7 @@ class OrderItemForm(ModelForm):
     class Meta:
         model = OrderItem
         fields = '__all__'
+        exclude = ('order_no',)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

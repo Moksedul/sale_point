@@ -19,7 +19,7 @@
                         {{ formset.management_form }}
                         <div id="form_set" class="form-row">
                             {% for form in form_set.forms %}
-                                <div data_n='{{ forloop.counter }}' class='form_set no_error border border-info col-md-3 rounded'>
+                                <div data_n='{{ forloop.counter }}' class='form_set no_error border border-info col-md-4 rounded'>
                                     <div class="text-center product" style="color: grey;">
                                         Product-{{ forloop.counter }}
                                     </div>
@@ -27,9 +27,9 @@
                                 </div>
                             {% endfor %}
                         </div>
-                        <span title="add more" id="add_more" style="float: right;" class="rounded add-more border border-info">+</span>
+                        <div title="add more" id="add_more" class="rounded add-more">+</div>
                         <div id="empty_form" style="display:none">
-                            <div class='no_error col-md-3 border border-info'>
+                            <div class='no_error col-md-4 border border-info rounded'>
                                 <div class="text-center product" style="color: grey;">empty</div>
                                 {{ form_set.empty_form|crispy  }}
                             </div>

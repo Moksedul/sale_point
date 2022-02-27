@@ -1,9 +1,25 @@
+.add-more{
+    float: right;
+    cursor:pointer;
+    background-color: #007bff;
+    color: white;
+    padding: 3px;
+}
+
+.add-more:hover{
+  background-color: #0044ff;
+}
+
+.form_set{
+  padding: 5px;
+}
+
 .new{
-background-color: #27217d;
-color:white;
-padding:2px;
-padding-top:0;
-border-radius: 3px;
+    background-color: #27217d;
+    color:white;
+    padding:2px;
+    padding-top:0;
+    border-radius: 3px;
 }
 
 .new-lead {
