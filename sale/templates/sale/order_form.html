@@ -15,7 +15,20 @@
         data-info-url="{% url 'load-order-pre-info' %}" data-info-url2="{% url 'load-order-total-amount' %}" novalidate>
             {% csrf_token %}
                 <div class="form-row">
-                    <div class="col-12 border border-info rounded">
+                    <div class="form-group col-md-4 mb-0" >
+                       {{ customer_form.name|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-4 mb-0" >
+                       {{ customer_form.phone_no|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-4 mb-0" >
+                       {{ customer_form.email|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-12 mb-0" >
+                       {{ customer_form.address|as_crispy_field }}
+                    </div>
+                    <div class="col-12 border border-info rounded mt-1 mb-1">
+                        <div class="text-center">Add Products</div>
                         {{ formset.management_form }}
                         <div id="form_set" class="form-row">
                             {% for form in form_set.forms %}
@@ -38,7 +51,7 @@
                     <span id="pre_order_info" class="">
                     </span>
                     <div class="form-group col-md-12 mb-0" >
-                       {{ form.delivery_charge|as_crispy_field }}
+                       {{ order_form.delivery_charge|as_crispy_field }}
                     </div>
                     <span id="total_amount" class=""></span>
                 </div>

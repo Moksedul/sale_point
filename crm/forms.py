@@ -7,7 +7,11 @@ class CustomerForm(ModelForm):
     class Meta:
         model = Customer
         fields = '__all__'
-        exclude = ('order_no',)
+        exclude = ('added_by', 'updated_by')
+
+        labels = {
+            'name': 'Customer Name'
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

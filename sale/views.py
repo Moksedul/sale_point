@@ -4,6 +4,7 @@ from django.forms import formset_factory
 from django.shortcuts import render, redirect
 from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 
+from crm.forms import CustomerForm
 from sale.forms import OrderForm, OrderItemForm
 from sale.models import Order
 from setting.models import Product
@@ -157,24 +158,30 @@ def load_order_total_amount(request):
 
 @login_required
 def order_create(request):
+    customer_form = CustomerForm(request.POST or None)
     order_form = OrderForm(request.POST or None)
     order_item_set = formset_factory(OrderItemForm)
     order_item_form_set = order_item_set(request.POST or None, request.FILES)
     if request.method == 'POST':
+        customer_is_valid = False
+        if customer_form.is_valid():
+            print('Customer ok')
         if order_form.is_valid():
-            order = order_form.save(commit=False)
-            order.added_by = request.user
+            print('Order OK')
+            # order = order_form.save(commit=False)
+            # order.added_by = request.user
             if order_item_form_set.is_valid():
-                order_item_form_set.save()
+                # order_item_form_set.save()
+                print('order item ok')
             return redirect('/order_list')
     else:
-        order_form = order_form
         order_item_form_set = order_item_set
 
     context = {
         'tittle': 'New Order|Sale Point',
         'form_name': 'New Order',
-        'form': order_form,
+        'customer_form': customer_form,
+        'order_form': order_form,
         'form_set': order_item_form_set,
         'button_name': 'Save',
         'formset_name': 'order_set',
