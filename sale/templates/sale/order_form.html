@@ -16,6 +16,11 @@
             {% csrf_token %}
                 <div class="form-row">
                     <div class="form-group col-md-4 mb-0" >
+                       {{ order_form.order_date|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-8 mb-0" >
+                    </div>
+                    <div class="form-group col-md-4 mb-0" >
                        {{ customer_form.name|as_crispy_field }}
                     </div>
                     <div class="form-group col-md-4 mb-0" >
@@ -29,22 +34,23 @@
                     </div>
                     <div class="col-12 border border-info rounded mt-1 mb-1">
                         <div class="text-center">Add Products</div>
-                        {{ formset.management_form }}
-                        <div id="form_set" class="form-row">
+                        {{ form_set.management_form }}
+                        <div id="form_set"  class="form-row">
                             {% for form in form_set.forms %}
-                                <div data_n='{{ forloop.counter }}' class='form_set no_error border border-info col-md-4 rounded'>
+                            
+                                <div class='no_error border border-info col-md-4 rounded'>
                                     <div class="text-center product" style="color: grey;">
                                         Product-{{ forloop.counter }}
                                     </div>
-                                     {{ form|crispy }}
+                                    {{ form|crispy }}
                                 </div>
                             {% endfor %}
                         </div>
                         <div title="add more" id="add_more" class="rounded add-more">+</div>
                         <div id="empty_form" style="display:none">
-                            <div class='no_error col-md-4 border border-info rounded'>
+                            <div class='no_error border border-info col-md-4 rounded'>
                                 <div class="text-center product" style="color: grey;">empty</div>
-                                {{ form_set.empty_form|crispy  }}
+                                {{ form_set.empty_form|crispy }}
                             </div>
                         </div>
                     </div>
@@ -52,6 +58,9 @@
                     </span>
                     <div class="form-group col-md-12 mb-0" >
                        {{ order_form.delivery_charge|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-12 mb-0" >
+                       {{ order_form.discount|as_crispy_field }}
                     </div>
                     <span id="total_amount" class=""></span>
                 </div>
@@ -156,13 +165,25 @@ $(document).ready(function ()
 
 });
 
+    $('#add_more2').click(function() {
+        var form_idx = $('#id_form-TOTAL_FORMS').val();
+        $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx));
+        $('#id_form-TOTAL_FORMS').val(parseInt(form_idx) + 1);
+        var id = "#id_form-" + form_idx + "-name"
+        console.log(id);
+        $(id).select2({});
+    });
+
+
+
 
 // add new empty form for product
 $('#add_more').click(function() {
-    var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view
+    var form_idx = $('#id_form-TOTAL_FORMS').val(); // "formset_name" came from context of django view
+    console.log(form_idx);
     $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
-    $('#id_{{formset_name}}-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
-    var id = "#id_{{formset_name}}-" + form_idx + "-product" // getting the new id of product selection
+    $('#id_form-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
+    var id = "#id_form-" + form_idx + "-product" // getting the new id of product selection
     $(id).select2({}); // for select options search
 
     // for creating new title of product box

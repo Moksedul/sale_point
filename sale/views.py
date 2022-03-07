@@ -166,14 +166,19 @@ def order_create(request):
         customer_is_valid = False
         if customer_form.is_valid():
             print('Customer ok')
-        if order_form.is_valid():
-            print('Order OK')
-            # order = order_form.save(commit=False)
-            # order.added_by = request.user
-            if order_item_form_set.is_valid():
-                # order_item_form_set.save()
-                print('order item ok')
-            return redirect('/order_list')
+            if order_form.is_valid():
+                print('Order OK')
+                # order = order_form.save(commit=False)
+                # order.added_by = request.user
+                if order_item_form_set.is_valid():
+                    # order_item_form_set.save()
+                    for form in order_item_form_set:
+                        print(1)
+                    # return redirect('/order_list')
+                else:
+                    order_item_form_set = order_item_form_set
+                    print(print(order_item_form_set))
+
     else:
         order_item_form_set = order_item_set
 

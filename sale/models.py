@@ -9,10 +9,10 @@ from stock.models import StockInventory, StockEntry
 
 
 class Order(models.Model):
-    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, null=True)
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, null=True, blank=True)
     delivery_charge = models.FloatField(default=0)
     discount = models.FloatField(default=0)
-    order_date = models.DateField(auto_now_add=True)
+    order_date = models.DateField(default=now)
     time_stamp = models.DateTimeField(auto_now_add=True)
     time_updated = models.DateTimeField(auto_now=True)
     added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_added_by')
@@ -60,7 +60,7 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
-    order_no = models.ForeignKey(Order, on_delete=models.CASCADE)
+    order_no = models.ForeignKey(Order, on_delete=models.CASCADE, null=True, blank=True)
     product = models.ForeignKey(Product, on_delete=models.PROTECT)
     product_serial = models.ForeignKey(StockEntry, on_delete=models.PROTECT)
     quantity = models.FloatField()
