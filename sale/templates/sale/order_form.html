@@ -1,6 +1,9 @@
 {% extends "main/base.html" %}
 {% load crispy_forms_tags %}
-
+{% block styles %}
+<!--for auto complete function with name and phone number-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+{% endblock %}
 {% block content %}
 <style>
     .info-box{
@@ -12,7 +15,10 @@
         <div class="card card-body responsive-form">
         <div class="text-center form-title">{{form_name}}</div>
         <form method="post" id="order_form"
-        data-info-url="{% url 'load-order-pre-info' %}" data-info-url2="{% url 'load-order-total-amount' %}" novalidate>
+        data-info-url="{% url 'load-order-pre-info' %}" 
+        data-info-url2="{% url 'load-order-total-amount' %}"
+        url-load-customer=""
+         novalidate>
             {% csrf_token %}
                 <div class="form-row">
                     <div class="form-group col-md-4 mb-0" >
@@ -75,10 +81,26 @@
 <script>
 $(document).ready(function ()
 {
+   var $customerName = $('id_name') ;
    var $productNmae = $('#id_product');
    var $priceField = $("#id_price");
    var $quantityField = $("#id_quantity");
    var $deliveryChargefield = $("#id_delivery_charge")
+
+       $customerName.on('change',function()
+       {
+            var url = $("#order_form").attr("url-load-customer");
+            var productId = $(this).val();
+             $.ajax({
+                        url: url,
+                        data: {
+                          'product': productId,
+                        },
+                        success: function (data) {
+                          $("#pre_order_info").html(data);
+                        }
+                  });
+       }).trigger('change');
 
        $productNmae.on('change',function()
        {
@@ -155,7 +177,7 @@ $(document).ready(function ()
       for (let i = 0; i < totalForms; i++) {
                 $("#id_{{formset_name}}-"+ i +"-product").select2({}); // for enable search in product selection
             }
-    $("#id_business_name").select2({}); // for select options search
+    // $("#id_business_name").select2({}); // for select options search
 
     // for adding add button to last item
    var addMore = $('#add_more')
@@ -165,17 +187,6 @@ $(document).ready(function ()
 
 });
 
-    $('#add_more2').click(function() {
-        var form_idx = $('#id_form-TOTAL_FORMS').val();
-        $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx));
-        $('#id_form-TOTAL_FORMS').val(parseInt(form_idx) + 1);
-        var id = "#id_form-" + form_idx + "-name"
-        console.log(id);
-        $(id).select2({});
-    });
-
-
-
 
 // add new empty form for product
 $('#add_more').click(function() {
@@ -184,7 +195,7 @@ $('#add_more').click(function() {
     $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
     $('#id_form-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
     var id = "#id_form-" + form_idx + "-product" // getting the new id of product selection
-    $(id).select2({}); // for select options search
+    // $(id).select2({}); // for select options search
 
     // for creating new title of product box
     var productTitle = $('.product')
@@ -198,3 +209,19 @@ $('#add_more').click(function() {
 
 </script>
 {% endblock content %}
+
+{% block bottom_js %}
+
+<!--for auto complete function-->
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<script>
+    $(function () {
+        $("#id_name").autocomplete({
+            source: '{% url 'autocomplete-search-customer' %}',
+            minLength: 2
+        });
+    });
+</script>
+
+{% endblock %}
