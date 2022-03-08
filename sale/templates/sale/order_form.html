@@ -17,7 +17,7 @@
         <form method="post" id="order_form"
         data-info-url="{% url 'load-order-pre-info' %}" 
         data-info-url2="{% url 'load-order-total-amount' %}"
-        url-load-customer=""
+        url-load-customer="{% url 'select-customer' %}"
          novalidate>
             {% csrf_token %}
                 <div class="form-row">
@@ -27,10 +27,10 @@
                     <div class="form-group col-md-8 mb-0" >
                     </div>
                     <div class="form-group col-md-4 mb-0" >
-                       {{ customer_form.name|as_crispy_field }}
-                    </div>
+                        {{ customer_form.phone_no|as_crispy_field }}
+                     </div>
                     <div class="form-group col-md-4 mb-0" >
-                       {{ customer_form.phone_no|as_crispy_field }}
+                       {{ customer_form.name|as_crispy_field }}
                     </div>
                     <div class="form-group col-md-4 mb-0" >
                        {{ customer_form.email|as_crispy_field }}
@@ -81,23 +81,27 @@
 <script>
 $(document).ready(function ()
 {
-   var $customerName = $('id_name') ;
+   var $customerPhone = $('#id_phone_no') ;
    var $productNmae = $('#id_product');
    var $priceField = $("#id_price");
    var $quantityField = $("#id_quantity");
    var $deliveryChargefield = $("#id_delivery_charge")
+   var $deliveryChargefield = $("#id_delivery_charge")
 
-       $customerName.on('change',function()
+       $customerPhone.on('change',function()
        {
             var url = $("#order_form").attr("url-load-customer");
-            var productId = $(this).val();
+            var customerId = $(this).val();
              $.ajax({
                         url: url,
                         data: {
-                          'product': productId,
+                          'phone_no': customerId,
                         },
                         success: function (data) {
-                          $("#pre_order_info").html(data);
+                          $("#id_name").val(data.customer_name);
+                          $("#id_email").val(data.customer_email);
+                          $("#id_address").val(data.customer_address);
+                          
                         }
                   });
        }).trigger('change');
@@ -124,6 +128,7 @@ $(document).ready(function ()
             var quantity = $("#id_quantity").val();
             var rate = $("#id_price").val();
             var deliveryCharge = $("#id_delivery_charge").val();
+            
              $.ajax({
                         url: url2,
                         data: {
@@ -131,6 +136,7 @@ $(document).ready(function ()
                           'rate': rate,
                           'quantity':quantity,
                           'delivery_charge': deliveryCharge,
+                          'discount': discount,
                         },
                         success: function (data) {
                           $("#total_amount").html(data);
@@ -145,6 +151,7 @@ $(document).ready(function ()
             var quantity = $("#id_quantity").val();
             var rate = $("#id_price").val();
             var deliveryCharge = $("#id_delivery_charge").val();
+            var discount = $("#id_discount").val();
              $.ajax({
                         url: url2,
                         data: {
@@ -152,6 +159,7 @@ $(document).ready(function ()
                           'rate': rate,
                           'quantity':quantity,
                           'delivery_charge': deliveryCharge,
+                          'discount': discount,
                         },
                         success: function (data) {
                           $("#total_amount").html(data);
@@ -195,7 +203,7 @@ $('#add_more').click(function() {
     $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
     $('#id_form-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
     var id = "#id_form-" + form_idx + "-product" // getting the new id of product selection
-    // $(id).select2({}); // for select options search
+    $(id).select2({}); // for select options search
 
     // for creating new title of product box
     var productTitle = $('.product')
@@ -217,7 +225,7 @@ $('#add_more').click(function() {
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 <script>
     $(function () {
-        $("#id_name").autocomplete({
+        $("#id_phone_no").autocomplete({
             source: '{% url 'autocomplete-search-customer' %}',
             minLength: 2
         });

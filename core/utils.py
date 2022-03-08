@@ -20,3 +20,17 @@ def autocomplete_search_customer(request):
         data2 = [item.phone_no for item in qs2]
         data = list(chain(data1, data2))
     return JsonResponse(data, safe=False)
+
+
+def select_customer(request):
+    phone_no = request.GET.get('phone_no')
+    if phone_no:
+        customer = Customer.objects.get(phone_no=phone_no)
+        data = {
+            'customer_name': customer.name,
+            'customer_email': customer.email,
+            'customer_address': customer.address,
+        }
+    else:
+        data = {}
+    return JsonResponse(data=data, safe=False)

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from core.utils import autocomplete_search_customer
+from core.utils import autocomplete_search_customer, select_customer
 from .views import *
 
 urlpatterns = [
@@ -11,4 +11,5 @@ urlpatterns = [
     path('load_order_pre_info/', load_pre_order_info, name='load-order-pre-info'),
     path('load_order_total_amount/', load_order_total_amount, name='load-order-total-amount'),
     path('autocomplete_search_customer', autocomplete_search_customer, name='autocomplete-search-customer'),
+    path('select_customer', select_customer, name='select-customer'),
 ]
