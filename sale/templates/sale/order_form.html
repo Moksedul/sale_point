@@ -49,7 +49,7 @@
                                         Product-{{ forloop.counter }}
                                     </div>
                                     {{ form|crispy }}
-                                </div>
+                                </div>  
                             {% endfor %}
                         </div>
                         <div title="add more" id="add_more" class="rounded add-more">+</div>
@@ -87,7 +87,7 @@ $(document).ready(function ()
    var $quantityField = $("#id_quantity");
    var $deliveryChargefield = $("#id_delivery_charge")
    var $deliveryChargefield = $("#id_delivery_charge")
-
+    
        $customerPhone.on('change',function()
        {
             var url = $("#order_form").attr("url-load-customer");
