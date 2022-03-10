@@ -166,7 +166,9 @@ def order_create(request):
     order_form = OrderForm(request.POST or None)
     order_item_set = formset_factory(OrderItemForm)
     order_item_form_set = order_item_set(request.POST or None, request.FILES)
+    print(customer_form.cleaned_data['phone_no'])
     if request.method == 'POST':
+
         customer_is_valid = False
         if customer_form.is_valid():
             print('Customer ok')
@@ -177,7 +179,7 @@ def order_create(request):
                 if order_item_form_set.is_valid():
                     # order_item_form_set.save()
                     for form in order_item_form_set:
-                        print(1)
+                        print('order item')
                     # return redirect('/order_list')
                 else:
                     order_item_form_set = order_item_form_set

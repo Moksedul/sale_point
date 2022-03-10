@@ -20,7 +20,7 @@
         url-load-customer="{% url 'select-customer' %}"
          novalidate>
             {% csrf_token %}
-                <div class="form-row">
+                <div class="form-row" id="main_form">
                     <div class="form-group col-md-4 mb-0" >
                        {{ order_form.order_date|as_crispy_field }}
                     </div>
@@ -44,17 +44,22 @@
                         <div id="form_set"  class="form-row">
                             {% for form in form_set.forms %}
                             
-                                <div class='no_error border border-info col-md-4 rounded'>
+                                <div class='no_error border border-info col-md-4 mb-2 rounded'>
                                     <div class="text-center product" style="color: grey;">
                                         Product-{{ forloop.counter }}
                                     </div>
                                     {{ form|crispy }}
                                 </div>  
-                            {% endfor %}
+                            {% endfor %}    
                         </div>
+                        <span>
+                            <div class="info-box border border-info float-left rounded m-1">
+                                <div>Grand Total: <span id="product_total" class="text-danger">0</span> BDT.</div>
+                            </div>
+                        </span>
                         <div title="add more" id="add_more" class="rounded add-more">+</div>
                         <div id="empty_form" style="display:none">
-                            <div class='no_error border border-info col-md-4 rounded'>
+                            <div class='no_error mb-2 border border-info col-md-4 rounded'>
                                 <div class="text-center product" style="color: grey;">empty</div>
                                 {{ form_set.empty_form|crispy }}
                             </div>
@@ -68,7 +73,11 @@
                     <div class="form-group col-md-12 mb-0" >
                        {{ order_form.discount|as_crispy_field }}
                     </div>
-                    <span id="total_amount" class=""></span>
+                    <span>
+                        <div class="info-box border border-info float-left rounded m-1">
+                            <div>Grand Total: <span id="grand_total" class="text-danger">0</span> BDT.</div>
+                        </div>
+                    </span>
                 </div>
             <button class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
         </form>
@@ -82,12 +91,7 @@
 $(document).ready(function ()
 {
    var $customerPhone = $('#id_phone_no') ;
-   var $productNmae = $('#id_product');
-   var $priceField = $("#id_price");
-   var $quantityField = $("#id_quantity");
-   var $deliveryChargefield = $("#id_delivery_charge");
    
-    
        $customerPhone.on('change',function()
        {
             var url = $("#order_form").attr("url-load-customer");
@@ -106,22 +110,24 @@ $(document).ready(function ()
                   });
        }).trigger('change');
 
-       $productNmae.on('change',function()
-       {
-            var url1 = $("#order_form").attr("data-info-url");
-            var productId = $(this).val();
-             $.ajax({
-                        url: url1,
-                        data: {
-                          'product': productId,
-                        },
-                        success: function (data) {
-                          $("#pre_order_info").html(data);
-                        }
-                  });
-       }).trigger('change');
+    //    $productNmae.on('change',function()
+    //    {
+    //         var url1 = $("#order_form").attr("data-info-url");
+    //         var productId = $(this).val();
+    //          $.ajax({
+    //                     url: url1,
+    //                     data: {
+    //                       'product': productId,
+    //                     },
+    //                     success: function (data) {
+    //                       $("#pre_order_info").html(data);
+    //                     }
+    //               });
+    //    }).trigger('change');
+
 });
 </script>
+
 
 <script>
     var totalProducts = $('#id_form-TOTAL_FORMS').val();
@@ -170,15 +176,34 @@ $('#add_more').click(function() {
     totalProducts = $('#id_form-TOTAL_FORMS').val();
 });
 
-$("#form_set").on("input", function() {
+// amount calculation 
+let product_total = 0;
+let grandTotal = 0;
+
+$("#main_form").on("change", function() {
     let totalAmount = 0;
+    var productTotalID = $("#product_total");
     
     for (let i = 0; i < totalProducts; i++) {
         var priceID = '#id_form-'+i+'-price';
-        var priceAmount = $(priceID);
-        console.log(priceAmount);
+        var quantityID = '#id_form-'+i+'-quantity';
+        var priceAmount = $(priceID).val();
+        var quantity = $(quantityID).val();
+        var amount = priceAmount * quantity;
+        totalAmount = totalAmount + amount;
+        
     }
+
+    product_total = totalAmount;
+    $(productTotalID).html(product_total);
+    var deleveryCharge = parseFloat($("#id_delivery_charge").val());
+    var discount = parseFloat($("#id_discount").val());
+
+    grandTotal = product_total + deleveryCharge - discount;
+    
+    $("#grand_total").html(grandTotal);
     });
+
 </script>
 {% endblock content %}
 
