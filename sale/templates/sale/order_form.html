@@ -85,8 +85,8 @@ $(document).ready(function ()
    var $productNmae = $('#id_product');
    var $priceField = $("#id_price");
    var $quantityField = $("#id_quantity");
-   var $deliveryChargefield = $("#id_delivery_charge")
-   var $deliveryChargefield = $("#id_delivery_charge")
+   var $deliveryChargefield = $("#id_delivery_charge");
+   
     
        $customerPhone.on('change',function()
        {
@@ -120,56 +120,12 @@ $(document).ready(function ()
                         }
                   });
        }).trigger('change');
-
-       $priceField.on('keyup',function()
-       {
-            var url2 = $("#order_form").attr("data-info-url2");
-            var productId = $(this).val();
-            var quantity = $("#id_quantity").val();
-            var rate = $("#id_price").val();
-            var deliveryCharge = $("#id_delivery_charge").val();
-            
-             $.ajax({
-                        url: url2,
-                        data: {
-                          'product': productId,
-                          'rate': rate,
-                          'quantity':quantity,
-                          'delivery_charge': deliveryCharge,
-                          'discount': discount,
-                        },
-                        success: function (data) {
-                          $("#total_amount").html(data);
-                        }
-                  });
-       }).trigger('keyup');
-
-       $deliveryChargefield.on('keyup',function()
-       {
-            var url2 = $("#order_form").attr("data-info-url2");
-            var productId = $(this).val();
-            var quantity = $("#id_quantity").val();
-            var rate = $("#id_price").val();
-            var deliveryCharge = $("#id_delivery_charge").val();
-            var discount = $("#id_discount").val();
-             $.ajax({
-                        url: url2,
-                        data: {
-                          'product': productId,
-                          'rate': rate,
-                          'quantity':quantity,
-                          'delivery_charge': deliveryCharge,
-                          'discount': discount,
-                        },
-                        success: function (data) {
-                          $("#total_amount").html(data);
-                        }
-                  });
-       }).trigger('keyup');
 });
 </script>
 
 <script>
+    var totalProducts = $('#id_form-TOTAL_FORMS').val();
+
     $(document).ready(function ()
 {
      var text = $("textarea")
@@ -199,11 +155,10 @@ $(document).ready(function ()
 // add new empty form for product
 $('#add_more').click(function() {
     var form_idx = $('#id_form-TOTAL_FORMS').val(); // "formset_name" came from context of django view
-    console.log(form_idx);
     $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
     $('#id_form-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
     var id = "#id_form-" + form_idx + "-product" // getting the new id of product selection
-    $(id).select2({}); // for select options search
+    // $(id).select2({}); // for select options search
 
     // for creating new title of product box
     var productTitle = $('.product')
@@ -212,9 +167,18 @@ $('#add_more').click(function() {
     $(lastProductTitle).text(textProduct);
     $(lastProductTitle).append(this)
 
+    totalProducts = $('#id_form-TOTAL_FORMS').val();
 });
 
-
+$("#form_set").on("input", function() {
+    let totalAmount = 0;
+    
+    for (let i = 0; i < totalProducts; i++) {
+        var priceID = '#id_form-'+i+'-price';
+        var priceAmount = $(priceID);
+        console.log(priceAmount);
+    }
+    });
 </script>
 {% endblock content %}
 
