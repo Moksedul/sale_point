@@ -58,10 +58,14 @@
 				{% for object in objects %}
 					<tr class="infinite-item">
 						<td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
-						<td>{{ object.customer_name }}</td>
-						<td>{{ object.phone_no }}</td>
-						<td>{{ object.address }}</td>
-						<td>{{ object.product }}</td>
+						<td>{{ object.customer.name }}</td>
+						<td>{{ object.customer.phone_no }}</td>
+						<td>{{ object.customer.address }}</td>
+						<td>
+							{% for product in object.products %}
+							<ol>{{ product.product.product_name }}</ol>
+							{% endfor %}
+						</td>
 						<td>{{ object.quantity }} {{ object.product.unit }}</td>
 						<td>{{ object.price }} {{ object.product.currency }}</td>
 						<td>{{ object.delivery_charge }}</td>
@@ -72,7 +76,7 @@
 						<td>{{object.time_stamp}}</td>
 						{% endif %}
 						<td style="white-space: nowrap;">
-							<a class="" href="#">&#128195;</a>
+							<a class="" href="{% url 'invoice' object.id %}">&#128195;</a>
 							{% if perms.sale.change_order %}
 							|<a class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a>
 							{% endif %}

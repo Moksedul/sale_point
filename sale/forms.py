@@ -1,7 +1,8 @@
 from django.contrib.admin.widgets import AdminDateWidget
-from django.forms import ModelForm
+from django.forms import ModelForm, CheckboxSelectMultiple
 
 from sale.models import Order, OrderItem
+from stock.models import StockEntry
 
 
 class OrderForm(ModelForm):
@@ -22,3 +23,5 @@ class OrderItemForm(ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # self.fields["product_serial"].widget = CheckboxSelectMultiple()
+        # self.fields["product_serial"].queryset = StockEntry.objects.all()

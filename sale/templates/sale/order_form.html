@@ -73,6 +73,9 @@
                     <div class="form-group col-md-12 mb-0" >
                        {{ order_form.discount|as_crispy_field }}
                     </div>
+                    <div class="form-group col-md-12 mb-0" >
+                        {{ order_form.advanced|as_crispy_field }}
+                     </div>
                     <span>
                         <div class="info-box border border-info float-left rounded m-1">
                             <div>Grand Total: <span id="grand_total" class="text-danger">0</span> BDT.</div>
@@ -109,28 +112,12 @@ $(document).ready(function ()
                         }
                   });
        }).trigger('change');
-
-    //    $productNmae.on('change',function()
-    //    {
-    //         var url1 = $("#order_form").attr("data-info-url");
-    //         var productId = $(this).val();
-    //          $.ajax({
-    //                     url: url1,
-    //                     data: {
-    //                       'product': productId,
-    //                     },
-    //                     success: function (data) {
-    //                       $("#pre_order_info").html(data);
-    //                     }
-    //               });
-    //    }).trigger('change');
-
 });
 </script>
 
 
 <script>
-    var totalProducts = $('#id_form-TOTAL_FORMS').val();
+    var totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
 
     $(document).ready(function ()
 {
@@ -146,8 +133,8 @@ $(document).ready(function ()
 
       for (let i = 0; i < totalForms; i++) {
                 $("#id_{{formset_name}}-"+ i +"-product").select2({}); // for enable search in product selection
+                $("#id_{{formset_name}}-"+ i +"-product_stock").select2({}); // for enable search in product selection
             }
-    // $("#id_business_name").select2({}); // for select options search
 
     // for adding add button to last item
    var addMore = $('#add_more')
@@ -160,11 +147,13 @@ $(document).ready(function ()
 
 // add new empty form for product
 $('#add_more').click(function() {
-    var form_idx = $('#id_form-TOTAL_FORMS').val(); // "formset_name" came from context of django view
+    var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view
     $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
-    $('#id_form-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
-    var id = "#id_form-" + form_idx + "-product" // getting the new id of product selection
-    // $(id).select2({}); // for select options search
+    $('#id_{{formset_name}}-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
+    var id1 = "#id_{{formset_name}}-" + form_idx + "-product" // getting the new id of product selection
+    var id2 = "#id_{{formset_name}}-" + form_idx + "-product_stock" // getting the new id of product selection
+    $(id1).select2({}); // for select options search
+    $(id2).select2({}); // for select options search
 
     // for creating new title of product box
     var productTitle = $('.product')
@@ -185,8 +174,8 @@ $("#main_form").on("change", function() {
     var productTotalID = $("#product_total");
     
     for (let i = 0; i < totalProducts; i++) {
-        var priceID = '#id_form-'+i+'-price';
-        var quantityID = '#id_form-'+i+'-quantity';
+        var priceID = '#id_{{formset_name}}-'+i+'-price';
+        var quantityID = '#id_{{formset_name}}-'+i+'-quantity';
         var priceAmount = $(priceID).val();
         var quantity = $(quantityID).val();
         var amount = priceAmount * quantity;
@@ -198,17 +187,19 @@ $("#main_form").on("change", function() {
     $(productTotalID).html(product_total);
     var deleveryCharge = parseFloat($("#id_delivery_charge").val());
     var discount = parseFloat($("#id_discount").val());
+    var advanced = parseFloat($("#id_advanced").val());
 
-    grandTotal = product_total + deleveryCharge - discount;
+    grandTotal = product_total + deleveryCharge - discount - advanced;
     
     $("#grand_total").html(grandTotal);
     });
 
 </script>
+
+
 {% endblock content %}
 
 {% block bottom_js %}
-
 <!--for auto complete function-->
 <script src="https://code.jquery.com/jquery-1.12.4.js"></script>
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
@@ -220,5 +211,6 @@ $("#main_form").on("change", function() {
         });
     });
 </script>
+
 
 {% endblock %}

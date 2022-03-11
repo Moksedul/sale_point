@@ -9,7 +9,7 @@ from setting.models import Product
 
 class StockEntry(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    # quantity = models.FloatField()
+    quantity = models.FloatField()
     buying_rate = models.FloatField()
     min_sale_rate = models.FloatField()
     date_added = models.DateField(default=now)
@@ -22,7 +22,7 @@ class StockEntry(models.Model):
     # __pev_qty = None
 
     def __str__(self):
-        return str(self.product) + '-' + str(self.pk)
+        return str(self.product) + '-' + str(self.min_sale_rate)
 
     # def __init__(self, *args, **kwargs):
     #     super().__init__(*args, **kwargs)

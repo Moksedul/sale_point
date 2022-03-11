@@ -12,6 +12,7 @@ class Order(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, null=True, blank=True)
     delivery_charge = models.FloatField(default=0)
     discount = models.FloatField(default=0)
+    advanced = models.FloatField(default=0)
     order_date = models.DateField(default=now)
     time_stamp = models.DateTimeField(auto_now_add=True)
     time_updated = models.DateTimeField(auto_now=True)
@@ -44,9 +45,21 @@ class Order(models.Model):
         super(Order, self).delete()
 
     @property
+    def order_items(self):
+        order_items = OrderItem.objects.filter(order_no=self.pk)
+        return order_items
+
+    @property
     def total_amount(self):
-        # total_amount = (self.quantity * self.price) + self.delivery_charge
-        return 0
+        total_amount = 0
+        for item in self.order_items:
+            total_amount += item.amount
+        return total_amount
+
+    @property
+    def grand_total(self):
+        grand_total = self.total_amount - self.advanced - self.discount + self.delivery_charge
+        return grand_total
 
     @property
     def profit(self):
@@ -62,7 +75,11 @@ class Order(models.Model):
 class OrderItem(models.Model):
     order_no = models.ForeignKey(Order, on_delete=models.CASCADE, null=True, blank=True)
     product = models.ForeignKey(Product, on_delete=models.PROTECT)
-    product_serial = models.ForeignKey(StockEntry, on_delete=models.PROTECT)
+    product_stock = models.ForeignKey(StockEntry, on_delete=models.PROTECT, null=True)
     quantity = models.FloatField()
     price = models.FloatField()
+
+    @property
+    def amount(self):
+        return self.price * self.quantity
 

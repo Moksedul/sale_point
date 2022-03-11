@@ -1,0 +1,68 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+        "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+    <title>{{title}}</title>
+    <style>
+        table {
+          font-family: arial, sans-serif;
+          border-collapse: collapse;
+          width: 100%;
+        }
+        
+        td, th {
+          border: 1px solid #dddddd;
+          text-align: left;
+          padding: 8px;
+        }
+        
+        tr:nth-child(even) {
+          background-color: #dddddd;
+        }
+    </style>
+</head>
+<body>
+
+    <div>
+        <div>From</div>
+        <div>{{ business.business_name }}</div>
+    </div>
+
+<table>
+        <th>SL</th>
+        <th>Description</th>
+        <th>QTY</th>
+        <th>Rate</th>
+        <th>Amount</th>
+        {% for object in order_items %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ object.product.product_name }}</td>
+            <td>{{ object.quantity }}</td>
+            <td>{{ object.price }}</td>
+            <td>{{ object.amount }}</td>
+        </tr>
+        {% endfor %}
+        <tr>
+            <td colspan="4" style="text-align: right;">Product Total:</td>
+            <td>{{ order.total_amount }}</td>
+        </tr>
+        <tr>
+            <td colspan="4" style="text-align: right;">Delivery Charge:</td>
+            <td>{{ order.delivery_charge }}</td>
+        </tr>
+        <tr>
+            <td colspan="4" style="text-align: right;">Discount:</td>
+            <td>{{ order.discount }}</td>
+        </tr>
+        <tr>
+            <td colspan="4" style="text-align: right;">Advanced:</td>
+            <td>{{ order.advanced }}</td>
+        </tr>
+        <tr>
+            <td colspan="4" style="text-align: right;">Grand Total:</td>
+            <td>{{ order.grand_total }}</td>
+        </tr>
+</table>
+</body>
+</html>

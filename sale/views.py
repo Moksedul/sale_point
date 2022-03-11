@@ -1,13 +1,14 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.forms import formset_factory
+from django.forms import formset_factory, inlineformset_factory
 from django.shortcuts import render, redirect
 from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 
 from crm.forms import CustomerForm
+from crm.models import Customer
 from sale.forms import OrderForm, OrderItemForm
-from sale.models import Order
-from setting.models import Product
+from sale.models import Order, OrderItem
+from setting.models import Product, Business
 from stock.models import StockInventory, StockEntry
 
 
@@ -166,24 +167,38 @@ def order_create(request):
     order_form = OrderForm(request.POST or None)
     order_item_set = formset_factory(OrderItemForm)
     order_item_form_set = order_item_set(request.POST or None, request.FILES)
-    print(customer_form.cleaned_data['phone_no'])
     if request.method == 'POST':
+        customer_exists = False
 
-        customer_is_valid = False
+        try:
+            customer_phone = request.POST.get('phone_no')
+            customer = Customer.objects.get(phone_no=customer_phone)
+            customer_form = CustomerForm(request.POST, instance=customer)
+            customer_exists = True
+        except:
+            pass
+
         if customer_form.is_valid():
-            print('Customer ok')
+            customer = customer_form.save(commit=False)
+            if customer_exists:
+                customer.save()
+            else:
+                customer.added_by = request.user
+                customer.save()
+
             if order_form.is_valid():
-                print('Order OK')
-                # order = order_form.save(commit=False)
-                # order.added_by = request.user
+                order = order_form.save(commit=False)
+                order.customer = Customer.objects.get(id=customer.id)
+                order.added_by = request.user
+                order.save()
                 if order_item_form_set.is_valid():
-                    # order_item_form_set.save()
                     for form in order_item_form_set:
-                        print('order item')
-                    # return redirect('/order_list')
+                        order_item = form.save(commit=False)
+                        order_item.order_no = order
+                        order_item.save()
+                    return redirect('/order_list')
                 else:
                     order_item_form_set = order_item_form_set
-                    print(print(order_item_form_set))
 
     else:
         order_item_form_set = order_item_set
@@ -195,6 +210,81 @@ def order_create(request):
         'order_form': order_form,
         'form_set': order_item_form_set,
         'button_name': 'Save',
-        'formset_name': 'order_set',
+        'formset_name': 'form',
     }
     return render(request, 'sale/order_form.html', context=context)
+
+
+@login_required
+def order_update(request, pk):
+    order = Order.objects.get(id=pk)
+    order_form = OrderForm(instance=order)
+    customer_form = CustomerForm(instance=Customer.objects.get(id=order.customer.pk))
+    order_item_set = inlineformset_factory(
+                    Order, OrderItem,
+                    fields=('product', 'product_stock', 'quantity', 'price'), extra=0
+                    )
+    order_item_form_set = order_item_set(instance=order)
+    if request.method == 'POST':
+        customer_exists = False
+        order_form = OrderForm(request.POST or None, instance=order)
+        order_item_form_set = order_item_set(request.POST or None, instance=order)
+        try:
+            customer_phone = request.POST.get('phone_no')
+            customer = Customer.objects.get(phone_no=customer_phone)
+            customer_form = CustomerForm(request.POST, instance=customer)
+            customer_exists = True
+        except:
+            pass
+
+        if customer_form.is_valid():
+            customer = customer_form.save(commit=False)
+            if customer_exists:
+                customer.save()
+            else:
+                customer.added_by = request.user
+                customer.save()
+
+            if order_form.is_valid():
+                order = order_form.save(commit=False)
+                order.customer = Customer.objects.get(id=customer.id)
+                order.added_by = request.user
+                order.save()
+                if order_item_form_set.is_valid():
+                    for form in order_item_form_set:
+                        order_item = form.save(commit=False)
+                        order_item.order_no = order
+                        order_item.save()
+                    return redirect('/order_list')
+                else:
+                    order_item_form_set = order_item_form_set
+
+    else:
+        order_item_form_set = order_item_form_set
+
+    context = {
+        'tittle': 'Update Order|Sale Point',
+        'form_name': 'Update Order',
+        'customer_form': customer_form,
+        'order_form': order_form,
+        'form_set': order_item_form_set,
+        'button_name': 'Update',
+        'formset_name': 'orderitem_set',
+    }
+    return render(request, 'sale/order_form.html', context=context)
+
+
+@login_required
+def invoice(request, pk):
+    business = Business.objects.all()
+    order = Order.objects.get(id=pk)
+
+    context = {
+        'title': 'TNB-INV-01' + str(order.id),
+        'business': business,
+        'order_items': order.order_items,
+        'order': order,
+
+
+    }
+    return render(request, 'sale/invoice.html', context=context)
