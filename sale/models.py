@@ -18,31 +18,32 @@ class Order(models.Model):
     time_updated = models.DateTimeField(auto_now=True)
     added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_added_by')
     updated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_updated_by')
-
-    # __prev_qty = None
+    confirmed = models.BooleanField(default=False)
+    canceled = models.BooleanField(default=False)
 
     def __str__(self):
         return str(self.pk)
 
-    # def __init__(self, *args, **kwargs):
-    #     super().__init__(*args, **kwargs)
-    #     self.__pev_qty = self.quantity
-
     def save(self, *args, **kwargs):
-        # inventory = StockInventory.objects.get(product=self.product)
-        #
-        # if str(self.quantity) != str(self.__pev_qty):
-        #     inventory.available_quantity -= self.quantity
-        #     inventory.sold_quantity += self.quantity
-        #     inventory.save()
+        if self.confirmed:
+            for item in self.order_items:
+                inventory = StockInventory.objects.get(product=item.product)
+                inventory.available_quantity -= item.quantity
+                inventory.sold_quantity += item.quantity
+                inventory.save()
         super(Order, self).save(*args, **kwargs)
 
     def delete(self, using=None, keep_parents=False):
-        # inventory = StockInventory.objects.get(product=self.product)
-        # inventory.available_quantity += self.quantity
-        # inventory.sold_quantity -= self.quantity
-        # inventory.save()
+        for item in self.order_items:
+            inventory = StockInventory.objects.get(product=item.product)
+            inventory.available_quantity += item.quantity
+            inventory.sold_quantity -= item.quantity
+            inventory.save()
         super(Order, self).delete()
+
+    @property
+    def order_no(self):
+        return 'TNB-INV-01' + str(self.pk)
 
     @property
     def order_items(self):

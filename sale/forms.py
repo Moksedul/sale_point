@@ -9,7 +9,7 @@ class OrderForm(ModelForm):
     class Meta:
         model = Order
         fields = '__all__'
-        exclude = ('added_by', 'updated_by', 'time_stamp', 'time_updated')
+        exclude = ('added_by', 'updated_by', 'time_stamp', 'time_updated', 'confirmed', 'canceled')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

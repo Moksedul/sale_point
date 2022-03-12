@@ -9,7 +9,7 @@ class StockEntryForm(ModelForm):
     class Meta:
         model = StockEntry
         fields = '__all__'
-        exclude = ('added_by', 'updated_by')
+        exclude = ('added_by', 'updated_by', 'sold', 'remaining_qty')
         widgets = {
             'date_added': AdminDateWidget(),
         }

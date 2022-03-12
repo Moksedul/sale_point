@@ -18,29 +18,38 @@ class StockEntry(models.Model):
     time_updated = models.DateTimeField(auto_now=True)
     time_stamp = models.DateTimeField(auto_now_add=True)
     sold = models.BooleanField(default=False)
+    remaining_qty = models.FloatField(null=True)
 
-    # __pev_qty = None
+    __pev_qty = None
 
     def __str__(self):
         return str(self.product) + '-' + str(self.min_sale_rate)
 
-    # def __init__(self, *args, **kwargs):
-    #     super().__init__(*args, **kwargs)
-    #     self.__pev_qty = self.quantity
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.__pev_qty = self.quantity
 
     def save(self, *args, **kwargs):
-        # inventory = StockInventory.objects.get(product=self.product)
-        # if self.quantity != self.__pev_qty:
-        #     inventory.available_quantity += self.quantity
-        #     inventory.buy_quantity += self.quantity
-        #     inventory.save()
+        inventory = StockInventory.objects.get(product=self.product)
+        if not self.__pev_qty:
+            inventory.available_quantity += self.quantity
+            inventory.buy_quantity += self.quantity
+            inventory.save()
+        else:
+            prev_qty = self.__pev_qty
+            if self.quantity != prev_qty:
+                difference = self.quantity - prev_qty
+                inventory.available_quantity += difference
+                inventory.buy_quantity += difference
+                inventory.save()
+
         super(StockEntry, self).save(*args, **kwargs)
 
     def delete(self, using=None, keep_parents=False):
-        # inventory = StockInventory.objects.get(product=self.product)
-        # inventory.available_quantity -= self.quantity
-        # inventory.buy_quantity -= self.quantity
-        # inventory.save()
+        inventory = StockInventory.objects.get(product=self.product)
+        inventory.available_quantity -= self.quantity
+        inventory.buy_quantity -= self.quantity
+        inventory.save()
         super(StockEntry, self).delete()
 
     @staticmethod

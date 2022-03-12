@@ -1,34 +1,93 @@
+{% load static %}
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
         "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
     <title>{{title}}</title>
     <style>
-        table {
+        .product-table {
           font-family: arial, sans-serif;
           border-collapse: collapse;
           width: 100%;
         }
         
-        td, th {
-          border: 1px solid #dddddd;
+        .product-table td, th {
+          border: 1px solid #000000;
           text-align: left;
           padding: 8px;
         }
         
-        tr:nth-child(even) {
+        .product-table tr:nth-child(even) {
           background-color: #dddddd;
+        }
+
+        .tb { border-collapse: collapse; width:300px; }
+        .tb th, .tb td { padding: 5px; border: none; }
+
+        .from-to{
+            border: 1px solid #000000;
+            padding: 5px;
+            margin: 50px;
+        }
+        body {
+            width: 210mm;
+            margin-left: auto;
+            margin-right: auto;
+           
+        }
+        .invoice-title{
+            font-size: x-large;
+            padding: 5px;
+            background-color: #0a0638;
+            color: #dddddd;
+            text-align: center;
+            margin-bottom: 10px;
+            width: 200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .logo{
+            width: 100px;
+            
+            margin: 10px;
         }
     </style>
 </head>
 <body>
-
-    <div>
+    <div class="invoice-title">INVOICE</div>
+    <div class=""><img class="logo" src="{{ business.business_logo.url }}" alt=""></div>
+    <table>
+    <tr>
+    <td class="from-to">
         <div>From</div>
         <div>{{ business.business_name }}</div>
-    </div>
+        <div>Address: {{ business.address }}</div>
+        <div>Mobile: {{ business.phone_no }}, Email: {{ business.email }}</div>
+    </td>
+    <td class="from-to" style="width: 200px; border-top: 1px solid #dddddd; border-bottom: 1px solid #dddddd;"></td>
+    <td class="from-to">
+        <div>To</div>
+        <div>{{ order.customer.name }}</div>
+        <div>Address: {{ order.customer.address }}</div>
+        <div>Mobile: {{ order.customer.phone_no }}, Email: {{ order.customer.email }}</div>
+    </td>
+    </tr>
+    </table>
+    <hr>
 
-<table>
+    <table class="tb">
+    <tr>
+        <td>Invoice No: </td>
+        <td>{{ order.order_no }}</td>
+    </tr>
+    <tr>
+        <td>Date:</td>
+        <td>{{order.order_date}}</td>
+    </tr>
+    </table>
+    <hr>
+
+<table class="product-table">
         <th>SL</th>
         <th>Description</th>
         <th>QTY</th>
@@ -64,5 +123,7 @@
             <td>{{ order.grand_total }}</td>
         </tr>
 </table>
+<div style="text-align: center; font-size: 100px; margin-top: 150px;">Thank You!</div>
+{% include 'main/print_button.html' %}
 </body>
 </html>

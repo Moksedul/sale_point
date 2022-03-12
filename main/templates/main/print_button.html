@@ -28,7 +28,20 @@
 .shadow {
   box-shadow: 0px 0px 10px 5px var(--color)!important;
 }
+
+@media print {
+  #print {
+    display: none;
+  }
+  }
 </style>
-<div id="print" class="float shadow">
+<div id="print" class="float shadow" title="Print">
 <div class="my-float"><img style="width: 1.2em; height:1.2em;" src="{% static 'main/print.ico' %}"></div>
 </div>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+$('#print').click(function(){
+    $('#print').css('display', 'none');
+   window.print();
+});
+</script>

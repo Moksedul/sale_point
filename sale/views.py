@@ -276,7 +276,7 @@ def order_update(request, pk):
 
 @login_required
 def invoice(request, pk):
-    business = Business.objects.all()
+    business = Business.objects.all().last()
     order = Order.objects.get(id=pk)
 
     context = {
