@@ -46,11 +46,11 @@ class StockEntry(models.Model):
         super(StockEntry, self).save(*args, **kwargs)
 
     def delete(self, using=None, keep_parents=False):
+        super(StockEntry, self).delete()
         inventory = StockInventory.objects.get(product=self.product)
         inventory.available_quantity -= self.quantity
         inventory.buy_quantity -= self.quantity
         inventory.save()
-        super(StockEntry, self).delete()
 
     @staticmethod
     def get_absolute_url():

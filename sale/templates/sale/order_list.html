@@ -4,6 +4,8 @@
 {% block styles %}
 <!--for auto complete function with name and phone number-->
 <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<!-- search options function-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 {% endblock %}
 
 {% block content %}
@@ -76,11 +78,20 @@
 						<td>{{object.time_stamp}}</td>
 						{% endif %}
 						<td style="white-space: nowrap;">
-							<a class="" href="{% url 'invoice' object.id %}">&#128195;</a>
-							{% if perms.sale.change_order %}
+							<a class="" href="{% url 'invoice' object.id %}">&#128195;</a>|
+							{% if not object.confirmed %}
+							<a id="btn-modal-{{object.id}}">
+								<div id="urL{{object.id}}" status-url{{object.id}}="{% url 'confirm-order' object.id %}">
+									Confirm
+								</div>
+							</a>
+							{% include 'sale/order-confirmation-modal.html' %}
+							{% endif %}
+
+							{% if perms.sale.change_order and not object.confirmed %}
 							|<a class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a>
 							{% endif %}
-							{% if perms.sale.delete_order %}
+							{% if perms.sale.delete_order and not object.confirmed %}
 							|<a class="" href="{% url 'delete-order' object.id %}"><i class="fa fa-trash"></i></a>
 							{% endif %}
 						</td>
@@ -95,8 +106,7 @@
 
 
 
-<!-- search options function-->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
 
 <!--for infinite scrolling-->
 <script type="text/javascript" src="{% static 'main/js/jquery.waypoints.min.js' %}"></script>
@@ -104,7 +114,6 @@
 <!--this file also includes responsive container height-calculator -->
 <script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
 <!--for infinite scrolling-->
-
 
 
 {% block bottom_js %}

@@ -7,6 +7,7 @@ urlpatterns = [
     path('order_list', OrderList.as_view(), name='order-list'),
     path('new_order', order_create, name='new-order'),
     path('update_order/<int:pk>', order_update, name='update-order'),
+    path('confirm_order/<int:pk>', order_confirm, name='confirm-order'),
     path('delete_order/<int:pk>', OrderDelete.as_view(), name='delete-order'),
     path('load_order_pre_info/', load_pre_order_info, name='load-order-pre-info'),
     path('load_order_total_amount/', load_order_total_amount, name='load-order-total-amount'),

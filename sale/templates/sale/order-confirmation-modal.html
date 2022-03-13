@@ -1,0 +1,19 @@
+<div id="order-status{{object.id}}"></div>
+<script>
+$(document).ready(function ()
+{
+   var $btn = $('#btn-modal-{{object.id}}');
+       $btn.on('click',function()
+       {
+            var url = $("#urL{{object.id}}").attr("status-url{{object.id}}");
+
+            var pk = $(this).val();
+            $.ajax({
+                        url: url,
+                        success: function (data) {
+                          $("#order-status{{object.id}}").html(data);
+                        }
+                  });
+       }).trigger('change');
+});
+</script>

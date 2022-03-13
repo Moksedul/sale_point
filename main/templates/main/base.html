@@ -30,6 +30,15 @@
 {% include 'main/side_menu.html' %}
   <main class="page-content">
     <div class="container-fluid">
+
+            {% if messages %}
+            <div class="fadeout">
+                {% for message in messages %}
+                <div{% if message.tags %} class="messages {{ message.tags }}"{% endif %}>{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
           {% block content %}{% endblock %}
           {% block home %}{% endblock %}
     </div>

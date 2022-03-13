@@ -27,18 +27,22 @@ class Order(models.Model):
     def save(self, *args, **kwargs):
         if self.confirmed:
             for item in self.order_items:
-                inventory = StockInventory.objects.get(product=item.product)
-                inventory.available_quantity -= item.quantity
-                inventory.sold_quantity += item.quantity
-                inventory.save()
+                if not item.inventory_updated:
+                    inventory = StockInventory.objects.get(product=item.product)
+                    inventory.available_quantity -= item.quantity
+                    inventory.sold_quantity += item.quantity
+                    inventory.save()
+                    item.inventory_updated = True
+                    item.save()
         super(Order, self).save(*args, **kwargs)
 
     def delete(self, using=None, keep_parents=False):
         for item in self.order_items:
-            inventory = StockInventory.objects.get(product=item.product)
-            inventory.available_quantity += item.quantity
-            inventory.sold_quantity -= item.quantity
-            inventory.save()
+            if item.inventory_updated:
+                inventory = StockInventory.objects.get(product=item.product)
+                inventory.available_quantity += item.quantity
+                inventory.sold_quantity -= item.quantity
+                inventory.save()
         super(Order, self).delete()
 
     @property
@@ -79,6 +83,7 @@ class OrderItem(models.Model):
     product_stock = models.ForeignKey(StockEntry, on_delete=models.PROTECT, null=True)
     quantity = models.FloatField()
     price = models.FloatField()
+    inventory_updated = models.BooleanField(default=False)
 
     @property
     def amount(self):

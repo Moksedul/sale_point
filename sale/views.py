@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import formset_factory, inlineformset_factory
@@ -272,6 +273,21 @@ def order_update(request, pk):
         'formset_name': 'orderitem_set',
     }
     return render(request, 'sale/order_form.html', context=context)
+
+
+def order_confirm(request, pk):
+    confirmed = request.GET.get('confirmed')
+    order = Order.objects.get(id=pk)
+    if confirmed:
+        # order.confirmed = True
+        # order.save()
+        messages.success(request, 'Order '+ order.order_no +' Has Been Confirmed!')
+        return redirect(Order)
+
+    context = {
+        'order': order,
+    }
+    return render(request, 'sale/confirm_order.html', context=context)
 
 
 @login_required

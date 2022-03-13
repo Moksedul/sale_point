@@ -19,9 +19,7 @@ class OrderItemForm(ModelForm):
     class Meta:
         model = OrderItem
         fields = '__all__'
-        exclude = ('order_no',)
+        exclude = ('order_no', 'inventory_updated')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # self.fields["product_serial"].widget = CheckboxSelectMultiple()
-        # self.fields["product_serial"].queryset = StockEntry.objects.all()
