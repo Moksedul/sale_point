@@ -44,9 +44,7 @@
 					<th>Customer Name</th>
 					<th>Phone No</th>
 					<th>Address</th>
-					<th>Product Name</th>
-					<th>QTY</th>
-					<th>Sale Rate</th>
+					<th>Products</th>
 					<th>Delivery Charge</th>
 					<th>Total Amount</th>
 					<th>Date</th>
@@ -64,12 +62,10 @@
 						<td>{{ object.customer.phone_no }}</td>
 						<td>{{ object.customer.address }}</td>
 						<td>
-							{% for product in object.products %}
-							<ol>{{ product.product.product_name }}</ol>
+							{% for product in object.order_items %}
+								<ol>{{ product.product }}-{{ product.quantity }}pcs</ol>
 							{% endfor %}
 						</td>
-						<td>{{ object.quantity }} {{ object.product.unit }}</td>
-						<td>{{ object.price }} {{ object.product.currency }}</td>
 						<td>{{ object.delivery_charge }}</td>
 						<td>{{ object.total_amount }} {{ object.product.currency }}</td>
 						<td>{{ object.order_date|date:"d-m-y" }}</td>
@@ -80,20 +76,22 @@
 						<td style="white-space: nowrap;">
 							<a class="" href="{% url 'invoice' object.id %}">&#128195;</a>|
 							{% if not object.confirmed %}
-							<a id="btn-modal-{{object.id}}">
-								<div id="urL{{object.id}}" status-url{{object.id}}="{% url 'confirm-order' object.id %}">
+							<span id="btn-modal-{{object.id}}">
+								<span class="btn btn-sm btn-info" id="urL{{object.id}}" status-url{{object.id}}="{% url 'confirm-order' object.id %}">
 									Confirm
-								</div>
-							</a>
-							{% include 'sale/order-confirmation-modal.html' %}
+								</span>
+							</span>
+							{% else %}
+							<span>Confirmed</span>
 							{% endif %}
 
 							{% if perms.sale.change_order and not object.confirmed %}
-							|<a class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a>
+							|<span><a class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a></span>
 							{% endif %}
 							{% if perms.sale.delete_order and not object.confirmed %}
 							|<a class="" href="{% url 'delete-order' object.id %}"><i class="fa fa-trash"></i></a>
 							{% endif %}
+							{% include 'sale/order-confirmation-modal.html' %}
 						</td>
 					</tr>
 				{% endfor %}

@@ -52,6 +52,7 @@ class Order(models.Model):
     @property
     def order_items(self):
         order_items = OrderItem.objects.filter(order_no=self.pk)
+        print('ok')
         return order_items
 
     @property

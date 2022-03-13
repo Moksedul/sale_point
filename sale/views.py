@@ -279,9 +279,9 @@ def order_confirm(request, pk):
     confirmed = request.GET.get('confirmed')
     order = Order.objects.get(id=pk)
     if confirmed:
-        # order.confirmed = True
-        # order.save()
-        messages.success(request, 'Order '+ order.order_no +' Has Been Confirmed!')
+        order.confirmed = True
+        order.save()
+        messages.success(request, 'Order ' + order.order_no + ' Has Been Confirmed!')
         return redirect(Order)
 
     context = {
