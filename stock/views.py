@@ -56,6 +56,7 @@ class StockEntryCreate(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.added_by = self.request.user
+        form.instance.remaining_qty = form.cleaned_data['quantity']
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):

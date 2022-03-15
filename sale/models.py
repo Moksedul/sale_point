@@ -28,6 +28,9 @@ class Order(models.Model):
         if self.confirmed:
             for item in self.order_items:
                 if not item.inventory_updated:
+                    stock = StockEntry.objects.get(id=item.product_stock.id)
+                    stock.remaining_qty -= item.quantity
+                    stock.save()
                     inventory = StockInventory.objects.get(product=item.product)
                     inventory.available_quantity -= item.quantity
                     inventory.sold_quantity += item.quantity
@@ -39,6 +42,9 @@ class Order(models.Model):
     def delete(self, using=None, keep_parents=False):
         for item in self.order_items:
             if item.inventory_updated:
+                stock = StockEntry.objects.get(id=item.product_stock.id)
+                stock.remaining_qty += item.quantity
+                stock.save()
                 inventory = StockInventory.objects.get(product=item.product)
                 inventory.available_quantity += item.quantity
                 inventory.sold_quantity -= item.quantity

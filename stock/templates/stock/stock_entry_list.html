@@ -31,6 +31,7 @@
 					<th>QTY</th>
 					<th>Buy Rate</th>
 					<th>MSR</th>
+					<th>Remaining QTY</th>
 					<th>Date</th>
 					{% if user.is_superuser %}
 					<th>Added By</th>
@@ -46,6 +47,7 @@
 						<td>{{ object.quantity }} {{ object.product.unit }}</td>
 						<td>{{ object.buying_rate }} {{ object.product.currency }}</td>
 						<td>{{ object.min_sale_rate }} {{ object.product.currency }}</td>
+						<td>{{ object.remaining_qty }}</td>
 						<td>{{ object.date_added|date:"d-m-y" }}</td>
 						{% if user.is_superuser %}
 						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>

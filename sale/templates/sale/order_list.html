@@ -63,7 +63,7 @@
 						<td>{{ object.customer.address }}</td>
 						<td>
 							{% for product in object.order_items %}
-								<ol>{{ product.product }}-{{ product.quantity }}pcs</ol>
+								<div>{{ product.product }}-({{ product.quantity }}{{ product.product.unit }})-({{ product.price }}{{ product.product.currency }})</div>
 							{% endfor %}
 						</td>
 						<td>{{ object.delivery_charge }}</td>

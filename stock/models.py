@@ -18,7 +18,7 @@ class StockEntry(models.Model):
     time_updated = models.DateTimeField(auto_now=True)
     time_stamp = models.DateTimeField(auto_now_add=True)
     sold = models.BooleanField(default=False)
-    remaining_qty = models.FloatField(null=True)
+    remaining_qty = models.FloatField(null=True, blank=True)
 
     __pev_qty = None
 
