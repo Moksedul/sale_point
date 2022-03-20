@@ -53,12 +53,14 @@ class Order(models.Model):
 
     @property
     def order_no(self):
-        return 'TNB-INV-01' + str(self.pk)
+        time = now()
+        month = time.month
+        year = time.year
+        return 'TNB-INV-'+ str(year) + '-' + str(month) + '-' + str(self.pk)
 
     @property
     def order_items(self):
         order_items = OrderItem.objects.filter(order_no=self.pk)
-        print('ok')
         return order_items
 
     @property

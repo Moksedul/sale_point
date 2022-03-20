@@ -52,13 +52,16 @@ class OrderList(LoginRequiredMixin, ListView):
 
         filter_val = self.request.GET.get('filter')
         if filter_val != '' and filter_val:
-            orders_by_name = orders.filter(customer_name__contains=filter_val)
+            customer = Customer.objects.filter(name=filter_val)
+            orders_by_name = orders.filter(customer__in=customer)
             if not orders_by_name.exists():
-                orders_by_phone = orders.filter(phone_no__contains=filter_val)
+                customer = Customer.objects.filter(phone_no=filter_val)
+                orders_by_phone = orders.filter(customer__in=customer)
                 if orders_by_phone.exists():
                     orders = orders_by_phone
                 elif not orders_by_phone.exists():
-                    orders = orders.filter(email__contains=filter_val)
+                    customer = Customer.objects.filter(email=filter_val)
+                    orders = orders.filter(customer__in=customer)
             else:
                 orders = orders_by_name
 
