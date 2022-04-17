@@ -1,6 +1,4 @@
 {% load static %}
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-        "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
     <title>{{title}}</title>
@@ -65,6 +63,9 @@
     </style>
 </head>
 <body>
+
+
+    {% for order in orders %}
     <div class="invoice-title">INVOICE</div>
     <div class=""><img class="logo" src="{{ business.business_logo.url }}" alt=""></div>
     <table>
@@ -98,13 +99,13 @@
     </table>
     <hr>
 
-<table class="product-table">
+    <table class="product-table">
         <th>SL</th>
         <th>Description</th>
         <th>QTY</th>
         <th>Rate</th>
         <th>Amount</th>
-        {% for object in order_items %}
+        {% for object in order.order_items %}
         <tr>
             <td>{{ forloop.counter }}</td>
             <td>{{ object.product.product_name }}</td>
@@ -134,6 +135,8 @@
             <td>{{ order.grand_total }}</td>
         </tr>
 </table>
+
+    {% endfor %}
 {% include 'main/print_button.html' %}
 </body>
 </html>

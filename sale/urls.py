@@ -14,4 +14,5 @@ urlpatterns = [
     path('autocomplete_search_customer', autocomplete_search_customer, name='autocomplete-search-customer'),
     path('select_customer', select_customer, name='select-customer'),
     path('invoice/<int:pk>', invoice, name='invoice'),
+    path('mass_invoice_print', mass_invoice_print, name='mass-invoice-print')
 ]
