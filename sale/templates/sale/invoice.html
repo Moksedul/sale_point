@@ -1,12 +1,11 @@
 {% load static %}
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-        "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
     <title>{{title}}</title>
     <style>
         .product-table {
           font-family: arial, sans-serif;
+          font-size: 13px;
           border-collapse: collapse;
           width: 100%;
         }
@@ -14,17 +13,27 @@
         .product-table td, th {
           border: 1px solid #000000;
           text-align: left;
-          padding: 8px;
+          padding: 2px;
         }
         
         .product-table tr:nth-child(even) {
           background-color: #dddddd;
         }
 
-        .tb { border-collapse: collapse; width:300px; }
-        .tb th, .tb td { padding: 5px; border: none; }
+        .tb { 
+            font-family: arial, sans-serif;
+            font-size: 14px;
+            border-collapse: collapse; 
+            width:300px; 
+        }
+        .tb th, .tb td { 
+            padding: 5px; 
+            border: none; 
+        }
 
         .from-to{
+            font-family: arial, sans-serif;
+            font-size: 13px;
             border: 1px solid #000000;
             padding: 5px;
             margin: 50px;
@@ -54,6 +63,9 @@
     </style>
 </head>
 <body>
+
+
+    {% for order in orders %}
     <div class="invoice-title">INVOICE</div>
     <div class=""><img class="logo" src="{{ business.business_logo.url }}" alt=""></div>
     <table>
@@ -87,13 +99,13 @@
     </table>
     <hr>
 
-<table class="product-table">
+    <table class="product-table">
         <th>SL</th>
         <th>Description</th>
         <th>QTY</th>
         <th>Rate</th>
         <th>Amount</th>
-        {% for object in order_items %}
+        {% for object in order.order_items %}
         <tr>
             <td>{{ forloop.counter }}</td>
             <td>{{ object.product.product_name }}</td>
@@ -123,7 +135,8 @@
             <td>{{ order.grand_total }}</td>
         </tr>
 </table>
-<div style="text-align: center; font-size: 100px; margin-top: 150px;">Thank You!</div>
+
+    {% endfor %}
 {% include 'main/print_button.html' %}
 </body>
 </html>

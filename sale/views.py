@@ -296,13 +296,27 @@ def order_confirm(request, pk):
 @login_required
 def invoice(request, pk):
     business = Business.objects.all().last()
-    order = Order.objects.get(id=pk)
+    orders = Order.objects.filter(id=pk)
 
     context = {
-        'title': 'TNB-INV-01' + str(order.id),
+        'title': 'Invoice Print',
         'business': business,
-        'order_items': order.order_items,
-        'order': order,
+        'orders': orders,
+
+
+    }
+    return render(request, 'sale/invoice.html', context=context)
+
+
+@login_required
+def mass_invoice_print(request, pk):
+    business = Business.objects.all().last()
+    orders = Order.objects.filter(id=pk)
+
+    context = {
+        'title': 'Invoice Print',
+        'business': business,
+        'orders': orders,
 
 
     }
