@@ -33,6 +33,9 @@
 					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
 					<a href="{% url 'order-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
 				</div>
+				<div class="col-md-2">
+					<button type="button" id="btn_inv_print">Print</button>
+				</div>
 			</div>
         </form>
 	<div class="card card-body">
@@ -42,7 +45,7 @@
 				{% csrf_token %}
 			<table id="myTable" class="table table-sm table-striped table-bordered">
 				<tr>
-					<th>SL</th>
+					<th><input id="select-all" type="checkbox">SL</th>
 					<th>Customer Name</th>
 					<th>Phone No</th>
 					<th>Address</th>
@@ -60,7 +63,7 @@
 				<tbody class="infinite-container">
 				{% for object in objects %}
 					<tr class="infinite-item">
-						<td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+						<td><input name="selected_orders" type="checkbox" value="{{ object.id }}">{{ page_obj.start_index|add:forloop.counter0 }}</td>
 						<td>{{ object.customer.name }}</td>
 						<td>{{ object.customer.phone_no }}</td>
 						<td>{{ object.customer.address }}</td>
@@ -116,7 +119,7 @@
 <!--this file also includes responsive container height-calculator -->
 <script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
 <!--for infinite scrolling-->
-
+<script type="text/javascript" src="{% static 'sale/script.js' %}"></script>
 
 {% block bottom_js %}
 
