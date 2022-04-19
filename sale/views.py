@@ -48,7 +48,11 @@ class OrderList(LoginRequiredMixin, ListView):
 
         if product_contains != 'Select Product' and product_contains is not None:
             product = Product.objects.get(product_name=product_contains)
-            orders = orders.filter(product=product)
+            order_item = OrderItem.objects.filter(product=product)
+            order_id = []
+            for item in order_item:
+                order_id.append(item.order_no.id)
+            orders = orders.filter(id__in=order_id)
 
         filter_val = self.request.GET.get('filter')
         if filter_val != '' and filter_val:
