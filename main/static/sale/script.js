@@ -2,9 +2,9 @@
 
 // for select all checkbox
 $(document).ready(function() {
-
+    
     var checkBoxes = $('input[type="checkbox"]');
-
+    $("#btn_inv_print").hide();
     $('#select-all').click(function() {
         var checked = this.checked;
         checkBoxes.each(function() {
