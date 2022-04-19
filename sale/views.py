@@ -309,9 +309,10 @@ def invoice(request, pk):
 
 
 @login_required
-def mass_invoice_print(request, pk):
+def mass_invoice_print(request):
+    orders_selected = request.POST.getlist('selected_orders')
     business = Business.objects.all().last()
-    orders = Order.objects.filter(id=pk)
+    orders = Order.objects.filter(id__in=orders_selected)
 
     context = {
         'title': 'Invoice Print',

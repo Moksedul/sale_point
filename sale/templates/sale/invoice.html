@@ -46,9 +46,10 @@
         }
         .invoice-title{
             font-size: x-large;
+            height: fit-content;
             padding: 5px;
-            background-color: #0a0638;
-            color: #dddddd;
+            background-color: #0a06381e;
+            color: #000000;
             text-align: center;
             margin-bottom: 10px;
             width: 200px;
@@ -60,14 +61,21 @@
             
             margin: 10px;
         }
+        .flex-container{
+            display: flex;
+        }
     </style>
 </head>
 <body>
 
 
     {% for order in orders %}
-    <div class="invoice-title">INVOICE</div>
-    <div class=""><img class="logo" src="{{ business.business_logo.url }}" alt=""></div>
+    <hr style="border-top: 1px dashed rgb(0, 0, 0); margin-top: 25px;">
+    <div class="flex-container">
+        <div class=""><img class="logo" src="{{ business.business_logo.url }}" alt="logo"></div>
+        <div class="invoice-title">INVOICE</div>
+    </div>
+
     <table>
     <tr>
     <td class="from-to">
@@ -85,7 +93,7 @@
     </td>
     </tr>
     </table>
-    <hr>
+    <hr >
 
     <table class="tb">
     <tr>
@@ -115,8 +123,8 @@
         </tr>
         {% endfor %}
         <tr>
-            <td colspan="4" style="text-align: right;">Product Total:</td>
-            <td>{{ order.total_amount }}</td>
+            <td colspan="4" style="text-align: right;"><strong>Product Total:</strong></td>
+            <td> <strong>{{ order.total_amount }}</strong></td>
         </tr>
         <tr>
             <td colspan="4" style="text-align: right;">Delivery Charge:</td>
@@ -131,11 +139,11 @@
             <td>{{ order.advanced }}</td>
         </tr>
         <tr>
-            <td colspan="4" style="text-align: right;">Grand Total:</td>
-            <td>{{ order.grand_total }}</td>
+            <td colspan="4" style="text-align: right;"> <strong>Grand Total:</strong></td>
+            <td><strong>{{ order.grand_total }}</strong></td>
         </tr>
 </table>
-
+<hr style="border-top: 1px dashed rgb(0, 0, 0); margin-top: 25px;">
     {% endfor %}
 {% include 'main/print_button.html' %}
 </body>

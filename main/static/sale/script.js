@@ -14,7 +14,7 @@ $(document).ready(function() {
     })
 });
 
-// for invoice print button active or deactive
+// for invoice print button active or de-active
 $("table").on("click", "input", function(){
 
   var cLength = $('input[name="selected_orders"]:checked').length > 0;
@@ -27,3 +27,8 @@ $("table").on("click", "input", function(){
     $("#btn_inv_print").hide();
   }
 });
+
+// for submit order selection form
+function submit_orders_selection(){
+    document.getElementById("order_selection_form").submit();
+    }
