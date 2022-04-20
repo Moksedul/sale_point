@@ -162,7 +162,7 @@ $('#add_more').click(function() {
     $(lastProductTitle).text(textProduct);
     $(lastProductTitle).append(this)
 
-    totalProducts = $('#id_form-TOTAL_FORMS').val();
+    totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
 });
 
 // amount calculation 
@@ -172,6 +172,7 @@ let grandTotal = 0;
 $("#main_form").on("change", function() {
     let totalAmount = 0;
     var productTotalID = $("#product_total");
+    console.log(totalProducts)
     
     for (let i = 0; i < totalProducts; i++) {
         var priceID = '#id_{{formset_name}}-'+i+'-price';
