@@ -23,3 +23,10 @@ class OrderItemForm(ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        # if 'product' in self.data:
+        #     try:
+        #         product = int(self.data.get('product'))
+        #         self.fields['product_stock'].queryset = StockEntry.objects.filter(product=product)
+        #     except (ValueError, TypeError):
+        #         pass

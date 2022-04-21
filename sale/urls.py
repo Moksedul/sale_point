@@ -1,11 +1,12 @@
 from django.urls import path
 
-from core.utils import autocomplete_search_customer, select_customer
+from core.utils import autocomplete_search_customer, select_customer, load_stock_options
 from .views import *
 
 urlpatterns = [
     path('order_list', OrderList.as_view(), name='order-list'),
     path('new_order', order_create, name='new-order'),
+    path('stock_options/', load_stock_options, name='stock-options'),
     path('update_order/<int:pk>', order_update, name='update-order'),
     path('confirm_order/<int:pk>', order_confirm, name='confirm-order'),
     path('delete_order/<int:pk>', OrderDelete.as_view(), name='delete-order'),

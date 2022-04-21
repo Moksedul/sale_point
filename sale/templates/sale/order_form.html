@@ -116,6 +116,31 @@ $(document).ready(function ()
 </script>
 
 
+
+<script>
+        // for chain filter for product and stock field
+$(document).ready(function ()
+{
+   var productField = $('#id_form-0-product');
+    //    $options = $select2.find('option');
+       productField.on('change',function()
+       {
+            var url = "{% url 'stock-options' %}";
+            var productId = $(this).val();
+            $.ajax({
+                        url: url,
+                        data: {
+                          'product_id': productId
+                        },
+                        success: function (data) {
+                          $("#id_form-0-product_stock").html(data);
+                        }
+                  });
+       }).trigger('change');
+});
+</script>
+
+
 <script>
     var totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
 

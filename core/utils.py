@@ -34,3 +34,15 @@ def select_customer(request):
     else:
         data = {}
     return JsonResponse(data=data, safe=False)
+
+
+def load_stock_options(request):
+    name = request.GET.get('name')
+    vouchers = []
+    if name != '':
+        # person = Persons.objects.get(id=name)
+        vouchers = BuyVoucher.objects.filter(seller_name=name).order_by('id')
+    context = {
+        'vouchers': vouchers,
+    }
+    return render(request, 'payments/voucher_dropdown_list_options.html', context)
