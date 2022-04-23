@@ -1,8 +1,10 @@
 from itertools import chain
 from django.http import JsonResponse
+from django.shortcuts import render
 
 from crm.models import Customer
 from sale.models import Order
+from stock.models import StockEntry
 
 
 def autocomplete_search_customer(request):
@@ -37,12 +39,12 @@ def select_customer(request):
 
 
 def load_stock_options(request):
-    name = request.GET.get('name')
+    product_id = request.GET.get('product_id')
     vouchers = []
-    if name != '':
+    if product_id != '':
         # person = Persons.objects.get(id=name)
-        vouchers = BuyVoucher.objects.filter(seller_name=name).order_by('id')
+        options = StockEntry.objects.filter(product=product_id).order_by('id')
     context = {
-        'vouchers': vouchers,
+        'options': options,
     }
-    return render(request, 'payments/voucher_dropdown_list_options.html', context)
+    return render(request, 'sale/dropdown_options.html', context)
