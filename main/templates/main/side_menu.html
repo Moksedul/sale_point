@@ -119,6 +119,27 @@
             </div>
           </li>
 
+          <li class="sidebar-dropdown">
+            <a href="#">
+              <i class="fa fa-shopping-cart"></i>
+              <span>Finance</span>
+            </a>
+            <div class="sidebar-submenu">
+              <ul>
+                {% if perms.sale.add_order %}
+                <li>
+                  <a href="{% url 'investment-list' %}">Investments</a>
+                </li>
+                {% endif %}
+                {% if perms.sale.view_order %}
+                <li>
+                  <a href="{% url 'order-list' %}">Expanses</a>
+                </li>
+                {% endif %}
+              </ul>
+            </div>
+          </li>
+
           <li class="header-menu">
             <span>Extra</span>
           </li>
