@@ -5,7 +5,7 @@ from django.db import models
 class Customer(models.Model):
     name = models.CharField(max_length=200)
     phone_no = models.CharField(max_length=20, unique=True)
-    email = models.EmailField(max_length=254, unique=True)
+    email = models.EmailField(max_length=254, unique=True, null=True, blank=True)
     address = models.TextField(max_length=1000)
     added_by = models.ForeignKey(User, on_delete=models.Empty,
                                  null=True, blank=True, related_name='customer_added_by')
