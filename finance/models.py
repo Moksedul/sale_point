@@ -32,5 +32,5 @@ class Investment(models.Model):
         return reverse('investment-list')
 
 
-class Expanse(models.Model):
+# class Expanse(models.Model):
 
