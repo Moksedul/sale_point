@@ -129,7 +129,8 @@ USE_TZ = False
 
 STATIC_URL = 'static/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-STATIC_ROOT = '/home/zuripavilion/sale_point/static'
+# STATIC_ROOT = '/home/zuripavilion/sale_point/static'
+STATIC_ROOT = '/home/moksedul/sale_point/static'
 MEDIA_URL = '/media/'
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 LOGIN_REDIRECT_URL = 'main-home'
