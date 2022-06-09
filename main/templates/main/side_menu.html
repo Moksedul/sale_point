@@ -126,14 +126,14 @@
             </a>
             <div class="sidebar-submenu">
               <ul>
-                {% if perms.sale.add_order %}
+                {% if perms.finance.view_investment %}
                 <li>
                   <a href="{% url 'investment-list' %}">Investments</a>
                 </li>
                 {% endif %}
-                {% if perms.sale.view_order %}
+                {% if perms.finance.view_expanse %}
                 <li>
-                  <a href="{% url 'order-list' %}">Expanses</a>
+                  <a href="{% url 'expanse-list' %}">Expanses</a>
                 </li>
                 {% endif %}
               </ul>

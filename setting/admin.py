@@ -6,5 +6,6 @@ admin.site.register(Business)
 admin.site.register(Product)
 admin.site.register(Unit)
 admin.site.register(Currency)
+admin.site.register(DeliveryVendor)
 
 

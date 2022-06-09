@@ -32,5 +32,21 @@ class Investment(models.Model):
         return reverse('investment-list')
 
 
-# class Expanse(models.Model):
+class Expanse(models.Model):
+    descriptions = models.CharField(max_length=500)
+    date = models.DateField(default=now)
+    amount = models.FloatField()
+    remarks = models.CharField(max_length=1000, null=True, blank=True)
+    added_by = models.ForeignKey(User, on_delete=models.Empty, null=True,
+                                 related_name='expanse_added_by', blank=True)
+    updated_by = models.ForeignKey(User, on_delete=models.Empty, null=True,
+                                   related_name='expanse_updated_by', blank=True)
+    added_time = models.DateTimeField(auto_now_add=True)
+    updated_time = models.DateTimeField(auto_now=True)
 
+    def __str__(self):
+        return str(self.pk) + '-' + str(self.descriptions) + ' ' + str(self.amount)
+
+    @staticmethod
+    def get_absolute_url():
+        return reverse('expanse-list')

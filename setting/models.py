@@ -39,3 +39,13 @@ class Product(models.Model):
     def get_absolute_url():
         return reverse('product-list')
 
+
+class DeliveryVendor(models.Model):
+    vendor_name = models.CharField(max_length=200)
+    account_user = models.CharField(max_length=200, null=True, blank=True)
+    account_pass = models.CharField(max_length=200, null=True, blank=True)
+    account_manager_name = models.CharField(max_length=200, null=True, blank=True)
+    account_manager_phone = models.CharField(max_length=200, null=True, blank=True)
+
+    def __str__(self):
+        return str(self.vendor_name)

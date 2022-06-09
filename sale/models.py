@@ -4,12 +4,14 @@ from django.urls import reverse
 from django.utils.timezone import now
 
 from crm.models import Customer
-from setting.models import Product
+from setting.models import Product, DeliveryVendor
 from stock.models import StockInventory, StockEntry
 
 
 class Order(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, null=True, blank=True)
+    delivery_vendor = models.ForeignKey(DeliveryVendor, on_delete=models.SET_NULL, null=True, blank=True)
+    delivery_id = models.CharField(max_length=50, default='-')
     delivery_charge = models.FloatField(default=0)
     discount = models.FloatField(default=0)
     advanced = models.FloatField(default=0)

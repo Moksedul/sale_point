@@ -220,7 +220,7 @@ def order_create(request):
         'button_name': 'Save',
         'formset_name': 'form',
     }
-    return render(request, 'sale/order_form.html', context=context)
+    return render(request, 'sale/order_form_test.html', context=context)
 
 
 @login_required

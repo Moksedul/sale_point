@@ -49,10 +49,10 @@
 						{% endif %}
 						<td>
 							<a class="" href="#">&#128195;</a>
-							{% if perms.stock.change_investment %}
+							{% if perms.finance.change_investment %}
 							|<a class="" href="{% url 'investment-edit' object.id %}"><i class="fa fa-edit"></i></a>
 							{% endif %}
-							{% if perms.stock.delete_investment %}
+							{% if perms.finance.delete_investment %}
 							|<a class="" href="{% url 'investment-delete' object.id %}"><i class="fa fa-trash"></i></a>
 							{% endif %}
 						</td>
