@@ -1,0 +1,44 @@
+from django.contrib.auth.models import User
+from django.db import models
+from django.utils.timezone import now
+
+from setting.models import Product
+
+
+class Supplier(models.Model):
+    supplier_name = models.CharField(max_length=100)
+    supplier_business_name = models.CharField(max_length=500)
+    supplier_phone = models.CharField(max_length=20, null=True, blank=True)
+    supplier_email = models.EmailField(null=True, blank=True)
+    address = models.TextField(max_length=1000, null=True, blank=True)
+
+    def __str__(self):
+        return str(self.supplier_business_name) + '-' + str(self.supplier_name)
+
+
+class Purchase(models.Model):
+    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT)
+    date = models.DateField(default=now)
+    initial_payment = models.FloatField()
+    remarks = models.CharField(max_length=1000, null=True, blank=True)
+    added_by = models.ForeignKey(User, on_delete=models.Empty, null=True,
+                                 related_name='purchase_added_by', blank=True)
+    updated_by = models.ForeignKey(User, on_delete=models.Empty, null=True,
+                                   related_name='purchase_updated_by', blank=True)
+    added_time = models.DateTimeField(auto_now_add=True)
+    updated_time = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return str(self.supplier) + '-' + str(self.date)
+
+
+class PurchaseItem(models.Model):
+    purchase = models.ForeignKey(Purchase, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.PROTECT)
+    quantity = models.FloatField()
+    price = models.FloatField()
+    inventory_updated = models.BooleanField(default=False)
+
+    @property
+    def amount(self):
+        return self.price * self.quantity

@@ -1,0 +1,88 @@
+{% extends 'main/base.html' %}
+{% load tu_extra %}
+{% load static %}
+{% block content %}
+<style>
+	input {
+  width: 100%;
+}
+</style>
+{% if perms.finance.view_expanse %}
+	<form method="GET" id="search">
+		<div class="form-row">
+				<div class="form-group col-md-2">
+					<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'expanse-add' %}">Add Expanse</a>
+				</div>
+                <div class="form-group col-md-2">
+					<span>Date From:</span> <input type="date" name="date_from" {% if date_from %}value="{{date_from}}"{%endif%}>
+            	</div>
+				<div class="form-group col-md-2">
+					<span>Date To:</span> <input type="date" name="date_to" {% if date_to %}value="{{date_to}}"{%endif%}>
+            	</div>
+				<div class="col-md-2">
+					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
+					<a href="{% url 'expanse-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
+				</div>
+			</div>
+        </form>
+
+	<div class="card card-body">
+	<div class="text-center form-title">{{tittle}}</div>
+		<div class="table-container infinite-trigger">
+			<table id="myTable" class="table table-sm table-striped table-bordered">
+				<tr>
+					<th>SL</th>
+					<th>Descriptions</th>
+					<th>Date</th>
+					<th>Amount</th>
+					{% if user.is_superuser %}
+					<th>Added By</th>
+					<th>Added Time</th>
+					{% endif %}
+					<th>Controls</th>
+				</tr>
+				<tbody class="infinite-container">
+				{% for object in objects %}
+					<tr class="infinite-item">
+						<td> {{ page_obj.start_index|add:forloop.counter0 }}</td>
+						<td>{{ object.descriptions }}</td>
+						<td>{{ object.date }}</td>
+						<td>{{ object.amount }}</td>
+						{% if user.is_superuser %}
+						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>
+						<td>{{object.added_time}}</td>
+						{% endif %}
+						<td>
+							<a class="" href="#">&#128195;</a>
+							{% if perms.finance.change_expanse %}
+							|<a class="" href="{% url 'expanse-edit' object.id %}"><i class="fa fa-edit"></i></a>
+							{% endif %}
+							{% if perms.finance.delete_expanse %}
+							|<a class="" href="{% url 'expanse-delete' object.id %}"><i class="fa fa-trash"></i></a>
+							{% endif %}
+						</td>
+					</tr>
+				{% endfor %}
+				</tbody>
+
+			</table>
+		</div>
+		<span>{% include 'main/pagination.html' %}</span>
+	</div>
+
+
+
+<!-- search options function-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+<!--for infinite scrolling-->
+<script type="text/javascript" src="{% static 'main/js/jquery.waypoints.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'main/js/infinite.min.js' %}"></script>
+<!--this file also includes responsive container height-calculator -->
+<script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
+<!--for infinite scrolling-->
+{%else%}
+<div class="card card-body">No permission!</div>
+{%endif%}
+
+{% endblock content %}

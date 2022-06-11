@@ -49,3 +49,10 @@ class DeliveryVendor(models.Model):
 
     def __str__(self):
         return str(self.vendor_name)
+
+
+class Color(models.Model):
+    color = models.CharField(max_length=100)
+
+    def __str__(self):
+        return str(self.color)

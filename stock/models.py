@@ -9,6 +9,8 @@ from setting.models import Product
 
 class StockEntry(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    model = models.CharField(max_length=50, default='N/A')
+    color = models.CharField(max_length=50, default='N/A')
     quantity = models.FloatField()
     buying_rate = models.FloatField()
     min_sale_rate = models.FloatField()
