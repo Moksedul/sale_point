@@ -56,6 +56,12 @@
                             </div>
                         </div>
                     </div>
+                    <div class="form-group col-md-4 mb-0" >
+                       {{ purchase_form.initial_payment|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-8 mb-0" >
+                       {{ purchase_form.remarks|as_crispy_field }}
+                    </div>
                 </div>
             <button class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
         </form>
@@ -63,64 +69,6 @@
     </div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
-
-<script>
-$(document).ready(function ()
-{
-   var $customerPhone = $('#id_phone_no') ;
-   
-       $customerPhone.on('change',function()
-       {
-            var url = $("#order_form").attr("url-load-customer");
-            var customerId = $(this).val();
-             $.ajax({
-                        url: url,
-                        data: {
-                          'phone_no': customerId,
-                        },
-                        success: function (data) {
-                          $("#id_name").val(data.customer_name);
-                          $("#id_email").val(data.customer_email);
-                          $("#id_address").val(data.customer_address);
-                          
-                        }
-                  });
-       }).trigger('change');
-});
-</script>
-
-
-
-<script>
-
-$(document).on('change',".pincode", function(){
-    alert(this.value);
-}); 
-
-
-// for chain filter for product and stock field
-$(document).ready(function ()
-{
-    
-   var productField = $('#id_form-0-product');
-    //    $options = $select2.find('option');
-       productField.on('change',function()
-       {
-            var url = "{% url 'stock-options' %}";
-            var productId = $(this).val();
-            $.ajax({
-                        url: url,
-                        data: {
-                          'product_id': productId
-                        },
-                        success: function (data) {
-                          $("#id_form-0-product_stock").html(data);
-                        }
-                  });
-       }).trigger('change');
-});
-</script>
 
 
 <script>
