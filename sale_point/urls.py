@@ -17,6 +17,7 @@ urlpatterns = [
     path('', include('sale.urls')),
     path('', include('report.urls')),
     path('', include('finance.urls')),
+    path('', include('purchase.urls')),
     path('login/', auth_views.LoginView.as_view(template_name='main/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('jsi18n/', JavaScriptCatalog.as_view(), name='javascript-catalog'),  # for date time wizards

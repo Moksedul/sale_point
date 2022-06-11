@@ -1,0 +1,224 @@
+{% extends "main/base.html" %}
+{% load crispy_forms_tags %}
+{% block styles %}
+<!--for auto complete function with name and phone number-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+{% endblock %}
+{% block content %}
+<style>
+    .info-box{
+    padding: 5px;
+    font-weight: 700;
+    }
+</style>
+    <div class="container">
+        <div class="card card-body responsive-form">
+        <div class="text-center form-title">{{form_name}}</div>
+        <form method="post" id="order_form"
+        data-info-url="{% url 'load-order-pre-info' %}" 
+        data-info-url2="{% url 'load-order-total-amount' %}"
+        url-load-customer="{% url 'select-customer' %}"
+         novalidate>
+            {% csrf_token %}
+                <div class="form-row" id="main_form">
+                    <div class="form-group col-md-4 mb-0" >
+                       {{ purchase_form.date|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-8 mb-0" >
+                    </div>
+                    <div class="form-group col-md-4 mb-0" >
+                       {{ purchase_form.supplier|as_crispy_field }}
+                    </div>
+                    <div class="col-12 border border-info rounded mt-1 mb-1">
+                        <div class="text-center">Add Products</div>
+                        {{ form_set.management_form }}
+                        <div id="form_set"  class="form-row">
+                            {% for form in form_set.forms %}
+                            
+                                <div class='no_error border border-info col-md-4 mb-2 rounded'>
+                                    <div class="text-center product" style="color: grey;">
+                                        Product-{{ forloop.counter }}
+                                    </div>
+                                    {{ form|crispy }}
+                                </div>  
+                            {% endfor %}    
+                        </div>
+                        <span>
+                            <div class="info-box border border-info float-left rounded m-1">
+                                <div>Grand Total: <span id="product_total" class="text-danger">0</span> BDT.</div>
+                            </div>
+                        </span>
+                        <div title="add more" id="add_more" class="rounded add-more">+</div>
+                        <div id="empty_form" style="display:none">
+                            <div class='no_error mb-2 border border-info col-md-4 rounded'>
+                                <div class="text-center product" style="color: grey;">empty</div>
+                                {{ form_set.empty_form|crispy }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <button class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
+        </form>
+    </div>
+    </div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+
+<script>
+$(document).ready(function ()
+{
+   var $customerPhone = $('#id_phone_no') ;
+   
+       $customerPhone.on('change',function()
+       {
+            var url = $("#order_form").attr("url-load-customer");
+            var customerId = $(this).val();
+             $.ajax({
+                        url: url,
+                        data: {
+                          'phone_no': customerId,
+                        },
+                        success: function (data) {
+                          $("#id_name").val(data.customer_name);
+                          $("#id_email").val(data.customer_email);
+                          $("#id_address").val(data.customer_address);
+                          
+                        }
+                  });
+       }).trigger('change');
+});
+</script>
+
+
+
+<script>
+
+$(document).on('change',".pincode", function(){
+    alert(this.value);
+}); 
+
+
+// for chain filter for product and stock field
+$(document).ready(function ()
+{
+    
+   var productField = $('#id_form-0-product');
+    //    $options = $select2.find('option');
+       productField.on('change',function()
+       {
+            var url = "{% url 'stock-options' %}";
+            var productId = $(this).val();
+            $.ajax({
+                        url: url,
+                        data: {
+                          'product_id': productId
+                        },
+                        success: function (data) {
+                          $("#id_form-0-product_stock").html(data);
+                        }
+                  });
+       }).trigger('change');
+});
+</script>
+
+
+<script>
+    var totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
+
+    $(document).ready(function ()
+{
+     var text = $("textarea")
+     text.attr("oninput","this.style.height = '';this.style.height = this.scrollHeight + 3");
+     text.attr('rows', 1)
+});
+
+
+$(document).ready(function ()
+{
+    var totalForms = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // for getting total forms number
+
+      for (let i = 0; i < totalForms; i++) {
+                $("#id_{{formset_name}}-"+ i +"-product").select2({}); // for enable search in product selection
+                $("#id_{{formset_name}}-"+ i +"-product_stock").select2({}); // for enable search in product selection
+            }
+
+    // for adding add button to last item
+   var addMore = $('#add_more')
+   var productTitle = $('.product')
+   var lastProductTitle = productTitle[productTitle.length-2] // getting las product box
+   $(lastProductTitle).append(addMore)
+
+});
+
+
+// add new empty form for product
+$('#add_more').click(function() {
+    var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view
+    $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
+    $('#id_{{formset_name}}-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
+    var id1 = "#id_{{formset_name}}-" + form_idx + "-product" // getting the new id of product selection
+    var id2 = "#id_{{formset_name}}-" + form_idx + "-product_stock" // getting the new id of product selection
+    $(id1).select2({}); // for select options search
+    $(id2).select2({}); // for select options search
+
+    // for creating new title of product box
+    var productTitle = $('.product')
+    var lastProductTitle = productTitle[productTitle.length-2]
+    var textProduct = 'Product-'  + (productTitle.length-1)
+    $(lastProductTitle).text(textProduct);
+    $(lastProductTitle).append(this)
+
+    totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
+});
+
+// amount calculation 
+let product_total = 0;
+let grandTotal = 0;
+
+$("#main_form").on("change", function() {
+    let totalAmount = 0;
+    var productTotalID = $("#product_total");
+    console.log(totalProducts)
+    
+    for (let i = 0; i < totalProducts; i++) {
+        var priceID = '#id_{{formset_name}}-'+i+'-price';
+        var quantityID = '#id_{{formset_name}}-'+i+'-quantity';
+        var priceAmount = $(priceID).val();
+        var quantity = $(quantityID).val();
+        var amount = priceAmount * quantity;
+        totalAmount = totalAmount + amount;
+        
+    }
+
+    product_total = totalAmount;
+    $(productTotalID).html(product_total);
+    var deleveryCharge = parseFloat($("#id_delivery_charge").val());
+    var discount = parseFloat($("#id_discount").val());
+    var advanced = parseFloat($("#id_advanced").val());
+
+    grandTotal = product_total + deleveryCharge - discount - advanced;
+    
+    $("#grand_total").html(grandTotal);
+    });
+
+</script>
+
+
+{% endblock content %}
+
+{% block bottom_js %}
+<!--for auto complete function-->
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<script>
+    $(function () {
+        $("#id_phone_no").autocomplete({
+            source: '{% url 'autocomplete-search-customer' %}',
+            minLength: 2
+        });
+    });
+</script>
+
+
+{% endblock %}

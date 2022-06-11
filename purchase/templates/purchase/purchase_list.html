@@ -7,7 +7,7 @@
   width: 100%;
 }
 </style>
-{% if perms.finance.view_expanse %}
+{% if perms.purchase.view_purchase %}
 	<form method="GET" id="search">
 		<div class="form-row">
 				<div class="form-group col-md-2">
@@ -54,10 +54,10 @@
 						{% endif %}
 						<td>
 							<a class="" href="#">&#128195;</a>
-							{% if perms.finance.change_expanse %}
+							{% if perms.purchase.change_purchase %}
 							|<a class="" href="{% url 'expanse-edit' object.id %}"><i class="fa fa-edit"></i></a>
 							{% endif %}
-							{% if perms.finance.delete_expanse %}
+							{% if perms.purchase.delete_purchase %}
 							|<a class="" href="{% url 'expanse-delete' object.id %}"><i class="fa fa-trash"></i></a>
 							{% endif %}
 						</td>

@@ -140,6 +140,27 @@
             </div>
           </li>
 
+          <li class="sidebar-dropdown">
+            <a href="#">
+              <i class="fa fa-shopping-cart"></i>
+              <span>Purchase</span>
+            </a>
+            <div class="sidebar-submenu">
+              <ul>
+                {% if perms.purchase.add_purchase %}
+                <li>
+                  <a href="{% url 'new-purchase' %}">New Purchase</a>
+                </li>
+                {% endif %}
+                {% if perms.purchase.view_purchase %}
+                <li>
+                  <a href="{% url 'expanse-list' %}">Purchase List</a>
+                </li>
+                {% endif %}
+              </ul>
+            </div>
+          </li>
+
           <li class="header-menu">
             <span>Extra</span>
           </li>
