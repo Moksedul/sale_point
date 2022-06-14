@@ -1,0 +1,19 @@
+<div id="supplier-form" url-supplier-add="{% url 'add-supplier' %}"></div>
+<script>
+$(document).ready(function ()
+{
+   var $btn = $('#btn-modal-supplier-form');
+       $btn.on('click',function()
+       {
+            var url = $("#supplier-form").attr("url-supplier-add");
+
+            var pk = $(this).val();
+            $.ajax({
+                        url: url,
+                        success: function (data) {
+                          $("#supplier-form").html(data);
+                        }
+                  });
+       }).trigger('change');
+});
+</script>

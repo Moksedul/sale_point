@@ -1,8 +1,22 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import formset_factory
 from django.shortcuts import render, redirect
+from django.views.generic import CreateView
 
-from purchase.forms import PurchaseForm, PurchaseItemForm
+from purchase.forms import PurchaseForm, PurchaseItemForm, SupplierForm
+
+
+class SupplierCreate(LoginRequiredMixin, CreateView):
+    form_class = SupplierForm
+    template_name = 'main/general_form.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form_name'] = 'Add Supplier'
+        context['button_name'] = 'Add'
+        context['tittle'] = 'Add Supplier | Sale Point'
+        return context
 
 
 @login_required

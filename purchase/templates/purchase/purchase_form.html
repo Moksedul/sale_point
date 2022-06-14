@@ -14,11 +14,7 @@
     <div class="container">
         <div class="card card-body responsive-form">
         <div class="text-center form-title">{{form_name}}</div>
-        <form method="post" id="order_form"
-        data-info-url="{% url 'load-order-pre-info' %}" 
-        data-info-url2="{% url 'load-order-total-amount' %}"
-        url-load-customer="{% url 'select-customer' %}"
-         novalidate>
+        <form method="post" id="order_form" data-info-url2="{% url 'load-order-total-amount' %}" novalidate>
             {% csrf_token %}
                 <div class="form-row" id="main_form">
                     <div class="form-group col-md-4 mb-0" >
@@ -26,9 +22,17 @@
                     </div>
                     <div class="form-group col-md-8 mb-0" >
                     </div>
-                    <div class="form-group col-md-4 mb-0" >
+                    <div class="form-group col-4 mb-0" >
                        {{ purchase_form.supplier|as_crispy_field }}
                     </div>
+                    <div class="col-2 mt-2">
+                        <div></div>
+                        <br>
+                        <button type="button"><a href="{% url 'add-supplier' %}">+</a></button>
+                    </div>
+
+
+
                     <div class="col-12 border border-info rounded mt-1 mb-1">
                         <div class="text-center">Add Products</div>
                         {{ form_set.management_form }}
@@ -154,19 +158,3 @@ $("#main_form").on("change", function() {
 
 
 {% endblock content %}
-
-{% block bottom_js %}
-<!--for auto complete function-->
-<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
-<script>
-    $(function () {
-        $("#id_phone_no").autocomplete({
-            source: '{% url 'autocomplete-search-customer' %}',
-            minLength: 2
-        });
-    });
-</script>
-
-
-{% endblock %}

@@ -1,7 +1,13 @@
 from django.contrib.admin.widgets import AdminDateWidget
 from django.forms import ModelForm, CheckboxSelectMultiple
 
-from purchase.models import Purchase, PurchaseItem
+from purchase.models import Purchase, PurchaseItem, Supplier
+
+
+class SupplierForm(ModelForm):
+    class Meta:
+        model = Supplier
+        fields = '__all__'
 
 
 class PurchaseForm(ModelForm):
