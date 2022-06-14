@@ -7,9 +7,9 @@ from django.views.generic import CreateView
 from purchase.forms import PurchaseForm, PurchaseItemForm, SupplierForm
 
 
-class SupplierCreate(LoginRequiredMixin, CreateView):
+class SupplierCreatePurchase(LoginRequiredMixin, CreateView):
     form_class = SupplierForm
-    template_name = 'main/general_form.html'
+    template_name = 'purchase/supplier_form.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

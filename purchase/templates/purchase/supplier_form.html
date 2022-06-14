@@ -8,12 +8,12 @@
   opacity: 0;
   transition: opacity 0.3s;
   position: fixed;
-  max-width: 400px;
+
   margin: 0 auto;
   background: #d9d7e6;
   border-radius: 10px;
   box-shadow: 0 3px 10px rgba(0,0,0,0.3);
-  width: 600px;
+
   top: 200;
   bottom: 250;
   left: calc(50% - 300px);
@@ -68,9 +68,11 @@ label {
 <div class="edit-modal" id="modal-supplier">
   <button type="button" class="modal-close-btn" id="close-btn-supplier"><i class="fa fa-times" title="close"></i></button>
     <div class="form-title text-left" style="padding: 5px 8px;">Change order Status </div>
-            <div class="m-2">
-              {% include 'main/generale_form' %}
-            </div>
+            <form method="post">
+            {% csrf_token %}
+                       {{ form.as_p }}
+            <button class="btn btn-outline-info" type="submit">{{button_name}}</button>
+            </form>
 </div>
 
 <script>
