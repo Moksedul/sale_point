@@ -10,6 +10,7 @@ from purchase.forms import PurchaseForm, PurchaseItemForm, SupplierForm
 class SupplierCreatePurchase(LoginRequiredMixin, CreateView):
     form_class = SupplierForm
     template_name = 'purchase/supplier_form.html'
+    success_url = '/new_purchase'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
