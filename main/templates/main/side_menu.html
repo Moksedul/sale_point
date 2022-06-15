@@ -149,7 +149,7 @@
               <ul>
                 {% if perms.purchase.add_purchase %}
                 <li>
-                  <a href="{% url 'new-purchase' %}">New Purchase</a>
+                  <a href="{% url 'new-purchase' 0 %}">New Purchase</a>
                 </li>
                 {% endif %}
                 {% if perms.purchase.view_purchase %}

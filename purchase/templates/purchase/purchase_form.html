@@ -28,7 +28,7 @@
                     <div class="col-2 mt-2">
                         <div></div>
                         <br>
-                        <button type="button" id="btn-modal-supplier-form">+</button>
+                        <a href="{% url 'add-supplier-purchase' %}" class="btn btn-sm btn-info">+</a>
 
                     </div>
 
@@ -74,7 +74,6 @@
     </div>
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-{% include 'purchase/supplier_add_modal.html' %}
 
 <script>
     var totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
