@@ -15,6 +15,9 @@ class Supplier(models.Model):
     def __str__(self):
         return str(self.supplier_business_name) + '-' + str(self.supplier_name)
 
+    class Meta:
+        unique_together = ('supplier_business_name', 'supplier_phone',)
+
 
 class Purchase(models.Model):
     supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT)

@@ -2,15 +2,23 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import formset_factory
 from django.shortcuts import render, redirect
-from django.views.generic import CreateView
+from django.urls import reverse
+from django.views.generic import CreateView, ListView
 
 from purchase.forms import PurchaseForm, PurchaseItemForm, SupplierForm
+from purchase.models import Purchase, PurchaseItem, Supplier
+from setting.models import Product
 
 
 class SupplierCreatePurchase(LoginRequiredMixin, CreateView):
     form_class = SupplierForm
-    template_name = 'purchase/supplier_form.html'
-    success_url = '/new_purchase'
+    template_name = 'main/general_form.html'
+    pk = None
+
+    def form_valid(self, form):
+        item = form.save()
+        self.pk = item.pk
+        return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -19,10 +27,14 @@ class SupplierCreatePurchase(LoginRequiredMixin, CreateView):
         context['tittle'] = 'Add Supplier | Sale Point'
         return context
 
+    def get_success_url(self):
+        return reverse("new-purchase", kwargs={"supplier_pk": self.pk})
+
 
 @login_required
-def purchase_create(request):
-    purchase_form = PurchaseForm(request.POST or None)
+def purchase_create(request, supplier_pk):
+
+    purchase_form = PurchaseForm(request.POST or None, initial={'supplier': supplier_pk})
     purchase_item_set = formset_factory(PurchaseItemForm)
     purchase_item_form_set = purchase_item_set(request.POST or None, request.FILES)
     if request.method == 'POST':
@@ -51,6 +63,62 @@ def purchase_create(request):
         'formset_name': 'form',
     }
     return render(request, 'purchase/purchase_form.html', context=context)
+
+
+class PurchaseList(LoginRequiredMixin, ListView):
+    model = Purchase
+    template_name = 'purchase/purchase_list.html'
+    context_object_name = 'objects'
+    ordering = '-id'
+    paginate_by = 10
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        products = Product.objects.all()
+        filter_value = self.request.GET.get('filter')
+        filter_place_holder = 'type to search'
+
+        product_contains = self.request.GET.get('product')
+        if product_contains is None:
+            product_contains = 'Select Product'
+
+        context['products'] = products
+        context['product_selected'] = product_contains
+        context['tittle'] = 'Order List'
+        context['filter'] = filter_value
+        context['filter_place_holder'] = filter_place_holder
+        return context
+
+    def get_queryset(self):
+
+        purchases = Purchase.objects.all().order_by('-id')
+
+        product_contains = self.request.GET.get('product')
+
+        if product_contains != 'Select Product' and product_contains is not None:
+            product = Product.objects.get(product_name=product_contains)
+            purchase_item = PurchaseItem.objects.filter(product=product)
+            purchase_id = []
+            for item in purchase_item:
+                purchase_id.append(item.order_no.id)
+            purchases = purchases.filter(id__in=purchase_id)
+
+        filter_val = self.request.GET.get('filter')
+        if filter_val != '' and filter_val:
+            supplier = Supplier.objects.filter(supplier_name=filter_val)
+            purchases_by_name = purchases.filter(supplier__in=supplier)
+            if not purchases_by_name.exists():
+                supplier = Supplier.objects.filter(supplier_phone=filter_val)
+                purchases_by_phone = purchases.filter(supplier__in=supplier)
+                if purchases_by_phone.exists():
+                    purchases = purchases_by_phone
+                elif not purchases_by_phone.exists():
+                    supplier = Supplier.objects.filter(supplier_email=filter_val)
+                    purchases = purchases.filter(customer__in=supplier)
+            else:
+                purchases = purchases_by_name
+
+        return purchases
 
 
 @login_required
