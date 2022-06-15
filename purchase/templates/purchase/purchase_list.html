@@ -10,18 +10,33 @@
 {% if perms.purchase.view_purchase %}
 	<form method="GET" id="search">
 		<div class="form-row">
+			{% if perms.purchase.add_purchase %}
 				<div class="form-group col-md-2">
 					<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'new-purchase' 0 %}">New Purchase</a>
 				</div>
+			{% endif %}
+				<div class="form-group col-md-2">
+					<input id="filter" class="form-control"
+						   placeholder="{% if filter %}{% else %}{{filter_place_holder}}{% endif %}"
+						   value="{% if filter %}{{filter}}{% else %}{% endif %}" name="filter">
+            	</div>
                 <div class="form-group col-md-2">
-					<span>Date From:</span> <input type="date" name="date_from" {% if date_from %}value="{{date_from}}"{%endif%}>
+					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
+						<option selected>{{ product_selected }}</option>
+						  {% for product in products %}
+						<option>{{ product }}</option>
+						  {% endfor %}
+					  </select>
+            	</div>
+                <div class="form-group col-md-2">
+					<input type="date" class="form-control" name="date_from" {% if date_from %}value="{{date_from}}"{%endif%}>
             	</div>
 				<div class="form-group col-md-2">
-					<span>Date To:</span> <input type="date" name="date_to" {% if date_to %}value="{{date_to}}"{%endif%}>
+					<input type="date" class="form-control" name="date_to" {% if date_to %}value="{{date_to}}"{%endif%}>
             	</div>
 				<div class="col-md-2">
 					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
-					<a href="{% url 'expanse-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
+					<a href="{% url 'purchase-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
 				</div>
 			</div>
         </form>
@@ -32,9 +47,12 @@
 			<table id="myTable" class="table table-sm table-striped table-bordered">
 				<tr>
 					<th>SL</th>
-					<th>Descriptions</th>
 					<th>Date</th>
+					<th>Supplier</th>
+					<th>Product</th>
 					<th>Amount</th>
+					<th>Paid</th>
+					<th>Due</th>
 					{% if user.is_superuser %}
 					<th>Added By</th>
 					<th>Added Time</th>
@@ -45,9 +63,16 @@
 				{% for object in objects %}
 					<tr class="infinite-item">
 						<td> {{ page_obj.start_index|add:forloop.counter0 }}</td>
-						<td>{{ object.descriptions }}</td>
 						<td>{{ object.date }}</td>
-						<td>{{ object.amount }}</td>
+						<td>{{ object.supplier }}</td>
+						<td>
+							{% for product in object.purchase_items %}
+								<div>{{ product.product }}-({{ product.quantity }}{{ product.product.unit }})-({{ product.price }}{{ product.product.currency }})</div>
+							{% endfor %}
+						</td>
+						<td>{{ object.total_amount }}</td>
+						<td>{{ object.initial_payment }}</td>
+						<td>{{ object.due }}</td>
 						{% if user.is_superuser %}
 						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>
 						<td>{{object.added_time}}</td>
@@ -55,10 +80,10 @@
 						<td>
 							<a class="" href="#">&#128195;</a>
 							{% if perms.purchase.change_purchase %}
-							|<a class="" href="{% url 'expanse-edit' object.id %}"><i class="fa fa-edit"></i></a>
+							|<a class="" href="{% url 'purchase-edit' object.id %}"><i class="fa fa-edit"></i></a>
 							{% endif %}
 							{% if perms.purchase.delete_purchase %}
-							|<a class="" href="{% url 'expanse-delete' object.id %}"><i class="fa fa-trash"></i></a>
+							|<a class="" href="{% url 'purchase-edit' object.id %}"><i class="fa fa-trash"></i></a>
 							{% endif %}
 						</td>
 					</tr>

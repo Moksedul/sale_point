@@ -1,6 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.forms import formset_factory
+from django.forms import formset_factory, inlineformset_factory
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.views.generic import CreateView, ListView
@@ -122,59 +122,41 @@ class PurchaseList(LoginRequiredMixin, ListView):
 
 
 @login_required
-def order_update(request, pk):
-    order = Order.objects.get(id=pk)
-    order_form = OrderForm(instance=order)
-    customer_form = CustomerForm(instance=Customer.objects.get(id=order.customer.pk))
-    order_item_set = inlineformset_factory(
-                    Order, OrderItem,
-                    fields=('product', 'product_stock', 'quantity', 'price'), extra=0
+def purchase_update(request, pk):
+    purchase = Purchase.objects.get(id=pk)
+    purchase_form = PurchaseForm(instance=purchase)
+    purchase_item_set = inlineformset_factory(
+                    Purchase, PurchaseItem,
+                    fields=('product', 'quantity', 'price'), extra=0
                     )
-    order_item_form_set = order_item_set(instance=order)
+    purchase_item_form_set = purchase_item_set(instance=purchase)
     if request.method == 'POST':
-        customer_exists = False
-        order_form = OrderForm(request.POST or None, instance=order)
-        order_item_form_set = order_item_set(request.POST or None, instance=order)
-        try:
-            customer_phone = request.POST.get('phone_no')
-            customer = Customer.objects.get(phone_no=customer_phone)
-            customer_form = CustomerForm(request.POST, instance=customer)
-            customer_exists = True
-        except:
-            pass
+        purchase_form = PurchaseForm(request.POST or None, instance=purchase)
+        purchase_item_form_set = purchase_item_set(request.POST or None, instance=purchase)
 
-        if customer_form.is_valid():
-            customer = customer_form.save(commit=False)
-            if customer_exists:
-                customer.save()
+        if purchase_form.is_valid():
+            purchase = purchase_form.save(commit=False)
+            purchase.added_by = request.user
+            purchase.save()
+            if purchase_item_form_set.is_valid():
+                for form in purchase_item_form_set:
+                    purchase_item = form.save(commit=False)
+                    purchase_item.order_no = purchase
+                    # purchase_item.save() # item does not delete if it save here
+                    purchase_item_form_set.save()
+                return redirect('/purchase_list')
             else:
-                customer.added_by = request.user
-                customer.save()
-
-            if order_form.is_valid():
-                order = order_form.save(commit=False)
-                order.customer = Customer.objects.get(id=customer.id)
-                order.added_by = request.user
-                order.save()
-                if order_item_form_set.is_valid():
-                    for form in order_item_form_set:
-                        order_item = form.save(commit=False)
-                        order_item.order_no = order
-                        order_item.save()
-                    return redirect('/order_list')
-                else:
-                    order_item_form_set = order_item_form_set
+                purchase_item_form_set = purchase_item_form_set
 
     else:
-        order_item_form_set = order_item_form_set
+        purchase_item_form_set = purchase_item_form_set
 
     context = {
-        'tittle': 'Update Order|Sale Point',
-        'form_name': 'Update Order',
-        'customer_form': customer_form,
-        'order_form': order_form,
-        'form_set': order_item_form_set,
+        'tittle': 'Update Purchase|Sale Point',
+        'form_name': 'Update Purchase',
+        'purchase_form': purchase_form,
+        'form_set': purchase_item_form_set,
         'button_name': 'Update',
-        'formset_name': 'orderitem_set',
+        'formset_name': 'purchaseitem_set',
     }
-    return render(request, 'sale/order_form.html', context=context)
+    return render(request, 'purchase/purchase_form.html', context=context)

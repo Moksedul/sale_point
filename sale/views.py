@@ -220,7 +220,7 @@ def order_create(request):
         'button_name': 'Save',
         'formset_name': 'form',
     }
-    return render(request, 'sale/order_form_test.html', context=context)
+    return render(request, 'sale/order_form.html', context=context)
 
 
 @login_required
@@ -230,7 +230,7 @@ def order_update(request, pk):
     customer_form = CustomerForm(instance=Customer.objects.get(id=order.customer.pk))
     order_item_set = inlineformset_factory(
                     Order, OrderItem,
-                    fields=('product', 'product_stock', 'quantity', 'price'), extra=0
+                    fields=('product', 'product_stock', 'quantity', 'price'), extra=0, can_delete=True
                     )
     order_item_form_set = order_item_set(instance=order)
     if request.method == 'POST':
@@ -262,7 +262,8 @@ def order_update(request, pk):
                     for form in order_item_form_set:
                         order_item = form.save(commit=False)
                         order_item.order_no = order
-                        order_item.save()
+                        # order_item.save() # item does not delete if it save here
+                    order_item_form_set.save()
                     return redirect('/order_list')
                 else:
                     order_item_form_set = order_item_form_set

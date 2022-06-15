@@ -34,6 +34,23 @@ class Purchase(models.Model):
     def __str__(self):
         return str(self.supplier) + '-' + str(self.date)
 
+    @property
+    def purchase_items(self):
+        purchase_items = PurchaseItem.objects.filter(purchase=self.pk)
+        return purchase_items
+
+    @property
+    def total_amount(self):
+        total_amount = 0
+        for item in self.purchase_items:
+            total_amount += item.amount
+        return total_amount
+
+    @property
+    def due(self):
+        due = self.total_amount - self.initial_payment
+        return due
+
 
 class PurchaseItem(models.Model):
     purchase = models.ForeignKey(Purchase, on_delete=models.CASCADE)

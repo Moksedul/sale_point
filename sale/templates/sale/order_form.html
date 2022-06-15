@@ -68,6 +68,12 @@
                     <span id="pre_order_info" class="">
                     </span>
                     <div class="form-group col-md-12 mb-0" >
+                       {{ order_form.delivery_vendor|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-12 mb-0" >
+                       {{ order_form.delivery_id|as_crispy_field }}
+                    </div>
+                    <div class="form-group col-md-12 mb-0" >
                        {{ order_form.delivery_charge|as_crispy_field }}
                     </div>
                     <div class="form-group col-md-12 mb-0" >
