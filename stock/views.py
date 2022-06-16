@@ -52,7 +52,7 @@ class StockEntryList(LoginRequiredMixin, ListView):
 
 class StockEntryCreate(LoginRequiredMixin, CreateView):
     form_class = StockEntryForm
-    template_name = 'stock/stock_entry_form.html'
+    template_name = 'main/general_form.html'
 
     def form_valid(self, form):
         form.instance.added_by = self.request.user
@@ -70,7 +70,7 @@ class StockEntryCreate(LoginRequiredMixin, CreateView):
 class StockEntryUpdate(LoginRequiredMixin, UpdateView):
     model = StockEntry
     form_class = StockEntryForm
-    template_name = 'stock/stock_entry_form.html'
+    template_name = 'main/general_form.html'
 
     def form_valid(self, form):
         if not form.instance.added_by:
@@ -170,7 +170,7 @@ class ProductList(LoginRequiredMixin, ListView):
 
 class ProductCreate(LoginRequiredMixin, CreateView):
     form_class = ProductForm
-    template_name = 'stock/product_form.html'
+    template_name = 'main/general_form.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -183,7 +183,7 @@ class ProductCreate(LoginRequiredMixin, CreateView):
 class ProductUpdate(LoginRequiredMixin, UpdateView):
     model = Product
     form_class = ProductForm
-    template_name = 'stock/product_form.html'
+    template_name = 'main/general_form.html'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

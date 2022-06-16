@@ -4,10 +4,12 @@ from django.urls import reverse
 
 from django.utils.timezone import now
 
+from purchase.models import PurchaseItem
 from setting.models import Product
 
 
 class StockEntry(models.Model):
+    purchase_item = models.ForeignKey(PurchaseItem, on_delete=models.CASCADE, null=True, blank=True)
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     model = models.CharField(max_length=50, default='N/A')
     color = models.CharField(max_length=50, default='N/A')

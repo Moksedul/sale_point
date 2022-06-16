@@ -69,37 +69,6 @@
           </li>
           <li class="sidebar-dropdown">
             <a href="#">
-              <i class="far fa-gem"></i>
-              <span>Stock</span>
-              <span class="badge badge-pill badge-danger">{{ new_stock }}</span>
-            </a>
-            <div class="sidebar-submenu">
-              <ul>
-                {% if perms.setting.view_product %}
-                <li>
-                  <a href="{% url 'product-list' %}">Products</a>
-                </li>
-                {% endif %}
-                {% if perms.stock.view_stockentry %}
-                <li>
-                  <a href="{% url 'stock-list' %}">
-                    Stock Entry
-                  </a>
-                </li>
-                 {% endif %}
-                {% if perms.stock.view_stockinventory %}
-                <li>
-                  <a href="{% url 'inventory' %}">
-                    Inventory (History)
-                  </a>
-                </li>
-                {% endif %}
-              </ul>
-            </div>
-          </li>
-
-          <li class="sidebar-dropdown">
-            <a href="#">
               <i class="fa fa-shopping-cart"></i>
               <span>Sales</span>
             </a>
@@ -160,7 +129,36 @@
               </ul>
             </div>
           </li>
-
+          <li class="sidebar-dropdown">
+            <a href="#">
+              <i class="far fa-gem"></i>
+              <span>Stock</span>
+              <span class="badge badge-pill badge-danger">{{ new_stock }}</span>
+            </a>
+            <div class="sidebar-submenu">
+              <ul>
+                {% if perms.setting.view_product %}
+                <li>
+                  <a href="{% url 'product-list' %}">Products</a>
+                </li>
+                {% endif %}
+                {% if perms.stock.view_stockentry %}
+                <li>
+                  <a href="{% url 'stock-list' %}">
+                    Stock Entry
+                  </a>
+                </li>
+                 {% endif %}
+                {% if perms.stock.view_stockinventory %}
+                <li>
+                  <a href="{% url 'inventory' %}">
+                    Inventory (History)
+                  </a>
+                </li>
+                {% endif %}
+              </ul>
+            </div>
+          </li>
           <li class="header-menu">
             <span>Extra</span>
           </li>
