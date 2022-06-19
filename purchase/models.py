@@ -64,3 +64,6 @@ class PurchaseItem(models.Model):
     @property
     def amount(self):
         return self.price * self.quantity
+
+    def save(self, *args, **kwargs):
+        if self.inventory_updated
