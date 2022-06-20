@@ -3,7 +3,6 @@ from django.db import models
 from django.utils.timezone import now
 
 from setting.models import Product
-from stock.models import StockEntry
 
 
 class Supplier(models.Model):
@@ -65,12 +64,3 @@ class PurchaseItem(models.Model):
     @property
     def amount(self):
         return self.price * self.quantity
-
-    def save(self, *args, **kwargs):
-
-        if self.inventory_updated:
-            stock_entry = StockEntry(purchase_item = self.pk, min_sale_rate = models.FloatField(),
-    time_updated = models.DateTimeField(auto_now=True)
-    time_stamp = models.DateTimeField(auto_now_add=True)
-    remaining_qty = models.FloatField(null=True, blank=True))
-        super(PurchaseItem, self).save(*args, **kwargs)

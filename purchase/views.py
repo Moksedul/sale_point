@@ -1,13 +1,16 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import formset_factory, inlineformset_factory
 from django.shortcuts import render, redirect
 from django.urls import reverse
-from django.views.generic import CreateView, ListView
+from django.views.generic import CreateView, ListView, DeleteView
 
 from purchase.forms import PurchaseForm, PurchaseItemForm, SupplierForm
 from purchase.models import Purchase, PurchaseItem, Supplier
 from setting.models import Product
+from stock.models import StockEntry
+from stock.views import stock_entry_create
 
 
 class SupplierCreatePurchase(LoginRequiredMixin, CreateView):
@@ -47,7 +50,7 @@ def purchase_create(request, supplier_pk):
                     order_item = form.save(commit=False)
                     order_item.purchase = purchase
                     order_item.save()
-                return redirect('/order_list')
+                return redirect('/purchase_list')
             else:
                 purchase_item_form_set = purchase_item_form_set
 
@@ -84,7 +87,7 @@ class PurchaseList(LoginRequiredMixin, ListView):
 
         context['products'] = products
         context['product_selected'] = product_contains
-        context['tittle'] = 'Order List'
+        context['tittle'] = 'Purchase List'
         context['filter'] = filter_value
         context['filter_place_holder'] = filter_place_holder
         return context
@@ -160,3 +163,32 @@ def purchase_update(request, pk):
         'formset_name': 'purchaseitem_set',
     }
     return render(request, 'purchase/purchase_form.html', context=context)
+
+
+class PurchaseDelete(LoginRequiredMixin, DeleteView):
+    model = Purchase
+    template_name = 'main/confirm_delete.html'
+    success_url = '/purchase_list'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['object_name'] = 'Purchase'
+        context['tittle'] = 'Purchase Delete'
+        context['cancel_url'] = '/purchase_list'
+        return context
+
+
+def synch_to_stock(request, purchase_id):
+    purchase_items = PurchaseItem.objects.filter(purchase=purchase_id)
+    user = request.user
+    for item in purchase_items:
+        if not item.inventory_updated:
+            stock_entry_create(item.id, user)
+            item.inventory_updated = True
+            item.save()
+        else:
+            pass
+    messages.success(request, 'Stock is Updated!')
+    return redirect(StockEntry)
+
+

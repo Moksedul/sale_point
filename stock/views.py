@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 
+from purchase.models import PurchaseItem
 from sale.models import Order
 from setting.models import Product
 from stock.forms import StockEntryForm, ProductForm
@@ -56,7 +57,6 @@ class StockEntryCreate(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.added_by = self.request.user
-        form.instance.remaining_qty = form.cleaned_data['quantity']
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -232,3 +232,12 @@ def inventory_update():
         print(str(inv.id) + ' Updated')
 
     return 0
+
+
+def stock_entry_create(purchase_item_id, user):
+    purchase_item = PurchaseItem.objects.get(id=purchase_item_id)
+    msr = (purchase_item.price * .1) + purchase_item.price
+    stock_entry = StockEntry(purchase_item=purchase_item, min_sale_rate=msr,
+                             remaining_qty=purchase_item.quantity, added_by=user)
+    stock_entry.save()
+    return stock_entry.pk

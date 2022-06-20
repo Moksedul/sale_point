@@ -4,9 +4,6 @@
 {% block content %}
 	<form method="GET" id="search">
 		<div class="form-row">
-				<div class="form-group col-md-2">
-					<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'new-stock-entry' %}">New Entry</a>
-				</div>
                 <div class="form-group col-md-3">
 					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
 						<option selected>{{ product_selected }}</option>
@@ -37,31 +34,21 @@
 					<th>Added By</th>
 					<th>Added Time</th>
 					{% endif %}
-					<th>Controls</th>
 				</tr>
 				<tbody class="infinite-container">
 				{% for object in objects %}
 					<tr class="infinite-item">
 						<td> {{ page_obj.start_index|add:forloop.counter0 }}</td>
-						<td>{{ object.product }}</td>
-						<td>{{ object.quantity }} {{ object.product.unit }}</td>
-						<td>{{ object.buying_rate }} {{ object.product.currency }}</td>
-						<td>{{ object.min_sale_rate }} {{ object.product.currency }}</td>
+						<td>{{ object.purchase_item.product }}</td>
+						<td>{{ object.purchase_item.quantity }} {{ object.purchase_item.product.unit }}</td>
+						<td>{{ object.purchase_item.price }} {{ object.purchase_item.product.currency }}</td>
+						<td>{{ object.min_sale_rate }} {{ object.purchase_item.product.currency }}</td>
 						<td>{{ object.remaining_qty }}</td>
-						<td>{{ object.date_added|date:"d-m-y" }}</td>
+						<td>{{ object.purchase_item.purchase.date|date:"d-m-y" }}</td>
 						{% if user.is_superuser %}
 						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>
 						<td>{{object.time_stamp}}</td>
 						{% endif %}
-						<td>
-							<a class="" href="#">&#128195;</a>
-							{% if perms.stock.change_stockentry %}
-							|<a class="" href="{% url 'update-stock-entry' object.id %}"><i class="fa fa-edit"></i></a>
-							{% endif %}
-							{% if perms.stock.delete_stockentry %}
-							|<a class="" href="{% url 'delete-stock-entry' object.id %}"><i class="fa fa-trash"></i></a>
-							{% endif %}
-						</td>
 					</tr>
 				{% endfor %}
 				</tbody>
