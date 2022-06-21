@@ -51,8 +51,21 @@ class DeliveryVendor(models.Model):
         return str(self.vendor_name)
 
 
-class Color(models.Model):
-    color = models.CharField(max_length=100)
+class Attribute(models.Model):
+    attribute_name = models.CharField(max_length=50)
 
     def __str__(self):
-        return str(self.color)
+        return self.attribute_name
+
+
+class AttributeItem(models.Model):
+    attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE)
+    attribute_value = models.CharField(max_length=50)
+
+    def __str__(self):
+        return str(self.attribute) + '-' + str(self.attribute_value)
+
+
+class ProductAttribute(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    attributes =
