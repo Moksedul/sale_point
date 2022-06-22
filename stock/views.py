@@ -224,7 +224,7 @@ class ProductDelete(LoginRequiredMixin, DeleteView):
         return context
 
 
-def product_attribute_create(request, product_pk):
+def product_attribute(request, product_pk):
     product = Product.objects.get(id=product_pk)
     attributes = product.category.attributes.all()
     context = {

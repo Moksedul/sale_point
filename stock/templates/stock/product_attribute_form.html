@@ -4,6 +4,12 @@
 {% block content %}
 	<div class="card card-body" >
 		<div class="text-center form-title">{{form_name}}</div>
-		<form action=""></form>
+		<form action="">
+			{% for attribute in attributes %}
+			<label>{{attribute.attribute_name}}</label>
+			<input type="text" required>
+
+			{% endfor %}
+		</form>
 	</div>
 {% endblock content %}
