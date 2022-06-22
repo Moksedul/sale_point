@@ -27,19 +27,6 @@ class Currency(models.Model):
         return str(self.currency_name)
 
 
-class Product(models.Model):
-    product_name = models.CharField(unique=True, max_length=300)
-    unit = models.ForeignKey(Unit, on_delete=models.SET_NULL, null=True)
-    currency = models.ForeignKey(Currency, on_delete=models.SET_NULL, null=True)
-
-    def __str__(self):
-        return str(self.product_name)
-
-    @staticmethod
-    def get_absolute_url():
-        return reverse('product-list')
-
-
 class DeliveryVendor(models.Model):
     vendor_name = models.CharField(max_length=200)
     account_user = models.CharField(max_length=200, null=True, blank=True)
@@ -52,20 +39,46 @@ class DeliveryVendor(models.Model):
 
 
 class Attribute(models.Model):
-    attribute_name = models.CharField(max_length=50)
+    attribute_name = models.CharField(max_length=50, unique=True)
 
     def __str__(self):
         return self.attribute_name
 
 
-class AttributeItem(models.Model):
+class AttributeValue(models.Model):
     attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE)
-    attribute_value = models.CharField(max_length=50)
+    value = models.CharField(max_length=50)
+
+    class Meta:
+        unique_together = ('attribute', 'value',)
 
     def __str__(self):
-        return str(self.attribute) + '-' + str(self.attribute_value)
+        return str(self.attribute) + '-' + str(self.value)
 
 
-class ProductAttribute(models.Model):
+class ProductCategory(models.Model):
+    category_name = models.CharField(max_length=50, unique=True)
+    attributes = models.ManyToManyField(Attribute)
+
+    def __str__(self):
+        return self.category_name
+
+
+class Product(models.Model):
+    product_name = models.CharField(unique=True, max_length=300)
+    category = models.ForeignKey(ProductCategory, on_delete=models.CASCADE, null=True)
+    unit = models.ForeignKey(Unit, on_delete=models.SET_NULL, null=True)
+    currency = models.ForeignKey(Currency, on_delete=models.SET_NULL, null=True)
+
+    def __str__(self):
+        return str(self.product_name)
+
+    @staticmethod
+    def get_absolute_url():
+        return reverse('product-list')
+
+
+class ProductAttributeValue(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
-    attributes =
+    attribute_name = models.ForeignKey(Attribute, on_delete=models.CASCADE)
+    attribute_value = models.ForeignKey(AttributeValue, on_delete=models.CASCADE)
