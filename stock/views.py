@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render
+from django.urls import reverse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 
 from purchase.models import PurchaseItem
@@ -7,6 +8,8 @@ from sale.models import Order
 from setting.models import Product
 from stock.forms import StockEntryForm, ProductForm
 from stock.models import StockEntry, StockInventory
+
+
 
 
 class StockEntryList(LoginRequiredMixin, ListView):
@@ -171,6 +174,12 @@ class ProductList(LoginRequiredMixin, ListView):
 class ProductCreate(LoginRequiredMixin, CreateView):
     form_class = ProductForm
     template_name = 'main/general_form.html'
+    pk = None
+
+    def form_valid(self, form):
+        item = form.save()
+        self.pk = item.pk
+        return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -178,6 +187,9 @@ class ProductCreate(LoginRequiredMixin, CreateView):
         context['button_name'] = 'Save'
         context['tittle'] = 'Add Product | Sale Point'
         return context
+
+    def get_success_url(self):
+        return reverse("product-attribute-create", kwargs={"product_pk": self.pk})
 
 
 class ProductUpdate(LoginRequiredMixin, UpdateView):
@@ -204,6 +216,16 @@ class ProductDelete(LoginRequiredMixin, DeleteView):
         context['tittle'] = 'Product Delete'
         context['cancel_url'] = '/product_list'
         return context
+
+
+def product_attribute_create(request, product_pk):
+    product = Product.objects.get(id=product_pk)
+    attributes = product.category.attributes.all()
+    context = {
+        'form_name': 'Define Product Specification',
+        'attributes': attributes,
+    }
+    return render(request, template_name='stock/product_attribute_form.html', context=context)
 
 
 # for use only when inventory update not gone well through normal process
@@ -234,6 +256,7 @@ def inventory_update():
     return 0
 
 
+
 def stock_entry_create(purchase_item_id, user):
     purchase_item = PurchaseItem.objects.get(id=purchase_item_id)
     msr = (purchase_item.price * .1) + purchase_item.price
@@ -241,3 +264,5 @@ def stock_entry_create(purchase_item_id, user):
                              remaining_qty=purchase_item.quantity, added_by=user)
     stock_entry.save()
     return stock_entry.pk
+
+
