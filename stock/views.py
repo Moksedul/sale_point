@@ -10,8 +10,6 @@ from stock.forms import StockEntryForm, ProductForm
 from stock.models import StockEntry, StockInventory
 
 
-
-
 class StockEntryList(LoginRequiredMixin, ListView):
     model = StockEntry
     template_name = 'stock/stock_entry_list.html'
@@ -197,12 +195,20 @@ class ProductUpdate(LoginRequiredMixin, UpdateView):
     form_class = ProductForm
     template_name = 'main/general_form.html'
 
+    def form_valid(self, form):
+        item = form.save()
+        self.pk = item.pk
+        return super().form_valid(form)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['form_name'] = 'Update Product'
-        context['button_name'] = 'Update'
+        context['button_name'] = 'Next'
         context['tittle'] = 'Update Product | Sale Point'
         return context
+
+    def get_success_url(self):
+        return reverse("product-attribute-create", kwargs={"product_pk": self.pk})
 
 
 class ProductDelete(LoginRequiredMixin, DeleteView):
@@ -256,7 +262,6 @@ def inventory_update():
     return 0
 
 
-
 def stock_entry_create(purchase_item_id, user):
     purchase_item = PurchaseItem.objects.get(id=purchase_item_id)
     msr = (purchase_item.price * .1) + purchase_item.price
@@ -264,5 +269,3 @@ def stock_entry_create(purchase_item_id, user):
                              remaining_qty=purchase_item.quantity, added_by=user)
     stock_entry.save()
     return stock_entry.pk
-
-
