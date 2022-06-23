@@ -236,15 +236,16 @@ def product_attribute(request, product_pk):
                 att_value = AttributeValue.objects.get(id=att_value)
                 product_att = ProductAttributeValue(product=product, attribute_name=attribute,
                                                     attribute_value=att_value)
+                product_att.save()
             except:
                 messages.info(request, 'Attribution Not Selected/Not Found')
 
-            # product_att.save()
-
     context = {
+        'product': product,
         'form_name': 'Define Product Specification',
         'attributes': attributes,
-        'button_name': 'Save'
+        'button_name': 'Save',
+        'tittle': str(product) + '|Sale Point'
     }
     return render(request, template_name='stock/product_attribute_form.html', context=context)
 
