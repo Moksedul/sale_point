@@ -44,6 +44,11 @@ class Attribute(models.Model):
     def __str__(self):
         return self.attribute_name
 
+    @property
+    def values(self):
+        values = AttributeValue.objects.filter(attribute=self.pk)
+        return values
+
 
 class AttributeValue(models.Model):
     attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE)
@@ -82,3 +87,6 @@ class ProductAttributeValue(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     attribute_name = models.ForeignKey(Attribute, on_delete=models.CASCADE)
     attribute_value = models.ForeignKey(AttributeValue, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ('product', 'attribute_name',)

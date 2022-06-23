@@ -4,12 +4,19 @@
 {% block content %}
 	<div class="card card-body" >
 		<div class="text-center form-title">{{form_name}}</div>
-		<form action="">
+		<form method="post" action="">
+			{% csrf_token %}
 			{% for attribute in attributes %}
-			<label>{{attribute.attribute_name}}</label>
-			<input type="text" required>
+			<label for="{{attribute.attribute_name}}">{{attribute.attribute_name}}</label>
+			<select id="{{attribute.attribute_name}}", name="{{attribute.attribute_name}}">
+				<option value="">------</option>
+				{% for value in attribute.values %}
+				<option value="{{value.id}}">{{value.value}}</option>
+				{% endfor %}
+			</select>
 
 			{% endfor %}
+			<button type="submit">{{button_name}}</button>
 		</form>
 	</div>
 {% endblock content %}

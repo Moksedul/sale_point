@@ -5,9 +5,10 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 
 from purchase.models import PurchaseItem
 from sale.models import Order
-from setting.models import Product
+from setting.models import Product, ProductAttributeValue, AttributeValue
 from stock.forms import StockEntryForm, ProductForm
 from stock.models import StockEntry, StockInventory
+from django.contrib import messages
 
 
 class StockEntryList(LoginRequiredMixin, ListView):
@@ -227,9 +228,23 @@ class ProductDelete(LoginRequiredMixin, DeleteView):
 def product_attribute(request, product_pk):
     product = Product.objects.get(id=product_pk)
     attributes = product.category.attributes.all()
+    product_attribute_values = ProductAttributeValue.objects.filter(product=product)
+    if request.POST:
+        for attribute in attributes:
+            att_value = request.POST.get(attribute.attribute_name)
+            try:
+                att_value = AttributeValue.objects.get(id=att_value)
+                product_att = ProductAttributeValue(product=product, attribute_name=attribute,
+                                                    attribute_value=att_value)
+            except:
+                messages.info(request, 'Attribution Not Selected/Not Found')
+
+            # product_att.save()
+
     context = {
         'form_name': 'Define Product Specification',
         'attributes': attributes,
+        'button_name': 'Save'
     }
     return render(request, template_name='stock/product_attribute_form.html', context=context)
 
