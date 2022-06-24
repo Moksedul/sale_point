@@ -1,6 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import IntegrityError
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 
@@ -229,26 +229,32 @@ class ProductDelete(LoginRequiredMixin, DeleteView):
 def product_attribute(request, product_pk):
     product = Product.objects.get(id=product_pk)
     attributes = product.category.attributes.all()
-    product_attribute_values = ProductAttributeValue.objects.filter(product=product)
 
     if request.POST:
         for attribute in attributes:
             att_value = request.POST.get(attribute.attribute_name)
             try:
                 att_value = AttributeValue.objects.get(id=att_value)
-                product_att = ProductAttributeValue.objects.update_or_create(product=product,
-                                                                             attribute_name=attribute,
-                                                                             attribute_value=att_value)
-                # product_att.save()
+                ProductAttributeValue.objects.update_or_create(product=product, attribute_name=attribute,
+                                                               defaults={'attribute_value': att_value})
+                return redirect(Product)
+
             except ValueError:
                 messages.info(request, 'No Input')
             except IntegrityError as e:
                 messages.info(request, e)
+    existing_attributes_values = {}
+    existing_attributes_ids = {}
+    for attribute in product.attributes:
+        existing_attributes_values[attribute.attribute_name.attribute_name] = attribute.attribute_value.value
+        existing_attributes_ids[attribute.attribute_name.attribute_name] = attribute.attribute_value.id
 
     context = {
         'product': product,
         'form_name': 'Define Product Specification',
         'attributes': attributes,
+        'existing_attributes_values': existing_attributes_values,
+        'existing_attributes_ids': existing_attributes_ids,
         'button_name': 'Save',
         'tittle': str(product) + '|Sale Point'
     }

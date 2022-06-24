@@ -82,6 +82,12 @@ class Product(models.Model):
     def get_absolute_url():
         return reverse('product-list')
 
+    @property
+    def attributes(self):
+        attributes = ProductAttributeValue.objects.filter(product=self.pk)
+        attributes = attributes.filter(attribute_name__in=self.category.attributes.all())
+        return attributes
+
 
 class ProductAttributeValue(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE)

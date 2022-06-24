@@ -17,7 +17,7 @@
             	</div>
 				<div class="col-md-2">
 					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
-					<a href="{% url 'stock-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
+					<a href="{% url 'product-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
 				</div>
 			</div>
         </form>
@@ -28,6 +28,7 @@
 				<tr>
 					<th>SL</th>
 					<th>Product Name</th>
+					<th>Descriptions</th>
 					<th>Unit</th>
 					<th>Currency</th>
 					<th>Controls</th>
@@ -37,6 +38,13 @@
 					<tr class="infinite-item">
 						<td> {{ page_obj.start_index|add:forloop.counter0 }}</td>
 						<td>{{ object.product_name }}</td>
+						<td>
+							{% for item in object.attributes %}
+							<li>
+								{{item.attribute_name}}: {{item.attribute_value}}
+							</li>
+							{% endfor %}
+						</td>
 						<td>{{ object.unit }}</td>
 						<td>{{ object.currency }}</td>
 
