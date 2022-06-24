@@ -11,7 +11,7 @@
 			{% for attribute in attributes %}
 			<div class="col-md-3">
 			<label for="{{attribute.attribute_name}}">{{attribute.attribute_name}}</label>
-			<select class="select form-control" id="{{attribute.attribute_name}}" name="{{attribute.attribute_name}}">
+			<select required class="select form-control" id="{{attribute.attribute_name}}" name="{{attribute.attribute_name}}">
 				<option value="">-----</option>
 				{% for value in attribute.values %}
 				<option value="{{value.id}}">{{value.value}}</option>

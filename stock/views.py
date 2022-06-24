@@ -230,14 +230,18 @@ def product_attribute(request, product_pk):
     product = Product.objects.get(id=product_pk)
     attributes = product.category.attributes.all()
     product_attribute_values = ProductAttributeValue.objects.filter(product=product)
+
     if request.POST:
         for attribute in attributes:
             att_value = request.POST.get(attribute.attribute_name)
             try:
                 att_value = AttributeValue.objects.get(id=att_value)
-                product_att = ProductAttributeValue(product=product, attribute_name=attribute,
-                                                    attribute_value=att_value)
-                product_att.save()
+                product_att = ProductAttributeValue.objects.update_or_create(product=product,
+                                                                             attribute_name=attribute,
+                                                                             attribute_value=att_value)
+                # product_att.save()
+            except ValueError:
+                messages.info(request, 'No Input')
             except IntegrityError as e:
                 messages.info(request, e)
 

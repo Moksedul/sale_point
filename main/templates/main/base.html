@@ -30,15 +30,6 @@
 {% include 'main/side_menu.html' %}
   <main class="page-content">
     <div class="container-fluid">
-
-            {% if messages %}
-            <div class="fadeout">
-                {% for message in messages %}
-                <div{% if message.tags %} class="messages {{ message.tags }}"{% endif %}>{{ message }}</div>
-                {% endfor %}
-            </div>
-            {% endif %}
-
           {% block content %}{% endblock %}
           {% block home %}{% endblock %}
     </div>
@@ -128,5 +119,26 @@ $("#show-sidebar").click(function() {
     <!--for bottom js loading-->
     {% block bottom_js %}{% endblock %}
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
+
+
+
+{% if messages %}
+    {% for message in messages %}
+        <div id="msg-{{forloop.counter}}">
+            <div class="{% if message.tags %}messages {{ message.tags }}{% endif %}">
+                Alert-{{forloop.counter}}: {{ message }}
+            <button class="btn btn-sm btn-outline btn-info float-right">x</button>
+            </div>
+        </div>
+        <script>
+            $( "#msg-{{forloop.counter}}" ).click(function() {
+              $( "#msg-{{forloop.counter}}" ).fadeOut( "slow", function() {
+                // Animation complete.
+              });
+            });
+        </script>
+    {% endfor %}
+
+{% endif %}
 </body>
 </html>

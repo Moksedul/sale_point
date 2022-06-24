@@ -260,6 +260,7 @@ border-top-left-radius: 10px;
 border-top-right-radius: 10px;
 background: #1a143c;
 color: white;
+z-index: 1;
 border-bottom: 2px solid blue;
 
 }
@@ -575,7 +576,7 @@ h4 {
 /* css for django messages */
 
 .messages{
-  position:absolute;
+  position: absolute;
   top:10;
   right:10;
   padding: 0.75rem 1.25rem;
@@ -584,7 +585,7 @@ h4 {
   border-radius: 0.25rem;
   width: 400px;
   font-size: medium;
-  z-index: +100;
+  z-index: 100;
   
 }
 
@@ -601,15 +602,11 @@ border-color: #bee5eb;
 }
   
 .fadeout {
-  opacity: 0;
+    opacity: 1;
     -webkit-animation: fadeout 4s; /* Safari, Chrome and Opera > 12.1 */
-       -moz-animation: fadeout 4s; /* Firefox < 16 */
-        -ms-animation: fadeout 4s; /* Internet Explorer */
-         -o-animation: fadeout 4s; /* Opera < 12.1 */
-            animation: fadeout 4s;
+    -moz-animation: fadeout 4s; /* Firefox < 16 */
+    -ms-animation: fadeout 4s; /* Internet Explorer */
+    -o-animation: fadeout 4s; /* Opera < 12.1 */
+    animation: fadeout 4s;
 }
 
-@keyframes fadeout {
-    from { opacity: 1; }
-    to   { opacity: 0; }
-}
