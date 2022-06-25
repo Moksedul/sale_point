@@ -8,12 +8,9 @@
 					<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'add-product' %}">Add Product</a>
 				</div>
                 <div class="form-group col-md-3">
-					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
-						<option selected>{{ product_selected }}</option>
-						  {% for product in products %}
-						<option>{{ product }}</option>
-						  {% endfor %}
-					  </select>
+					<input id="product" class="form-control"
+						   placeholder="{% if filter %}{% else %}{{filter_place_holder}}{% endif %}"
+						   value="{% if filter %}{{filter}}{% else %}{% endif %}" name="product">
             	</div>
 				<div class="col-md-2">
 					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
@@ -28,6 +25,7 @@
 				<tr>
 					<th>SL</th>
 					<th>Product Name</th>
+					<th>Category</th>
 					<th>Descriptions</th>
 					<th>Unit</th>
 					<th>Currency</th>
@@ -38,10 +36,11 @@
 					<tr class="infinite-item">
 						<td> {{ page_obj.start_index|add:forloop.counter0 }}</td>
 						<td>{{ object.product_name }}</td>
+						<td>{{ object.category }}</td>
 						<td>
 							{% for item in object.attributes %}
 							<li>
-								{{item.attribute_name}}: {{item.attribute_value}}
+								{{item.attribute_name}}: {{item.attribute_value.value}}
 							</li>
 							{% endfor %}
 						</td>
@@ -79,5 +78,26 @@
 <script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
 <!--for infinite scrolling-->
 
+
+{% block styles %}
+<!--for search field auto complete function -->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<!-- search options function-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+{% endblock %}
+
+{% block bottom_js %}
+<!--for auto complete function-->
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+<script>
+    $(function () {
+        $("#product").autocomplete({
+            source: '{% url 'autocomplete-search-products' %}',
+            minLength: 2
+        });
+    });
+</script>
+{% endblock %}
 
 {% endblock content %}

@@ -4,6 +4,7 @@ from django.shortcuts import render
 
 from crm.models import Customer
 from sale.models import Order
+from setting.models import Product
 from stock.models import StockEntry
 
 
@@ -48,3 +49,16 @@ def load_stock_options(request):
         'options': options,
     }
     return render(request, 'sale/dropdown_options.html', context)
+
+
+def autocomplete_search_products(request):
+
+    # products = Product.objects.filter(product_name=request.user)
+    data = []
+
+    if 'term' in request.GET:
+        term = request.GET.get('term')
+        qs1 = Product.objects.filter(product_name__contains=term)
+        data = [item.product_name for item in qs1]
+        # data = list(chain(data1, data2))
+    return JsonResponse(data, safe=False)

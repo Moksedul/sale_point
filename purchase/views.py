@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import formset_factory, inlineformset_factory
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.views.generic import CreateView, ListView, DeleteView
@@ -192,3 +193,7 @@ def synch_to_stock(request, purchase_id):
     return redirect(StockEntry)
 
 
+def purchase_item_stock_updated(request):
+    purchase_item_id = request.GET.get('purchase_item')
+    purchase_item = PurchaseItem.objects.get(id=purchase_item_id)
+    return JsonResponse({"is_completed": post_stock.is_finished})

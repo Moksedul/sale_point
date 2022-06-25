@@ -156,9 +156,12 @@ class ProductList(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
 
         product_contains = self.request.GET.get('product')
+        filter_place_holder = 'type to search'
 
         context['product_selected'] = product_contains
         context['tittle'] = 'Product List'
+        context['filter'] = product_contains
+        context['filter_place_holder'] = filter_place_holder
         return context
 
     def get_queryset(self):
@@ -166,7 +169,7 @@ class ProductList(LoginRequiredMixin, ListView):
         product_contains = self.request.GET.get('product')
 
         if product_contains != '' and product_contains is not None:
-            products = products.objects.filter(product_name__contains=product_contains)
+            products = products.filter(product_name__contains=product_contains)
 
         return products
 

@@ -22,7 +22,6 @@ class StockEntry(models.Model):
 
     def save(self, *args, **kwargs):
         inventory = StockInventory.objects.get(product=self.purchase_item.product)
-        inventory.available_quantity += self.purchase_item.quantity
         inventory.buy_quantity += self.purchase_item.quantity
         inventory.save()
 
@@ -31,9 +30,9 @@ class StockEntry(models.Model):
     def delete(self, using=None, keep_parents=False):
         super(StockEntry, self).delete()
         inventory = StockInventory.objects.get(product=self.purchase_item.product)
-        inventory.available_quantity -= self.purchase_item.quantity
         inventory.buy_quantity -= self.purchase_item.quantity
         inventory.save()
+        print('ok')
 
     @staticmethod
     def get_absolute_url():
@@ -44,9 +43,14 @@ class StockInventory(models.Model):
     product = models.OneToOneField(Product, on_delete=models.CASCADE)
     buy_quantity = models.FloatField(default=0)
     sold_quantity = models.FloatField(default=0)
-    available_quantity = models.FloatField(default=0)
     time_stamp = models.DateTimeField(auto_now_add=True)
     time_updated = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return str(self.product)
+
+    @property
+    def available_quantity(self):
+        available_qty = self.buy_quantity - self.sold_quantity
+
+        return available_qty

@@ -76,7 +76,10 @@ class Product(models.Model):
     currency = models.ForeignKey(Currency, on_delete=models.SET_NULL, null=True)
 
     def __str__(self):
-        return str(self.product_name)
+        descriptions_str = '|'
+        for item in self.attributes:
+            descriptions_str += '|' + str(item.attribute_value.value)
+        return str(self.product_name) + ' ' + descriptions_str
 
     @staticmethod
     def get_absolute_url():

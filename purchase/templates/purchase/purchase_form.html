@@ -154,6 +154,51 @@ $("#main_form").on("change", function() {
     $("#grand_total").html(grandTotal);
     });
 
+
+
+    // for disable all fields of inventory updated "purchaseItem"
+$(document).ready(function(){
+
+var formset = $('.form_set');
+
+$(formset).each(function(i, obj) {
+    var purchaseItemId = '#id_purchaseitem_set-' +  i  + '-id';
+    var purchaseItem = $(purchaseItemId).val();
+    var isEnventoryUpdated = false;
+
+    $.ajax({
+            url: '/is_inventory_completed',
+            data: {
+                    'purchase_item': purchaseItem
+                },
+            success: function(response) {
+                isEnventoryUpdated = response.is_completed;
+                if (isEnventoryUpdated){
+            $(obj).find("input").attr("readonly", true);
+            $(obj).find("input").attr("disabled", true);
+            $(obj).find("select").attr("readonly", true);
+            $(obj).find("select").attr("disabled", true);
+
+                }
+
+            },
+            failure: function(data) { 
+                alert('Got an error dude');
+            }
+        }); 
+
+});
+});
+
+// for re-enabled all fields of completed "post_stocks" otherwise new product will not be added
+$('#form_submit').click(function() {
+$('#form_set').find("input").attr("readonly", false);
+$('#form_set').find("input").attr("disabled", false);
+$('#form_set').find("select").attr("readonly", false);
+$('#form_set').find("select").attr("disabled", false);
+
+});
+
 </script>
 
 

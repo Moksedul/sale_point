@@ -1,5 +1,6 @@
 from django.urls import path
 
+from core.utils import autocomplete_search_products
 from .views import *
 
 urlpatterns = [
@@ -10,4 +11,5 @@ urlpatterns = [
     path('product_attribute/<int:product_pk>', product_attribute, name='product-attribute-create'),
     path('delete_product/<int:pk>', ProductDelete.as_view(), name='delete-product'),
     path('update_product/<int:pk>', ProductUpdate.as_view(), name='update-product'),
+    path('autocomplete_search_product', autocomplete_search_products, name='autocomplete-search-products'),
 ]
