@@ -80,11 +80,15 @@
 						<td>
 							<a class="" href="#">&#128195;</a>
 							{% if perms.purchase.change_purchase %}
-							|<a class="" href="{% url 'purchase-edit' object.id %}"><i class="fa fa-edit"></i></a>
+								|<a class="" href="{% url 'purchase-edit' object.id %}"><i class="fa fa-edit"></i></a>
 							{% endif %}
 							{% if perms.purchase.delete_purchase %}
-							|<a class="" href="{% url 'purchase-delete' object.id %}"><i class="fa fa-trash"></i></a>
-							| <a class="" title="Update Stock" href="{% url 'synch-stock-entry' object.id %}"><i class="fas fa-cubes"></i></a>
+								|<a class="" href="{% url 'purchase-delete' object.id %}"><i class="fa fa-trash"></i></a>
+								{% if object.all_item_synced %}
+									| <i title="All Item synced to inventory" class="fas fa-cubes disabled"></i>
+								{% else %}
+									| <a class="" title="Update Stock" href="{% url 'synch-stock-entry' object.id %}"><i class="fas fa-cubes"></i></a>
+								{% endif %}
 							{% endif %}
 						</td>
 					</tr>

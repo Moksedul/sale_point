@@ -195,5 +195,10 @@ def synch_to_stock(request, purchase_id):
 
 def purchase_item_stock_updated(request):
     purchase_item_id = request.GET.get('purchase_item')
-    purchase_item = PurchaseItem.objects.get(id=purchase_item_id)
-    return JsonResponse({"is_completed": post_stock.is_finished})
+    inventory_updated = False
+    if purchase_item_id:
+        purchase_item = PurchaseItem.objects.get(id=purchase_item_id)
+        inventory_updated = purchase_item.inventory_updated
+    else:
+        inventory_updated = False
+    return JsonResponse({"inventory_updated": inventory_updated})

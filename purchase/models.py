@@ -51,6 +51,14 @@ class Purchase(models.Model):
         due = self.total_amount - self.initial_payment
         return due
 
+    @property
+    def all_item_synced(self):
+        not_synced = self.purchase_items.filter(inventory_updated=False)
+        if not_synced:
+            return False
+        else:
+            return True
+
 
 class PurchaseItem(models.Model):
     purchase = models.ForeignKey(Purchase, on_delete=models.CASCADE)

@@ -68,7 +68,7 @@
                        {{ purchase_form.remarks|as_crispy_field }}
                     </div>
                 </div>
-            <button class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
+            <button id="form_submit" class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
         </form>
     </div>
     </div>
@@ -159,20 +159,21 @@ $("#main_form").on("change", function() {
     // for disable all fields of inventory updated "purchaseItem"
 $(document).ready(function(){
 
-var formset = $('.form_set');
-
+var formset = $('.no_error');
+  
 $(formset).each(function(i, obj) {
+    
     var purchaseItemId = '#id_purchaseitem_set-' +  i  + '-id';
     var purchaseItem = $(purchaseItemId).val();
     var isEnventoryUpdated = false;
-
+    
     $.ajax({
             url: '/is_inventory_completed',
             data: {
                     'purchase_item': purchaseItem
                 },
             success: function(response) {
-                isEnventoryUpdated = response.is_completed;
+                isEnventoryUpdated = response.inventory_updated;
                 if (isEnventoryUpdated){
             $(obj).find("input").attr("readonly", true);
             $(obj).find("input").attr("disabled", true);
