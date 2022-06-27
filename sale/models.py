@@ -19,8 +19,11 @@ class Order(models.Model):
     time_stamp = models.DateTimeField(auto_now_add=True)
     time_updated = models.DateTimeField(auto_now=True)
     added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_added_by')
-    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='order_updated_by')
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='order_updated_by')
     confirmed = models.BooleanField(default=False)
+    delivered = models.BooleanField(default=False)
+    paid = models.BooleanField(default=False)
     canceled = models.BooleanField(default=False)
 
     def __str__(self):
@@ -34,7 +37,6 @@ class Order(models.Model):
                     stock.remaining_qty -= item.quantity
                     stock.save()
                     inventory = StockInventory.objects.get(product=item.product)
-                    inventory.available_quantity -= item.quantity
                     inventory.sold_quantity += item.quantity
                     inventory.save()
                     item.inventory_updated = True
@@ -48,7 +50,6 @@ class Order(models.Model):
                 stock.remaining_qty += item.quantity
                 stock.save()
                 inventory = StockInventory.objects.get(product=item.product)
-                inventory.available_quantity += item.quantity
                 inventory.sold_quantity -= item.quantity
                 inventory.save()
         super(Order, self).delete()

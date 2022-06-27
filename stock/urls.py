@@ -1,5 +1,6 @@
 from django.urls import path
 
+from core.gen_barcode import gen_barcode_add_product
 from core.utils import autocomplete_search_products
 from .views import *
 
@@ -12,4 +13,5 @@ urlpatterns = [
     path('delete_product/<int:pk>', ProductDelete.as_view(), name='delete-product'),
     path('update_product/<int:pk>', ProductUpdate.as_view(), name='update-product'),
     path('autocomplete_search_product', autocomplete_search_products, name='autocomplete-search-products'),
+    path('generate_barcode', gen_barcode_add_product, name='generate-barcode'),
 ]

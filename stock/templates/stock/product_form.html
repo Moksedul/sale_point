@@ -8,17 +8,40 @@
         <form method="post">
             {% csrf_token %}
                         <div>{{ form.product_name|as_crispy_field }}</div>
-                        <div>{{ form.barcode|as_crispy_field }} <span>ok</span></div>
+                        <div>{{ form.barcode|as_crispy_field }}</div>
+                        <div>{{ form.category|as_crispy_field }}</div>
+                        <div>{{ form.unit|as_crispy_field }}</div>
+                        <div>{{ form.currency|as_crispy_field }}</div>
             <button class="btn btn-outline-info" type="submit">{{button_name}}</button>
         </form>
     </div>
     </div>
 
-<div class="input-group mb-3">
-  <input type="text" class="form-control" placeholder="Recipient's username" aria-label="Recipient's username" aria-describedby="basic-addon2">
-  <div class="input-group-append">
-    <button class="btn btn-outline-secondary" type="button">Button</button>
-  </div>
-</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+  $( "div#div_id_barcode > div" ).addClass( "input-group" );
+  $("div#div_id_barcode > div").append('<div class="input-group-append"><button id="barcode_gen" class="btn btn-sm btn-outline-secondary" type="button">Generate</button></div>');
+
+
+  $('#barcode_gen').click(function(){
+
+    $.ajax({
+            url: '/generate_barcode',
+
+            success: function(response) {
+                barcode = response.barcode_new;
+                console.log(barcode);
+                $( "#id_barcode" ).val(barcode);
+            },
+            failure: function(data) { 
+                alert('Got an error dude');
+            }
+        }); 
+  });
+</script>
+
+
+
 
 {% endblock content %}
