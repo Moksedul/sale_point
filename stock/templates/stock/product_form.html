@@ -1,0 +1,24 @@
+{% extends "main/base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+    <div class="container">
+        <div class="card card-body">
+        <div class="text-center form-title">{{form_name}}</div>
+        <hr>
+        <form method="post">
+            {% csrf_token %}
+                        <div>{{ form.product_name|as_crispy_field }}</div>
+                        <div>{{ form.barcode|as_crispy_field }} <span>ok</span></div>
+            <button class="btn btn-outline-info" type="submit">{{button_name}}</button>
+        </form>
+    </div>
+    </div>
+
+<div class="input-group mb-3">
+  <input type="text" class="form-control" placeholder="Recipient's username" aria-label="Recipient's username" aria-describedby="basic-addon2">
+  <div class="input-group-append">
+    <button class="btn btn-outline-secondary" type="button">Button</button>
+  </div>
+</div>
+
+{% endblock content %}

@@ -176,7 +176,7 @@ class ProductList(LoginRequiredMixin, ListView):
 
 class ProductCreate(LoginRequiredMixin, CreateView):
     form_class = ProductForm
-    template_name = 'main/general_form.html'
+    template_name = 'stock/product_form.html'
     pk = None
 
     def form_valid(self, form):
@@ -198,7 +198,7 @@ class ProductCreate(LoginRequiredMixin, CreateView):
 class ProductUpdate(LoginRequiredMixin, UpdateView):
     model = Product
     form_class = ProductForm
-    template_name = 'main/general_form.html'
+    template_name = 'stock/product_form.html'
 
     def form_valid(self, form):
         item = form.save()

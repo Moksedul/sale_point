@@ -195,7 +195,7 @@ def synch_to_stock(request, purchase_id):
 
 def purchase_item_stock_updated(request):
     purchase_item_id = request.GET.get('purchase_item')
-    inventory_updated = False
+
     if purchase_item_id:
         purchase_item = PurchaseItem.objects.get(id=purchase_item_id)
         inventory_updated = purchase_item.inventory_updated

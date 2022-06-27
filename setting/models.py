@@ -71,7 +71,7 @@ class ProductCategory(models.Model):
 
 class Product(models.Model):
     product_name = models.CharField(max_length=300)
-    barcode = models.CharField(max_length=50, default='1')
+    barcode = models.CharField(max_length=50, unique=True)
     category = models.ForeignKey(ProductCategory, on_delete=models.CASCADE, null=True)
     unit = models.ForeignKey(Unit, on_delete=models.SET_NULL, null=True)
     currency = models.ForeignKey(Currency, on_delete=models.SET_NULL, null=True)
