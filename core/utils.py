@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 
 from crm.models import Customer
+from purchase.models import PurchaseItem
 from sale.models import Order
 from setting.models import Product
 from stock.models import StockEntry
@@ -41,10 +42,10 @@ def select_customer(request):
 
 def load_stock_options(request):
     product_id = request.GET.get('product_id')
-    vouchers = []
+    options = []
     if product_id != '':
-        # person = Persons.objects.get(id=name)
-        options = StockEntry.objects.filter(product=product_id).order_by('id')
+        purchase_item = PurchaseItem.objects.get(product=product_id)
+        options = StockEntry.objects.filter(purchase_item=purchase_item).order_by('id')
     context = {
         'options': options,
     }
