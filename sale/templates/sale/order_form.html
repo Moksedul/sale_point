@@ -41,7 +41,7 @@
                     <div class="col-12 border border-info rounded mt-1 mb-1">
                         <div class="text-center">Add Products</div>
                         <div class="input-group mb-3">
-                            <input type="text" class="form-control" placeholder="scan or type barcode">
+                            <input type="text" id="input_barcode" class="form-control" placeholder="scan or type barcode">
                             <div class="input-group-append">
                               <button class="btn btn-outline-info btn-sm" type="button" id="barcode_button">ADD</button>
                             </div>
@@ -54,6 +54,7 @@
                                     <div class="text-center product" style="color: grey;">
                                         Product-{{ forloop.counter }}
                                     </div>
+                                    <div title="remove product" id="remove_product" class="rounded add-more">-</div>
                                     {{ form|crispy }}
                                 </div>  
                             {% endfor %}    
@@ -67,6 +68,7 @@
                         <div id="empty_form" style="display:none">
                             <div class='no_error mb-2 border border-info col-md-4 rounded'>
                                 <div class="text-center product" style="color: grey;">empty</div>
+                                
                                 {{ form_set.empty_form|crispy }}
                             </div>
                         </div>
@@ -173,27 +175,8 @@ $(document).ready(function ()
      text.attr('rows', 1)
 });
 
-
-$(document).ready(function ()
-{
-    var totalForms = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // for getting total forms number
-
-      for (let i = 0; i < totalForms; i++) {
-                $("#id_{{formset_name}}-"+ i +"-product").select2({}); // for enable search in product selection
-                $("#id_{{formset_name}}-"+ i +"-product_stock").select2({}); // for enable search in product selection
-            }
-
-    // for adding add button to last item
-   var addMore = $('#add_more')
-   var productTitle = $('.product')
-   var lastProductTitle = productTitle[productTitle.length-2] // getting las product box
-   $(lastProductTitle).append(addMore)
-
-});
-
-
 // add new empty form for product
-$('#add_more').click(function() {
+$addProductForm = function(){
     var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view
     $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
     $('#id_{{formset_name}}-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
@@ -210,6 +193,31 @@ $('#add_more').click(function() {
     $(lastProductTitle).append(this)
 
     totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
+}
+
+$addButtonMove = function(){
+    var totalForms = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // for getting total forms number
+
+      for (let i = 0; i < totalForms; i++) {
+                $("#id_{{formset_name}}-"+ i +"-product").select2({}); // for enable search in product selection
+                $("#id_{{formset_name}}-"+ i +"-product_stock").select2({}); // for enable search in product selection
+            }
+
+    // for adding add button to last item
+   var addMore = $('#add_more')
+   var productTitle = $('.product')
+   var lastProductTitle = productTitle[productTitle.length-2] // getting las product box
+   $(lastProductTitle).append(addMore)
+}
+
+$('#add_more').click(function() {
+    $addProductForm();
+    $addButtonMove();
+});
+
+$(document).ready(function ()
+{
+    $addButtonMove();
 });
 
 // amount calculation 
@@ -242,6 +250,31 @@ $("#main_form").on("change", function() {
     $("#grand_total").html(grandTotal);
     });
 
+</script>
+
+<script>
+    // add product by entering barcode
+    $("#input_barcode").on('keyup', function (e) {
+        barcode = $("#input_barcode")
+
+    if (e.key === 'Enter' || e.keyCode === 13) {
+        if (barcode.val() !==''){
+            $addProductForm();
+            $addButtonMove();
+            barcode.val('');
+        }
+        
+    }
+    });
+
+
+// for preventing Enter key to submit form
+$(document).keypress(
+  function(event){
+    if (event.which == '13') {
+      event.preventDefault();
+    }
+});
 </script>
 
 
