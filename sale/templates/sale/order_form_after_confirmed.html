@@ -1,0 +1,60 @@
+{% extends "main/base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+    <div class="container">
+        <div class="card card-body">
+        <div class="text-center form-title">{{form_name}}</div>
+        <hr>
+        <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <div class="float-right mt-2">
+            <button class="btn btn-sm btn-info" onclick="history.back()" type="button">Back</button>
+            <button class="btn btn-sm btn-primary" type="submit">{{button_name}}</button>
+            </div>
+        </form>
+    </div>
+    </div>
+
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+
+if ($('#id_returned').is(":checked")){
+            $('#div_id_return_reason').show();    
+        }
+        else{
+            $('#div_id_return_reason').hide();
+        }
+
+
+    $('#id_returned').click(function(){
+        if ($('#id_returned').is(":checked")){
+            $('#div_id_return_reason').show();    
+        }
+        else{
+            $('#div_id_return_reason').hide();
+        }
+    });
+
+    if ($('#id_canceled').is(":checked")){
+            $('#div_id_cancel_reason').show();    
+        }
+        else{
+            $('#div_id_cancel_reason').hide();
+        }
+
+
+    $('#id_canceled').click(function(){
+        if ($('#id_canceled').is(":checked")){
+            $('#div_id_cancel_reason').show();    
+        }
+        else{
+            $('#div_id_cancel_reason').hide();
+        }
+    });
+
+
+</script>
+    
+{% endblock content %}

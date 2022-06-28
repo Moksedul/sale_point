@@ -447,7 +447,7 @@ a.article-title:hover {
 }
 
 .disabled{
-color: gray;
+color: gray!important;
 }
 
 .button-tu{

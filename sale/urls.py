@@ -8,6 +8,7 @@ urlpatterns = [
     path('new_order', order_create, name='new-order'),
     path('stock_options/', load_stock_options, name='stock-options'),
     path('update_order/<int:pk>', order_update, name='update-order'),
+    path('update_order_after_confirmed/<int:pk>', OrderUpdate.as_view(), name='update-order-after-confirmed'),
     path('confirm_order/<int:pk>', order_confirm, name='confirm-order'),
     path('delete_order/<int:pk>', OrderDelete.as_view(), name='delete-order'),
     path('load_order_pre_info/', load_pre_order_info, name='load-order-pre-info'),

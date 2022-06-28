@@ -52,6 +52,9 @@
 					<th>Products</th>
 					<th>Delivery Charge</th>
 					<th>Total Amount</th>
+					<th>Delivery Partner</th>
+					<th>Delivery ID</th>
+					<th>Delivery Status</th>
 					<th>Date</th>
 					{% if user.is_superuser %}
 					<th>Added By</th>
@@ -74,6 +77,21 @@
 						</td>
 						<td>{{ object.delivery_charge }}</td>
 						<td>{{ object.total_amount }} {{ object.product.currency }}</td>
+						<td>{{ object.delivery_vendor }}</td>
+						<td>{{ object.delivery_id }}</td>
+						<td>
+							{% if object.delivered %}
+								Delivered
+							{% elif object.confirmed %}
+								Processing
+							{% elif object.returned %}
+								Returned
+							{% elif object.canceled %}
+								Canceled
+							{% else %}
+								Pending
+							{% endif %}
+						</td>
 						<td>{{ object.order_date|date:"d-m-y" }}</td>
 						{% if user.is_superuser %}
 						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>
@@ -81,23 +99,30 @@
 						{% endif %}
 						<td style="white-space: nowrap;">
 							<a class="" href="{% url 'invoice' object.id %}">&#128195;</a>|
-							{% if not object.confirmed %}
-							<span id="btn-modal-{{object.id}}">
-								<span class="btn btn-sm btn-info" id="urL{{object.id}}" status-url{{object.id}}="{% url 'confirm-order' object.id %}">
-									Confirm
+							{% if not object.canceled %}
+								{% if not object.confirmed %}
+								<span id="btn-modal-{{object.id}}">
+									<span class="btn btn-sm btn-info" id="urL{{object.id}}" status-url{{object.id}}="{% url 'confirm-order' object.id %}">
+										Confirm
+									</span>
 								</span>
-							</span>
-							{% else %}
-							<span>Confirmed</span>
-							{% endif %}
+								{% else %}
+									<span>Confirmed</span>
+								{% endif %}
 
-							{% if perms.sale.change_order and not object.confirmed %}
-							|<span><a class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a></span>
+								{% if perms.sale.change_order and not object.confirmed and not object.canceled %}
+									|<span><a class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a></span>
+								{% else %}
+									|<span><a class="" href="{% url 'update-order-after-confirmed' object.id %}"><i class="fa fa-edit"></i></a></span>
+								{% endif %}
+								{% if perms.sale.delete_order and not object.confirmed %}
+									|<a class="" href="{% url 'delete-order' object.id %}"><i class="fa fa-trash"></i></a>
+								{% endif %}
+								{% include 'sale/order-confirmation-modal.html' %}
+							{% else %}
+								|<i class="fa fa-edit disabled"></i>
+								|<i class="fa fa-trash disabled"></i>
 							{% endif %}
-							{% if perms.sale.delete_order and not object.confirmed %}
-							|<a class="" href="{% url 'delete-order' object.id %}"><i class="fa fa-trash"></i></a>
-							{% endif %}
-							{% include 'sale/order-confirmation-modal.html' %}
 						</td>
 					</tr>
 				{% endfor %}

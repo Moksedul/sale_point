@@ -40,6 +40,12 @@
                     </div>
                     <div class="col-12 border border-info rounded mt-1 mb-1">
                         <div class="text-center">Add Products</div>
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" placeholder="scan or type barcode">
+                            <div class="input-group-append">
+                              <button class="btn btn-outline-info btn-sm" type="button" id="barcode_button">ADD</button>
+                            </div>
+                          </div>
                         {{ form_set.management_form }}
                         <div id="form_set"  class="form-row">
                             {% for form in form_set.forms %}
@@ -81,6 +87,9 @@
                     </div>
                     <div class="form-group col-md-3 mb-0" >
                         {{ order_form.advanced|as_crispy_field }}
+                     </div>
+                    <div class="form-group col-md-3 mb-0" >
+                        {{ order_form.delivered|as_crispy_field }}
                      </div>
                     <span>
                         <div class="info-box border border-info float-left rounded m-1">

@@ -15,6 +15,15 @@ class OrderForm(ModelForm):
         super().__init__(*args, **kwargs)
 
 
+class OrderFormAfterConfirmed(ModelForm):
+    class Meta:
+        model = Order
+        fields = ('delivered', 'returned', 'return_reason', 'canceled', 'cancel_reason', 'comments', )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+
 class OrderItemForm(ModelForm):
     class Meta:
         model = OrderItem

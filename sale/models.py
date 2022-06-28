@@ -25,12 +25,16 @@ class Order(models.Model):
     delivered = models.BooleanField(default=False)
     paid = models.BooleanField(default=False)
     canceled = models.BooleanField(default=False)
+    cancel_reason = models.TextField(max_length=500, null=True, blank=True)
+    returned = models.BooleanField(default=False)
+    return_reason = models.TextField(max_length=500, null=True, blank=True)
+    comments = models.TextField(null=True, blank=True, max_length=500)
 
     def __str__(self):
         return str(self.pk)
 
     def save(self, *args, **kwargs):
-        if self.confirmed:
+        if self.confirmed and not self.returned and not self.canceled:
             for item in self.order_items:
                 if not item.inventory_updated:
                     stock = StockEntry.objects.get(id=item.product_stock.id)
@@ -41,6 +45,18 @@ class Order(models.Model):
                     inventory.save()
                     item.inventory_updated = True
                     item.save()
+        elif self.returned or self.canceled:
+            for item in self.order_items:
+                if item.inventory_updated:
+                    stock = StockEntry.objects.get(id=item.product_stock.id)
+                    stock.remaining_qty += item.quantity
+                    stock.save()
+                    inventory = StockInventory.objects.get(product=item.product)
+                    inventory.sold_quantity -= item.quantity
+                    inventory.save()
+                    item.inventory_updated = False
+                    item.save()
+
         super(Order, self).save(*args, **kwargs)
 
     def delete(self, using=None, keep_parents=False):

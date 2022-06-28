@@ -7,7 +7,7 @@ from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 
 from crm.forms import CustomerForm
 from crm.models import Customer
-from sale.forms import OrderForm, OrderItemForm
+from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed
 from sale.models import Order, OrderItem
 from setting.models import Product, Business
 from stock.models import StockInventory, StockEntry
@@ -92,15 +92,15 @@ class OrderCreate(LoginRequiredMixin, CreateView):
 
 class OrderUpdate(LoginRequiredMixin, UpdateView):
     model = Order
-    form_class = OrderForm
-    template_name = 'sale/order_form.html'
+    template_name = 'sale/order_form_after_confirmed.html'
+
+    def get_form_class(self):
+        return OrderFormAfterConfirmed
 
     def form_valid(self, form):
         if not form.instance.added_by:
             form.instance.added_by = self.request.user
         form.instance.updated_by = self.request.user
-        stock_entry = StockEntry.objects.filter(product=form.instance.product).last()
-        form.instance.buy_rate = stock_entry.buying_rate
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):

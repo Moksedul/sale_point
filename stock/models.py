@@ -21,18 +21,26 @@ class StockEntry(models.Model):
         return str(self.purchase_item.product) + '-' + str(self.min_sale_rate)
 
     def save(self, *args, **kwargs):
-        inventory = StockInventory.objects.get(product=self.purchase_item.product)
-        inventory.buy_quantity += self.purchase_item.quantity
-        inventory.save()
+        purchase_item = PurchaseItem.objects.get(id=self.purchase_item.id)
+        if not purchase_item.inventory_updated:
+            inventory = StockInventory.objects.get(product=purchase_item.product)
+            inventory.buy_quantity += purchase_item.quantity
+            inventory.save()
+            purchase_item.inventory_updated = True
+            purchase_item.save()
 
         super(StockEntry, self).save(*args, **kwargs)
 
     def delete(self, using=None, keep_parents=False):
+        purchase_item = PurchaseItem.objects.get(id=self.purchase_item.id)
+        if purchase_item.inventory_updated:
+            inventory = StockInventory.objects.get(product=purchase_item.product)
+            inventory.buy_quantity -= purchase_item.quantity
+            inventory.save()
+            purchase_item.inventory_updated = False
+            purchase_item.save()
+
         super(StockEntry, self).delete()
-        inventory = StockInventory.objects.get(product=self.purchase_item.product)
-        inventory.buy_quantity -= self.purchase_item.quantity
-        inventory.save()
-        print('ok')
 
     @staticmethod
     def get_absolute_url():
