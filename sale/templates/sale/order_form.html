@@ -59,16 +59,7 @@
                                     {{ form|crispy }}
                                 </div>  
                             {% endfor %}
-                            <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-                            <script type="text/javascript" src="{% static 'main/js/jquery.formset.js' %}"></script>
-
-                            <script type="text/javascript">
-                                $('.no_error').formset({
-                                    addText: 'add another',
-                                    deleteText: 'remove',
-                                    prefix: '{{formset_name}}',
-                                });
-                            </script>    
+                         
                         </div>
                         <span>
                             <div class="info-box border border-info float-left rounded m-1">
@@ -115,7 +106,7 @@
     </div>
     </div>
 
-
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
 <script>
 $(document).ready(function ()
@@ -175,8 +166,6 @@ $(document).ready(function ()
 </script>
 
 
-
-<!-- 
 <script>
     var totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
 
@@ -216,16 +205,22 @@ $addButtonMove = function(){
             }
 
     // for adding add button to last item
-   var addMore = $('#add_more')
+   var addMore = $('#add_more');
   
    var productTitle = $('.product')
    var lastProductTitle = productTitle[productTitle.length-2] // getting last product box
    $(lastProductTitle).append(addMore)
-   $(lastProductTitle).append('<div title="remove product" id="remove_product-' 
-                                + [productTitle.length-2] + '" class="rounded remove-from m-1"><i class="fa-solid fa-minus"></i></div>' + 
-                                );
+   $(lastProductTitle).append('<div' + ' onClick=' + '"' + '$MessageBox('+ [productTitle.length-1] +');' + '"' + ' title="remove product" id="remove_product-' 
+                                + [productTitle.length-1] + '" class="rounded remove-from m-1"><i class="fa-solid fa-minus"></i></div>');
 
 }
+
+
+$MessageBox = function(id) {
+        buttonClicked = $('#remove_product-' + id + '');
+        buttonClicked.parent('div').parent('div').hide();
+        $addButtonMove();
+    }
 
 $('#add_more').click(function() {
     $addProductForm();
@@ -272,7 +267,7 @@ $("#main_form").on("change", function() {
     $("#grand_total").html(grandTotal);
     });
 
-</script> -->
+</script> 
 
 <script>
     // add product by entering barcode
