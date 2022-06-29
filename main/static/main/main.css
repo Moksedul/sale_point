@@ -3,11 +3,23 @@
     cursor:pointer;
     background-color: #007bff;
     color: white;
-    padding: 3px;
+    padding: 5px;
 }
 
 .add-more:hover{
   background-color: #0044ff;
+}
+
+.remove-from{
+  float: right;
+  cursor:pointer;
+  background-color: #ff0000;
+  color: white;
+  padding: 5px;
+}
+
+.remove-from:hover{
+background-color: #ff0080;
 }
 
 .form_set{

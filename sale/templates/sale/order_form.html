@@ -1,5 +1,6 @@
 {% extends "main/base.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
 {% block styles %}
 <!--for auto complete function with name and phone number-->
 <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
@@ -54,17 +55,27 @@
                                     <div class="text-center product" style="color: grey;">
                                         Product-{{ forloop.counter }}
                                     </div>
-                                    <div title="remove product" id="remove_product" class="rounded add-more">-</div>
+                                    
                                     {{ form|crispy }}
                                 </div>  
-                            {% endfor %}    
+                            {% endfor %}
+                            <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+                            <script type="text/javascript" src="{% static 'main/js/jquery.formset.js' %}"></script>
+
+                            <script type="text/javascript">
+                                $('.no_error').formset({
+                                    addText: 'add another',
+                                    deleteText: 'remove',
+                                    prefix: '{{formset_name}}',
+                                });
+                            </script>    
                         </div>
                         <span>
                             <div class="info-box border border-info float-left rounded m-1">
                                 <div>Grand Total: <span id="product_total" class="text-danger">0</span> BDT.</div>
                             </div>
                         </span>
-                        <div title="add more" id="add_more" class="rounded add-more">+</div>
+                        <div title="add more" id="add_more" class="rounded add-more m-1"><i class="fa-solid fa-plus"></i></div>
                         <div id="empty_form" style="display:none">
                             <div class='no_error mb-2 border border-info col-md-4 rounded'>
                                 <div class="text-center product" style="color: grey;">empty</div>
@@ -104,7 +115,6 @@
     </div>
     </div>
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 
 
 <script>
@@ -165,6 +175,8 @@ $(document).ready(function ()
 </script>
 
 
+
+<!-- 
 <script>
     var totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
 
@@ -191,8 +203,8 @@ $addProductForm = function(){
     var textProduct = 'Product-'  + (productTitle.length-1)
     $(lastProductTitle).text(textProduct);
     $(lastProductTitle).append(this)
-
     totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
+    
 }
 
 $addButtonMove = function(){
@@ -205,9 +217,14 @@ $addButtonMove = function(){
 
     // for adding add button to last item
    var addMore = $('#add_more')
+  
    var productTitle = $('.product')
-   var lastProductTitle = productTitle[productTitle.length-2] // getting las product box
+   var lastProductTitle = productTitle[productTitle.length-2] // getting last product box
    $(lastProductTitle).append(addMore)
+   $(lastProductTitle).append('<div title="remove product" id="remove_product-' 
+                                + [productTitle.length-2] + '" class="rounded remove-from m-1"><i class="fa-solid fa-minus"></i></div>' + 
+                                );
+
 }
 
 $('#add_more').click(function() {
@@ -219,6 +236,11 @@ $(document).ready(function ()
 {
     $addButtonMove();
 });
+
+
+
+
+
 
 // amount calculation 
 let product_total = 0;
@@ -250,7 +272,7 @@ $("#main_form").on("change", function() {
     $("#grand_total").html(grandTotal);
     });
 
-</script>
+</script> -->
 
 <script>
     // add product by entering barcode
