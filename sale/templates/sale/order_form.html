@@ -207,19 +207,26 @@ $addButtonMove = function(){
     // for adding add button to last item
    var addMore = $('#add_more');
   
-   var productTitle = $('.product')
+   var productTitle = $('.product');
+   
    var lastProductTitle = productTitle[productTitle.length-2] // getting last product box
    $(lastProductTitle).append(addMore)
-   $(lastProductTitle).append('<div' + ' onClick=' + '"' + '$MessageBox('+ [productTitle.length-1] +');' + '"' + ' title="remove product" id="remove_product-' 
+   
+    existingRemoveButton = $('#remove_product-' + [productTitle.length-1] + '');
+    console.log(existingRemoveButton);
+    console.log(existingRemoveButton.length);
+    if (existingRemoveButton.length <  1) {
+        $(lastProductTitle).append('<div' + ' onClick=' + '"' + '$MessageBox('+ [productTitle.length-1] +');' + '"' + ' title="remove product" id="remove_product-' 
                                 + [productTitle.length-1] + '" class="rounded remove-from m-1"><i class="fa-solid fa-minus"></i></div>');
+    }
 
 }
 
 
 $MessageBox = function(id) {
         buttonClicked = $('#remove_product-' + id + '');
-        buttonClicked.parent('div').parent('div').hide();
-        $addButtonMove();
+        buttonClicked.parent('div').parent('div').remove();
+        // $addButtonMove();
     }
 
 $('#add_more').click(function() {
