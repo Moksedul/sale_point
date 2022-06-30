@@ -6,6 +6,7 @@ from .views import *
 urlpatterns = [
     path('order_list', OrderList.as_view(), name='order-list'),
     path('new_order', order_create, name='new-order'),
+    path('new_product', new_product, name='new-product'),
     path('stock_options/', load_stock_options, name='stock-options'),
     path('update_order/<int:pk>', order_update, name='update-order'),
     path('update_order_after_confirmed/<int:pk>', OrderUpdate.as_view(), name='update-order-after-confirmed'),

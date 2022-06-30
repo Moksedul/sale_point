@@ -213,20 +213,26 @@ $addButtonMove = function(){
    $(lastProductTitle).append(addMore)
    
     existingRemoveButton = $('#remove_product-' + [productTitle.length-1] + '');
-    console.log(existingRemoveButton);
-    console.log(existingRemoveButton.length);
     if (existingRemoveButton.length <  1) {
-        $(lastProductTitle).append('<div' + ' onClick=' + '"' + '$MessageBox('+ [productTitle.length-1] +');' + '"' + ' title="remove product" id="remove_product-' 
+        $(lastProductTitle).append('<div' + ' onClick=' + '"' + '$deleteForm('+ [productTitle.length-1] +');' + '"' + ' title="remove product" id="remove_product-' 
                                 + [productTitle.length-1] + '" class="rounded remove-from m-1"><i class="fa-solid fa-minus"></i></div>');
     }
 
 }
 
 
-$MessageBox = function(id) {
+$deleteForm = function(id) {
+    var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view
+    $('#id_{{formset_name}}-TOTAL_FORMS').val(parseInt(form_idx) - 1); // changing total number of forms
+
         buttonClicked = $('#remove_product-' + id + '');
+        addMore = $('#add_more');
         buttonClicked.parent('div').parent('div').remove();
-        // $addButtonMove();
+        
+        var productTitle = $('.product');
+        
+        var lastProductTitle = productTitle[productTitle.length-2] // getting last product box
+        $(lastProductTitle).append(addMore)
     }
 
 $('#add_more').click(function() {
@@ -251,7 +257,7 @@ let grandTotal = 0;
 $("#main_form").on("change", function() {
     let totalAmount = 0;
     var productTotalID = $("#product_total");
-    console.log(totalProducts)
+    
     
     for (let i = 0; i < totalProducts; i++) {
         var priceID = '#id_{{formset_name}}-'+i+'-price';
@@ -283,7 +289,19 @@ $("#main_form").on("change", function() {
 
     if (e.key === 'Enter' || e.keyCode === 13) {
         if (barcode.val() !==''){
-            $addProductForm();
+
+                    var url = "{% url 'new-product' %}";
+                    $.ajax({
+                                url: url,
+                                data: {
+                                'barcode': barcode.val()
+                                },
+                                success: function (data) {
+                                $("#form_set").append(data);
+                                }
+                        });
+            
+
             $addButtonMove();
             barcode.val('');
         }

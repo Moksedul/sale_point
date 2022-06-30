@@ -11,6 +11,7 @@ from setting.models import Product
 class StockEntry(models.Model):
     purchase_item = models.OneToOneField(PurchaseItem, on_delete=models.CASCADE, null=True, blank=True)
     min_sale_rate = models.FloatField()
+    max_sale_rate = models.FloatField(default=0)
     added_by = models.ForeignKey(User, on_delete=models.Empty, null=True, blank=True, related_name='stock_added_by')
     updated_by = models.ForeignKey(User, on_delete=models.Empty, null=True, blank=True, related_name='stock_updated_by')
     time_updated = models.DateTimeField(auto_now=True)

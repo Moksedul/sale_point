@@ -7,6 +7,7 @@ from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 
 from crm.forms import CustomerForm
 from crm.models import Customer
+from purchase.models import PurchaseItem
 from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed
 from sale.models import Order, OrderItem
 from setting.models import Product, Business
@@ -283,6 +284,7 @@ def order_update(request, pk):
     return render(request, 'sale/order_form.html', context=context)
 
 
+@login_required
 def order_confirm(request, pk):
     confirmed = request.GET.get('confirmed')
     order = Order.objects.get(id=pk)
@@ -296,6 +298,24 @@ def order_confirm(request, pk):
         'order': order,
     }
     return render(request, 'sale/confirm_order.html', context=context)
+
+
+@login_required
+def new_product(request):
+    barcode = request.GET.get('barcode')
+    product = Product.objects.get(barcode=barcode)
+    purchase_item = PurchaseItem.objects.filter(product=product, inventory_updated=True).last()
+    product_stock = StockEntry.objects.get(purchase_item=purchase_item)
+    product_form = OrderItemForm(initial={
+                                            "product": product,
+                                            "product_stock": product_stock,
+                                            "quantity": 1,
+                                            "price": product_stock.max_sale_rate,
+                                          })
+    context = {
+        'form': product_form
+    }
+    return render(request, 'sale/new_product_form.html', context=context)
 
 
 @login_required
