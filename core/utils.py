@@ -44,10 +44,33 @@ def load_stock_options(request):
     product_id = request.GET.get('product_id')
     options = []
     if product_id != '':
-        purchase_item = PurchaseItem.objects.get(product=product_id)
-        options = StockEntry.objects.filter(purchase_item=purchase_item).order_by('id')
+        purchase_item = PurchaseItem.objects.filter(product=product_id)
+        options = StockEntry.objects.filter(purchase_item__in=purchase_item).order_by('id')
+
     context = {
         'options': options,
+    }
+    return render(request, 'sale/dropdown_options.html', context)
+
+
+def order_item_data(request):
+    product_id = request.GET.get('product_id')
+    purchase_item = PurchaseItem.objects.filter(product=product_id)
+    stock = StockEntry.objects.filter(purchase_item__in=purchase_item).last()
+    print(stock.max_sale_rate)
+    data = {
+        'price': stock.max_sale_rate,
+    }
+    return JsonResponse(data=data, safe=False)
+
+
+def load_products_with_barcode(request):
+    barcode = request.GET.get('barcode')
+    product = Product.objects.filter(barcode=barcode)
+    purchase_item = PurchaseItem.objects.filter(product=product)
+    options = StockEntry.objects.filter(purchase_item__in=purchase_item).order_by('id')
+    context = {
+        'options': product,
     }
     return render(request, 'sale/dropdown_options.html', context)
 

@@ -8,7 +8,7 @@ from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 from crm.forms import CustomerForm
 from crm.models import Customer
 from purchase.models import PurchaseItem
-from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed
+from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed, OrderItemForm2
 from sale.models import Order, OrderItem
 from setting.models import Product, Business
 from stock.models import StockInventory, StockEntry
@@ -174,7 +174,7 @@ def load_order_total_amount(request):
 def order_create(request):
     customer_form = CustomerForm(request.POST or None)
     order_form = OrderForm(request.POST or None)
-    order_item_set = formset_factory(OrderItemForm)
+    order_item_set = formset_factory(OrderItemForm, extra=0)
     order_item_form_set = order_item_set(request.POST or None, request.FILES)
     if request.method == 'POST':
         customer_exists = False
@@ -298,24 +298,6 @@ def order_confirm(request, pk):
         'order': order,
     }
     return render(request, 'sale/confirm_order.html', context=context)
-
-
-@login_required
-def new_product(request):
-    barcode = request.GET.get('barcode')
-    product = Product.objects.get(barcode=barcode)
-    purchase_item = PurchaseItem.objects.filter(product=product, inventory_updated=True).last()
-    product_stock = StockEntry.objects.get(purchase_item=purchase_item)
-    product_form = OrderItemForm(initial={
-                                            "product": product,
-                                            "product_stock": product_stock,
-                                            "quantity": 1,
-                                            "price": product_stock.max_sale_rate,
-                                          })
-    context = {
-        'form': product_form
-    }
-    return render(request, 'sale/new_product_form.html', context=context)
 
 
 @login_required

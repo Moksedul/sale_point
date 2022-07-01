@@ -137,16 +137,11 @@ $(document).ready(function ()
 
 <script>
 
-$(document).on('change',".pincode", function(){
-    alert(this.value);
-}); 
-
-
 // for chain filter for product and stock field
 $(document).ready(function ()
 {
     
-   var productField = $('#id_form-0-product');
+   var productField = $('#id_{{formset_name}}-0-product');
     //    $options = $select2.find('option');
        productField.on('change',function()
        {
@@ -158,7 +153,7 @@ $(document).ready(function ()
                           'product_id': productId
                         },
                         success: function (data) {
-                          $("#id_form-0-product_stock").html(data);
+                          $("#id_{{formset_name}}-0-product_stock").html(data);
                         }
                   });
        }).trigger('change');
@@ -233,6 +228,13 @@ $deleteForm = function(id) {
         
         var lastProductTitle = productTitle[productTitle.length-2] // getting last product box
         $(lastProductTitle).append(addMore)
+
+        totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
+
+        if (totalProducts == 0){
+            $('#form_set').append(addMore);
+        }
+
     }
 
 $('#add_more').click(function() {
@@ -290,15 +292,53 @@ $("#main_form").on("change", function() {
     if (e.key === 'Enter' || e.keyCode === 13) {
         if (barcode.val() !==''){
 
-                    var url = "{% url 'new-product' %}";
+                    var url = "{% url 'new-order-item' %}";
                     $.ajax({
                                 url: url,
                                 data: {
                                 'barcode': barcode.val()
                                 },
                                 success: function (data) {
-                                $("#form_set").append(data);
-                                }
+                                    var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view    
+                                    productNumber = parseInt(form_idx)
+                                    $addProductForm();
+                                    productFieldId = '#id_{{formset_name}}-'+ productNumber +'-product'
+                                    stockFieldId = '#id_{{formset_name}}-'+ productNumber +'-product_stock'
+                                    priceFieldId = '#id_{{formset_name}}-'+ productNumber +'-price'
+                                    quantyFieldId = '#id_{{formset_name}}-'+ productNumber +'-quantity'
+                                    $(productFieldId).html(data);
+                                    
+                                    $addButtonMove();
+                                    var urlStock = "{% url 'stock-options' %}";
+                                    var urlOrderPrice = "{% url 'order-item-price' %}";
+                                    var productId = $(productFieldId).val();
+
+                                    // for stock selection
+                                    $.ajax({
+                                                url: urlStock,
+                                                data: {
+                                                'product_id': productId
+                                                },
+                                                success: function (data) {
+                                                $(stockFieldId).html(data);
+                                                    // for default price and quantity
+                                                    $.ajax({
+                                                        url: urlOrderPrice,
+                                                        data: {
+                                                        'product_id': productId
+                                                        },
+                                                        success: function (data) {
+                                                            $(priceFieldId).val(data.price);
+                                                            $(quantyFieldId).val(1);
+                                                        }
+                                                    });
+                                                }
+                                        });
+                                    
+                                },
+                                error: function (data) {
+                                    alert('No Product Found!');
+                                },
                         });
             
 
@@ -329,8 +369,8 @@ $(document).keypress(
 <script>
     $(function () {
         $("#id_phone_no").autocomplete({
-            source: '{% url 'autocomplete-search-customer' %}',
-            minLength: 2
+            source: "{% url 'autocomplete-search-customer' %}",
+            minLength: 2,
         });
     });
 </script>

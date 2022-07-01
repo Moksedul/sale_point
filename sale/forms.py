@@ -39,3 +39,14 @@ class OrderItemForm(ModelForm):
         #         self.fields['product_stock'].queryset = StockEntry.objects.filter(product=product)
         #     except (ValueError, TypeError):
         #         pass
+
+
+class OrderItemForm2(ModelForm):
+    class Meta:
+        model = OrderItem
+        fields = '__all__'
+        exclude = ('order_no', 'inventory_updated')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['product'].id = 'Okay'
