@@ -26,7 +26,6 @@ class OrderList(LoginRequiredMixin, ListView):
         products = Product.objects.all()
         filter_value = self.request.GET.get('filter')
         filter_place_holder = 'type to search'
-
         product_contains = self.request.GET.get('product')
         if product_contains is None:
             product_contains = 'Select Product'

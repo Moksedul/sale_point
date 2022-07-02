@@ -8,6 +8,9 @@ from setting.models import Business
 def home(request):
     user = request.user
     business = Business.objects.all().last()
+    request.session['user_id'] = user.id
+    request.session['usename'] = user.username
+
     context = {
         'tittle': 'Sale Point | Home',
         'business': business

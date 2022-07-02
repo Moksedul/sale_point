@@ -1,5 +1,6 @@
 import csv
 
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.timezone import now
@@ -47,3 +48,15 @@ def order_report(request):
     }
     return render(request, 'report/order_report.html', context)
 
+
+@login_required
+def profit_loss_report(request):
+    date_from = request.POST.get('date_from')
+    date_to = request.POST.get('date_to')
+    orders = Order.objects.filter(order_date__range=[date_from, date_to])
+    print(orders)
+
+    context = {
+        'tittle': 'Profit/Loss Report'
+    }
+    return render(request, 'report/profit_loss_report.html', context)
