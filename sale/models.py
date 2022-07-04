@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils.timezone import now
 
 from crm.models import Customer
-from setting.models import Product, DeliveryVendor
+from setting.models import Product, DeliveryVendor, PaymentMethod
 from stock.models import StockInventory, StockEntry
 
 
@@ -116,4 +116,10 @@ class OrderItem(models.Model):
     @property
     def amount(self):
         return self.price * self.quantity
+
+
+class OrderPayment(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
+    payment_method = models.ForeignKey(PaymentMethod, on_delete=models.SET_NULL, null=True, blank=True)
+    paid_amount = models.FloatField()
 

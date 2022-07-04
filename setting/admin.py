@@ -11,5 +11,6 @@ admin.site.register(Unit)
 admin.site.register(Currency)
 admin.site.register(DeliveryVendor)
 admin.site.register(ProductAttributeValue)
+admin.site.register(PaymentMethod)
 
 
