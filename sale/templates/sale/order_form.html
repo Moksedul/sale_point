@@ -67,7 +67,7 @@
                             </div>
                         </span>
                         <div title="add more" id="add_more" class="rounded add-more m-1"><i class="fa-solid fa-plus"></i></div>
-                        <div id="empty_form" style="display:none">
+                        <div id="order_item_empty_form" style="display:none">
                             <div class='no_error mb-2 border border-info col-md-4 rounded'>
                                 <div class="text-center product" style="color: grey;">empty</div>
                                 
@@ -174,7 +174,7 @@ $(document).ready(function ()
 // add new empty form for product
 $addProductForm = function(){
     var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view
-    $('#form_set').append($('#empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
+    $('#form_set').append($('#order_item_empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
     $('#id_{{formset_name}}-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
     var id1 = "#id_{{formset_name}}-" + form_idx + "-product" // getting the new id of product selection
     var id2 = "#id_{{formset_name}}-" + form_idx + "-product_stock" // getting the new id of product selection
