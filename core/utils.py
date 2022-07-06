@@ -68,9 +68,13 @@ def load_products_with_barcode(request):
     barcode = request.GET.get('barcode')
     product = Product.objects.filter(barcode=barcode)
     purchase_item = PurchaseItem.objects.filter(product=product)
-    options = StockEntry.objects.filter(purchase_item__in=purchase_item).order_by('id')
+    purchase_item_ids = [item.id for item in purchase_item]
+    print(purchase_item_ids)
+    options = StockEntry.objects.filter(purchase_item_id__in=purchase_item_ids).order_by('id')
+    print(options)
     context = {
         'options': product,
+        # 'stock': stock
     }
     return render(request, 'sale/dropdown_options.html', context)
 

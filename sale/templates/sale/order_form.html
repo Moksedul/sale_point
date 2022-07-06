@@ -301,6 +301,7 @@ $("#main_form").on("change", function() {
                                 success: function (data) {
                                     var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view    
                                     productNumber = parseInt(form_idx)
+                                    console.log(data.stock);
                                     $addProductForm();
                                     productFieldId = '#id_{{formset_name}}-'+ productNumber +'-product'
                                     stockFieldId = '#id_{{formset_name}}-'+ productNumber +'-product_stock'
