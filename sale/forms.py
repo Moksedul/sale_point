@@ -1,7 +1,7 @@
 from django.contrib.admin.widgets import AdminDateWidget
 from django.forms import ModelForm, CheckboxSelectMultiple
 
-from sale.models import Order, OrderItem
+from sale.models import Order, OrderItem, OrderPayment
 from stock.models import StockEntry
 
 
@@ -41,12 +41,8 @@ class OrderItemForm(ModelForm):
         #         pass
 
 
-class OrderItemForm2(ModelForm):
+class OrderPaymentForm(ModelForm):
     class Meta:
-        model = OrderItem
+        model = OrderPayment
         fields = '__all__'
-        exclude = ('order_no', 'inventory_updated')
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['product'].id = 'Okay'
+        exclude = ('order_no',)

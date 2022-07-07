@@ -47,9 +47,9 @@
                               <button class="btn btn-outline-info btn-sm" type="button" id="barcode_button">ADD</button>
                             </div>
                           </div>
-                        {{ form_set.management_form }}
+                        {{ order_item_form_set.management_form }}
                         <div id="form_set"  class="form-row">
-                            {% for form in form_set.forms %}
+                            {% for form in order_item_form_set.forms %}
                             
                                 <div class='no_error border border-info col-md-4 mb-2 rounded'>
                                     <div class="text-center product" style="color: grey;">
@@ -71,7 +71,7 @@
                             <div class='no_error mb-2 border border-info col-md-4 rounded'>
                                 <div class="text-center product" style="color: grey;">empty</div>
                                 
-                                {{ form_set.empty_form|crispy }}
+                                {{ order_item_form_set.empty_form|crispy }}
                             </div>
                         </div>
                     </div>
@@ -141,7 +141,7 @@ $(document).ready(function ()
 $(document).ready(function ()
 {
     
-   var productField = $('#id_{{formset_name}}-0-product');
+   var productField = $('#id_{{formset_order_item}}-0-product');
     //    $options = $select2.find('option');
        productField.on('change',function()
        {
@@ -153,7 +153,7 @@ $(document).ready(function ()
                           'product_id': productId
                         },
                         success: function (data) {
-                          $("#id_{{formset_name}}-0-product_stock").html(data);
+                          $("#id_{{formset_order_item}}-0-product_stock").html(data);
                         }
                   });
        }).trigger('change');
@@ -162,7 +162,7 @@ $(document).ready(function ()
 
 
 <script>
-    var totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
+    var totalProducts = $('#id_{{formset_order_item}}-TOTAL_FORMS').val();
 
     $(document).ready(function ()
 {
@@ -173,11 +173,11 @@ $(document).ready(function ()
 
 // add new empty form for product
 $addProductForm = function(){
-    var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view
+    var form_idx = $('#id_{{formset_order_item}}-TOTAL_FORMS').val(); // "formset_order_item" came from context of django view
     $('#form_set').append($('#order_item_empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
-    $('#id_{{formset_name}}-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
-    var id1 = "#id_{{formset_name}}-" + form_idx + "-product" // getting the new id of product selection
-    var id2 = "#id_{{formset_name}}-" + form_idx + "-product_stock" // getting the new id of product selection
+    $('#id_{{formset_order_item}}-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
+    var id1 = "#id_{{formset_order_item}}-" + form_idx + "-product" // getting the new id of product selection
+    var id2 = "#id_{{formset_order_item}}-" + form_idx + "-product_stock" // getting the new id of product selection
     $(id1).select2({}); // for select options search
     $(id2).select2({}); // for select options search
 
@@ -187,16 +187,16 @@ $addProductForm = function(){
     var textProduct = 'Product-'  + (productTitle.length-1)
     $(lastProductTitle).text(textProduct);
     $(lastProductTitle).append(this)
-    totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
+    totalProducts = $('#id_{{formset_order_item}}-TOTAL_FORMS').val();
     
 }
 
 $addButtonMove = function(){
-    var totalForms = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // for getting total forms number
+    var totalForms = $('#id_{{formset_order_item}}-TOTAL_FORMS').val(); // for getting total forms number
 
       for (let i = 0; i < totalForms; i++) {
-                $("#id_{{formset_name}}-"+ i +"-product").select2({}); // for enable search in product selection
-                $("#id_{{formset_name}}-"+ i +"-product_stock").select2({}); // for enable search in product selection
+                $("#id_{{formset_order_item}}-"+ i +"-product").select2({}); // for enable search in product selection
+                $("#id_{{formset_order_item}}-"+ i +"-product_stock").select2({}); // for enable search in product selection
             }
 
     // for adding add button to last item
@@ -217,8 +217,8 @@ $addButtonMove = function(){
 
 
 $deleteForm = function(id) {
-    var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view
-    $('#id_{{formset_name}}-TOTAL_FORMS').val(parseInt(form_idx) - 1); // changing total number of forms
+    var form_idx = $('#id_{{formset_order_item}}-TOTAL_FORMS').val(); // "formset_order_item" came from context of django view
+    $('#id_{{formset_order_item}}-TOTAL_FORMS').val(parseInt(form_idx) - 1); // changing total number of forms
 
         buttonClicked = $('#remove_product-' + id + '');
         addMore = $('#add_more');
@@ -229,7 +229,7 @@ $deleteForm = function(id) {
         var lastProductTitle = productTitle[productTitle.length-2] // getting last product box
         $(lastProductTitle).append(addMore)
 
-        totalProducts = $('#id_{{formset_name}}-TOTAL_FORMS').val();
+        totalProducts = $('#id_{{formset_order_item}}-TOTAL_FORMS').val();
 
         if (totalProducts == 0){
             $('#form_set').append(addMore);
@@ -262,8 +262,8 @@ $("#main_form").on("change", function() {
     
     
     for (let i = 0; i < totalProducts; i++) {
-        var priceID = '#id_{{formset_name}}-'+i+'-price';
-        var quantityID = '#id_{{formset_name}}-'+i+'-quantity';
+        var priceID = '#id_{{formset_order_item}}-'+i+'-price';
+        var quantityID = '#id_{{formset_order_item}}-'+i+'-quantity';
         var priceAmount = $(priceID).val();
         var quantity = $(quantityID).val();
         var amount = priceAmount * quantity;
@@ -299,14 +299,14 @@ $("#main_form").on("change", function() {
                                 'barcode': barcode.val()
                                 },
                                 success: function (data) {
-                                    var form_idx = $('#id_{{formset_name}}-TOTAL_FORMS').val(); // "formset_name" came from context of django view    
+                                    var form_idx = $('#id_{{formset_order_item}}-TOTAL_FORMS').val(); // "formset_order_item" came from context of django view    
                                     productNumber = parseInt(form_idx)
                                     console.log(data.stock);
                                     $addProductForm();
-                                    productFieldId = '#id_{{formset_name}}-'+ productNumber +'-product'
-                                    stockFieldId = '#id_{{formset_name}}-'+ productNumber +'-product_stock'
-                                    priceFieldId = '#id_{{formset_name}}-'+ productNumber +'-price'
-                                    quantyFieldId = '#id_{{formset_name}}-'+ productNumber +'-quantity'
+                                    productFieldId = '#id_{{formset_order_item}}-'+ productNumber +'-product'
+                                    stockFieldId = '#id_{{formset_order_item}}-'+ productNumber +'-product_stock'
+                                    priceFieldId = '#id_{{formset_order_item}}-'+ productNumber +'-price'
+                                    quantyFieldId = '#id_{{formset_order_item}}-'+ productNumber +'-quantity'
                                     $(productFieldId).html(data);
                                     
                                     $addButtonMove();

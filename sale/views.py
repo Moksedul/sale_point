@@ -8,7 +8,7 @@ from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 from crm.forms import CustomerForm
 from crm.models import Customer
 from purchase.models import PurchaseItem
-from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed, OrderItemForm2
+from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed, OrderPaymentForm
 from sale.models import Order, OrderItem
 from setting.models import Product, Business
 from stock.models import StockInventory, StockEntry
@@ -172,9 +172,15 @@ def load_order_total_amount(request):
 @login_required
 def order_create(request):
     customer_form = CustomerForm(request.POST or None)
+
     order_form = OrderForm(request.POST or None)
+
     order_item_set = formset_factory(OrderItemForm, extra=0)
     order_item_form_set = order_item_set(request.POST or None, request.FILES)
+
+    order_payment_set = formset_factory(OrderPaymentForm)
+    order_payment_form_set = order_payment_set(request.POST or None, request.FILES)
+
     if request.method == 'POST':
         customer_exists = False
 
@@ -216,9 +222,9 @@ def order_create(request):
         'form_name': 'New Order',
         'customer_form': customer_form,
         'order_form': order_form,
-        'form_set': order_item_form_set,
+        'order_item_form_set': order_item_form_set,
         'button_name': 'Save',
-        'formset_name': 'form',
+        'formset_order_item': 'form',
     }
     return render(request, 'sale/order_form.html', context=context)
 
