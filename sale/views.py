@@ -176,7 +176,7 @@ def order_create(request):
     order_form = OrderForm(request.POST or None)
 
     order_item_set = formset_factory(OrderItemForm, extra=0)
-    order_item_form_set = order_item_set(request.POST or None, request.FILES)
+    order_item_form_set = order_item_set(request.POST or None, request.FILES, prefix='order_item')
 
     order_payment_set = formset_factory(OrderPaymentForm)
     order_payment_form_set = order_payment_set(request.POST or None, request.FILES)
@@ -215,7 +215,7 @@ def order_create(request):
                     order_item_form_set = order_item_form_set
 
     else:
-        order_item_form_set = order_item_set
+        order_item_form_set = order_item_set(prefix='order_item')
 
     context = {
         'tittle': 'New Order|Sale Point',
@@ -224,7 +224,7 @@ def order_create(request):
         'order_form': order_form,
         'order_item_form_set': order_item_form_set,
         'button_name': 'Save',
-        'formset_order_item': 'form',
+        'formset_order_item': 'order_item',
     }
     return render(request, 'sale/order_form.html', context=context)
 
@@ -242,7 +242,7 @@ def order_update(request, pk):
     if request.method == 'POST':
         customer_exists = False
         order_form = OrderForm(request.POST or None, instance=order)
-        order_item_form_set = order_item_set(request.POST or None, instance=order)
+        order_item_form_set = order_item_set(request.POST or None, instance=order, prefix='order_item')
         try:
             customer_phone = request.POST.get('phone_no')
             customer = Customer.objects.get(phone_no=customer_phone)
@@ -275,7 +275,7 @@ def order_update(request, pk):
                     order_item_form_set = order_item_form_set
 
     else:
-        order_item_form_set = order_item_form_set
+        order_item_form_set = order_item_form_set(prefix='order_item')
 
     context = {
         'tittle': 'Update Order|Sale Point',
@@ -284,7 +284,7 @@ def order_update(request, pk):
         'order_form': order_form,
         'form_set': order_item_form_set,
         'button_name': 'Update',
-        'formset_name': 'orderitem_set',
+        'formset_order_item': 'order_item',
     }
     return render(request, 'sale/order_form.html', context=context)
 
