@@ -1,6 +1,9 @@
 from itertools import chain
+
+from django.core.exceptions import BadRequest
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.views.defaults import bad_request
 
 from crm.models import Customer
 from purchase.models import PurchaseItem
@@ -57,7 +60,7 @@ def order_item_data(request):
     product_id = request.GET.get('product_id')
     purchase_item = PurchaseItem.objects.filter(product=product_id)
     stock = StockEntry.objects.filter(purchase_item__in=purchase_item).last()
-    print(stock.max_sale_rate)
+
     data = {
         'price': stock.max_sale_rate,
     }
@@ -67,16 +70,15 @@ def order_item_data(request):
 def load_products_with_barcode(request):
     barcode = request.GET.get('barcode')
     product = Product.objects.filter(barcode=barcode)
-    purchase_item = PurchaseItem.objects.filter(product=product)
-    purchase_item_ids = [item.id for item in purchase_item]
-    print(purchase_item_ids)
-    options = StockEntry.objects.filter(purchase_item_id__in=purchase_item_ids).order_by('id')
-    print(options)
+    purchase_item = PurchaseItem.objects.filter(product__in=product)
+    stocks = StockEntry.objects.filter(purchase_item__in=purchase_item).order_by('id')
     context = {
         'options': product,
-        # 'stock': stock
     }
-    return render(request, 'sale/dropdown_options.html', context)
+    if stocks:
+        return render(request, 'sale/dropdown_options.html', context)
+    else:
+        raise BadRequest('Invalid request.')
 
 
 def autocomplete_search_products(request):
