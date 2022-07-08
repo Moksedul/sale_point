@@ -45,4 +45,9 @@ class OrderPaymentForm(ModelForm):
     class Meta:
         model = OrderPayment
         fields = '__all__'
-        exclude = ('order_no',)
+        exclude = ('order',)
+
+        labels = {
+            'payment_method': 'Mode',
+            'paid_amount': 'Amount'
+        }

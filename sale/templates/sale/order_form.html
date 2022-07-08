@@ -48,7 +48,7 @@
                             </div>
                           </div>
                         {{ order_item_form_set.management_form }}
-                        <div id="form_set"  class="form-row">
+                        <div id="form_set1"  class="form-row">
                             {% for form in order_item_form_set.forms %}
                             
                                 <div class='no_error border border-info col-md-4 mb-2 rounded'>
@@ -101,7 +101,41 @@
                         </div>
                     </span>
                 </div>
+
+                        {{ order_payment_form_set.management_form }}
+                        <div id="form_set2"  class="border border-info rounded float-right" style="width: fit-content; padding:.5em">
+                            {% for form in order_payment_form_set.forms %}
+                            
+                                <div class='no_error '>
+                                    <table>
+                                        <td style="display: inline-block; margin-bottom: 0.5rem;">
+                                            Payment({{ forloop.counter }})
+                                        </td>
+                                        <th>{{ form.payment_method.label_tag }}</th>
+                                        <td>
+                                          {{ form.payment_method.errors }}
+                                          {{ form.payment_method }}
+                                        </td>
+                                        <th>{{ form.paid_amount.label_tag }}</th>
+                                        <td>
+                                          {{ form.paid_amount.errors }}
+                                          {{ form.paid_amount }}
+                                        </td>
+                                        <th>{{ form.DELETE.label_tag }}</th>
+                                        <td>
+                                          {{ form.DELETE.errors }}
+                                          {{ form.DELETE }}
+                                          {{ form.id }}
+                                        </td>
+                                    </table>
+                                    <!-- {{form}} -->
+                                </div>  
+                            {% endfor %}
+                         
+                        </div>
+            <div>             
             <button class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
+            </div>
         </form>
     </div>
     </div>
@@ -174,7 +208,7 @@ $(document).ready(function ()
 // add new empty form for product
 $addProductForm = function(){
     var form_idx = $('#id_{{formset_order_item}}-TOTAL_FORMS').val(); // "formset_order_item" came from context of django view
-    $('#form_set').append($('#order_item_empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
+    $('#form_set1').append($('#order_item_empty_form').html().replace(/__prefix__/g, form_idx)); // replace id prefix of empty form
     $('#id_{{formset_order_item}}-TOTAL_FORMS').val(parseInt(form_idx) + 1); // changing total number of forms
     var id1 = "#id_{{formset_order_item}}-" + form_idx + "-product" // getting the new id of product selection
     var id2 = "#id_{{formset_order_item}}-" + form_idx + "-product_stock" // getting the new id of product selection
@@ -232,7 +266,7 @@ $deleteForm = function(id) {
         totalProducts = $('#id_{{formset_order_item}}-TOTAL_FORMS').val();
 
         if (totalProducts == 0){
-            $('#form_set').append(addMore);
+            $('#form_set1').append(addMore);
         }
 
     }

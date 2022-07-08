@@ -9,7 +9,7 @@ from crm.forms import CustomerForm
 from crm.models import Customer
 from purchase.models import PurchaseItem
 from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed, OrderPaymentForm
-from sale.models import Order, OrderItem
+from sale.models import Order, OrderItem, OrderPayment
 from setting.models import Product, Business
 from stock.models import StockInventory, StockEntry
 
@@ -179,7 +179,7 @@ def order_create(request):
     order_item_form_set = order_item_set(request.POST or None, request.FILES, prefix='order_item')
 
     order_payment_set = formset_factory(OrderPaymentForm)
-    order_payment_form_set = order_payment_set(request.POST or None, request.FILES)
+    order_payment_form_set = order_payment_set(request.POST or None, request.FILES, prefix='order_payment')
 
     if request.method == 'POST':
         customer_exists = False
@@ -210,12 +210,19 @@ def order_create(request):
                         order_item = form.save(commit=False)
                         order_item.order_no = order
                         order_item.save()
+                    if order_payment_form_set.is_valid():
+                        for form in order_payment_form_set:
+                            order_payment = form.save(commit=False)
+                            order_payment.order = order
+                            order_payment.save()
                     return redirect('/order_list')
                 else:
-                    order_item_form_set = order_item_form_set
+                    order_item_form_set = order_item_set(prefix='order_item')
+                    order_payment_form_set = order_payment_set(prefix='order_payment')
 
     else:
         order_item_form_set = order_item_set(prefix='order_item')
+        order_payment_form_set = order_payment_set(prefix='order_payment')
 
     context = {
         'tittle': 'New Order|Sale Point',
@@ -223,6 +230,7 @@ def order_create(request):
         'customer_form': customer_form,
         'order_form': order_form,
         'order_item_form_set': order_item_form_set,
+        'order_payment_form_set': order_payment_form_set,
         'button_name': 'Save',
         'formset_order_item': 'order_item',
     }
@@ -238,11 +246,19 @@ def order_update(request, pk):
                     Order, OrderItem,
                     fields=('product', 'product_stock', 'quantity', 'price'), extra=0, can_delete=True
                     )
-    order_item_form_set = order_item_set(instance=order)
+    order_item_form_set = order_item_set(instance=order, prefix='order_item')
+
+    order_payment_set = inlineformset_factory(
+                        Order, OrderPayment,
+                        fields=('payment_method', 'paid_amount'), extra=1, can_delete=True
+                        )
+    order_payment_form_set = order_payment_set(instance=order, prefix='order_payment')
+
     if request.method == 'POST':
         customer_exists = False
         order_form = OrderForm(request.POST or None, instance=order)
         order_item_form_set = order_item_set(request.POST or None, instance=order, prefix='order_item')
+        order_payment_form_set = order_payment_set(request.POST or None, instance=order, prefix='order_payment')
         try:
             customer_phone = request.POST.get('phone_no')
             customer = Customer.objects.get(phone_no=customer_phone)
@@ -270,19 +286,25 @@ def order_update(request, pk):
                         order_item.order_no = order
                         # order_item.save() # item does not delete if it save here
                     order_item_form_set.save()
+                    if order_payment_form_set.is_valid():
+                        for form in order_payment_form_set:
+                            order_payment = form.save(commit=False)
+                            order_payment.order = order
+                        order_payment_form_set.save()
                     return redirect('/order_list')
                 else:
                     order_item_form_set = order_item_form_set
-
+                    order_payment_form_set = order_payment_form_set
     else:
-        order_item_form_set = order_item_form_set(prefix='order_item')
-
+        order_item_form_set = order_item_form_set
+        order_payment_form_set = order_payment_form_set
     context = {
         'tittle': 'Update Order|Sale Point',
         'form_name': 'Update Order',
         'customer_form': customer_form,
         'order_form': order_form,
-        'form_set': order_item_form_set,
+        'order_item_form_set': order_item_form_set,
+        'order_payment_form_set': order_payment_form_set,
         'button_name': 'Update',
         'formset_order_item': 'order_item',
     }
