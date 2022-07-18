@@ -1,10 +1,13 @@
 import csv
+from datetime import timedelta, date
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.timezone import now
 
+from finance.models import Expanse
+from purchase.models import Purchase
 from sale.models import Order
 from stock.views import inventory_update
 
@@ -66,10 +69,26 @@ def profit_loss_report(request):
 def insight(request):
     date_from = request.POST.get('date_from')
     date_to = request.POST.get('date_to')
+    if not date_from and not date_to:
+        date_to = date.today()
+        date_from = date.today() - timedelta(days=30)
+
     orders = Order.objects.filter(order_date__range=[date_from, date_to])
-    print(orders)
+    order_total_receivable = 0
+    for item in orders:
+        order_total_receivable += item.total_amount
+
+    purchases = Purchase.objects.filter(date__range=[date_from, date_to])
+    expanses = Expanse.objects.filter(date__range=[date_from, date_to])
+
+    order_info = {
+        'total': orders.count(),
+        'total_amount': order_total_receivable,
+
+    }
 
     context = {
-        'tittle': 'Business Insight'
+        'tittle': 'Business Insight',
+        'order_info': order_info,
     }
     return render(request, 'report/insight.html', context)
