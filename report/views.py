@@ -60,3 +60,16 @@ def profit_loss_report(request):
         'tittle': 'Profit/Loss Report'
     }
     return render(request, 'report/profit_loss_report.html', context)
+
+
+@login_required
+def insight(request):
+    date_from = request.POST.get('date_from')
+    date_to = request.POST.get('date_to')
+    orders = Order.objects.filter(order_date__range=[date_from, date_to])
+    print(orders)
+
+    context = {
+        'tittle': 'Business Insight'
+    }
+    return render(request, 'report/insight.html', context)

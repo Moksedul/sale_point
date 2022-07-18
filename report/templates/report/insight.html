@@ -1,0 +1,24 @@
+{% extends "main/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+{% if perms.report.view_orderreport %}
+<form method="post" class="row" action="{% url 'profit-report' %}">
+        {% csrf_token %}
+        <div class="col-md-3">
+        <label for="date_from">Date From</label>:
+        <input class="form-control"  id="date_from" name="date_from"  type="date">
+        </div>
+
+        <div class="col-md-3">
+        <label for="date_to">Date To</label>:
+        <input class="form-control"  id="date_to" name="date_to"  type="date">
+        </div>
+        <button class="btn btn-sm btn-primary mt-2" type="submit">Search</button>
+    </form>
+<div class="card card-body">
+    <div class="text-center form-title">{{tittle}}</div>
+
+</div>
+{% endif %}
+{% endblock content %}

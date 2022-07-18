@@ -1,5 +1,5 @@
 from django.contrib.admin.widgets import AdminDateWidget
-from django.forms import ModelForm, CheckboxSelectMultiple
+from django.forms import ModelForm
 
 from sale.models import Order, OrderItem, OrderPayment
 from stock.models import StockEntry
@@ -10,6 +10,10 @@ class OrderForm(ModelForm):
         model = Order
         fields = '__all__'
         exclude = ('added_by', 'updated_by', 'time_stamp', 'time_updated', 'confirmed', 'canceled')
+
+        widgets = {
+            'order_date': AdminDateWidget(),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -32,6 +36,9 @@ class OrderItemForm(ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.fields['product_stock'].queryset = StockEntry.objects.exclude(remaining_qty=0)
+        self.fields['product'].widget.attrs['onchange'] = '$selectStock(this)'
 
         # if 'product' in self.data:
         #     try:

@@ -233,6 +233,7 @@ def order_create(request):
         'order_payment_form_set': order_payment_form_set,
         'button_name': 'Save',
         'formset_order_item': 'order_item',
+        'form_widget': True,  # for date selection widget
     }
     return render(request, 'sale/order_form.html', context=context)
 
@@ -307,6 +308,7 @@ def order_update(request, pk):
         'order_payment_form_set': order_payment_form_set,
         'button_name': 'Update',
         'formset_order_item': 'order_item',
+        'form_widget': True,  # for date selection widget
     }
     return render(request, 'sale/order_form.html', context=context)
 

@@ -16,7 +16,7 @@
         <div class="card card-body responsive-form">
         <div class="text-center form-title">{{form_name}}</div>
         <form method="post" id="order_form"
-        data-info-url="{% url 'load-order-pre-info' %}" 
+        data-info-url="{% url 'load-order-pre-info' %}"
         data-info-url2="{% url 'load-order-total-amount' %}"
         url-load-customer="{% url 'select-customer' %}"
          novalidate>
@@ -44,33 +44,33 @@
                         <div class="input-group mb-3">
                             <input type="text" id="input_barcode" class="form-control" placeholder="scan or type barcode">
                             <div class="input-group-append">
-                              <button class="btn btn-outline-info btn-sm" type="button" id="barcode_button">ADD</button>
+                              <button class="btn btn-outline-info btn-sm" type="button" id="barcode_button" onclick="$addProductWithBarcode()">ADD</button>
                             </div>
                           </div>
                         {{ order_item_form_set.management_form }}
                         <div id="form_set1"  class="form-row">
                             {% for form in order_item_form_set.forms %}
-                            
+
                                 <div class='no_error border border-info col-md-4 mb-2 rounded'>
                                     <div class="text-center product" style="color: grey;">
                                         Product-{{ forloop.counter }}
                                     </div>
-                                    
+
                                     {{ form|crispy }}
-                                </div>  
+                                </div>
                             {% endfor %}
-                         
+
                         </div>
                         <span>
                             <div class="info-box border border-info float-left rounded m-1">
-                                <div>Grand Total: <span id="product_total" class="text-danger">0</span> BDT.</div>
+                                <div>Product Total: <span id="product_total" class="text-danger">0</span> BDT.</div>
                             </div>
                         </span>
                         <div title="add more" id="add_more" class="rounded add-more m-1"><i class="fa-solid fa-plus"></i></div>
                         <div id="order_item_empty_form" style="display:none">
                             <div class='no_error mb-2 border border-info col-md-4 rounded'>
                                 <div class="text-center product" style="color: grey;">empty</div>
-                                
+
                                 {{ order_item_form_set.empty_form|crispy }}
                             </div>
                         </div>
@@ -105,7 +105,7 @@
                         {{ order_payment_form_set.management_form }}
                         <div id="form_set2"  class="border border-info rounded float-right" style="width: fit-content; padding:.5em">
                             {% for form in order_payment_form_set.forms %}
-                            
+
                                 <div class='no_error '>
                                     <table>
                                         <td style="display: inline-block; margin-bottom: 0.5rem;">
@@ -129,11 +129,11 @@
                                         </td>
                                     </table>
                                     <!-- {{form}} -->
-                                </div>  
+                                </div>
                             {% endfor %}
-                         
+
                         </div>
-            <div>             
+            <div>
             <button class="btn btn-sm btn-primary mt-2" type="submit">{{button_name}}</button>
             </div>
         </form>
@@ -146,7 +146,7 @@
 $(document).ready(function ()
 {
    var $customerPhone = $('#id_phone_no') ;
-   
+
        $customerPhone.on('change',function()
        {
             var url = $("#order_form").attr("url-load-customer");
@@ -160,7 +160,7 @@ $(document).ready(function ()
                           $("#id_name").val(data.customer_name);
                           $("#id_email").val(data.customer_email);
                           $("#id_address").val(data.customer_address);
-                          
+
                         }
                   });
        }).trigger('change');
@@ -170,28 +170,26 @@ $(document).ready(function ()
 
 
 <script>
-
 // for chain filter for product and stock field
-$(document).ready(function ()
-{
+$selectStock = function(object){  // this function is called from Django Modelform class 
+    var productField = $('#'+ object.id +''); 
+    var url = "{% url 'stock-options' %}";
+    var productId = productField.val();
+
+    var productSL = object.id.match(/\d+/);
     
-   var productField = $('#id_{{formset_order_item}}-0-product');
-    //    $options = $select2.find('option');
-       productField.on('change',function()
-       {
-            var url = "{% url 'stock-options' %}";
-            var productId = $(this).val();
-            $.ajax({
-                        url: url,
-                        data: {
-                          'product_id': productId
-                        },
-                        success: function (data) {
-                          $("#id_{{formset_order_item}}-0-product_stock").html(data);
-                        }
-                  });
-       }).trigger('change');
-});
+
+    $.ajax({
+                url: url,
+                data: {
+                    'product_id': productId
+                },
+                success: function (data) {
+                    $("#id_{{formset_order_item}}-" + productSL + "-product_stock").html(data);
+                }
+            });
+       
+}
 </script>
 
 
@@ -222,7 +220,7 @@ $addProductForm = function(){
     $(lastProductTitle).text(textProduct);
     $(lastProductTitle).append(this)
     totalProducts = $('#id_{{formset_order_item}}-TOTAL_FORMS').val();
-    
+
 }
 
 $addButtonMove = function(){
@@ -235,15 +233,15 @@ $addButtonMove = function(){
 
     // for adding add button to last item
    var addMore = $('#add_more');
-  
+
    var productTitle = $('.product');
-   
+
    var lastProductTitle = productTitle[productTitle.length-2] // getting last product box
    $(lastProductTitle).append(addMore)
-   
+
     existingRemoveButton = $('#remove_product-' + [productTitle.length-1] + '');
     if (existingRemoveButton.length <  1) {
-        $(lastProductTitle).append('<div' + ' onClick=' + '"' + '$deleteForm('+ [productTitle.length-1] +');' + '"' + ' title="remove product" id="remove_product-' 
+        $(lastProductTitle).append('<div' + ' onClick=' + '"' + '$deleteForm('+ [productTitle.length-1] +');' + '"' + ' title="remove product" id="remove_product-'
                                 + [productTitle.length-1] + '" class="rounded remove-from m-1"><i class="fa-solid fa-minus"></i></div>');
     }
 
@@ -257,9 +255,9 @@ $deleteForm = function(id) {
         buttonClicked = $('#remove_product-' + id + '');
         addMore = $('#add_more');
         buttonClicked.parent('div').parent('div').remove();
-        
+
         var productTitle = $('.product');
-        
+
         var lastProductTitle = productTitle[productTitle.length-2] // getting last product box
         $(lastProductTitle).append(addMore)
 
@@ -286,15 +284,15 @@ $(document).ready(function ()
 
 
 
-// amount calculation 
+// amount calculation
 let product_total = 0;
 let grandTotal = 0;
 
 $("#main_form").on("change", function() {
     let totalAmount = 0;
     var productTotalID = $("#product_total");
-    
-    
+
+
     for (let i = 0; i < totalProducts; i++) {
         var priceID = '#id_{{formset_order_item}}-'+i+'-price';
         var quantityID = '#id_{{formset_order_item}}-'+i+'-quantity';
@@ -302,7 +300,7 @@ $("#main_form").on("change", function() {
         var quantity = $(quantityID).val();
         var amount = priceAmount * quantity;
         totalAmount = totalAmount + amount;
-        
+
     }
 
     product_total = totalAmount;
@@ -312,18 +310,17 @@ $("#main_form").on("change", function() {
     var advanced = parseFloat($("#id_advanced").val());
 
     grandTotal = product_total + deleveryCharge - discount - advanced;
-    
+
     $("#grand_total").html(grandTotal);
     });
 
-</script> 
+</script>
 
 <script>
     // add product by entering barcode
-    $("#input_barcode").on('keyup', function (e) {
-        barcode = $("#input_barcode")
 
-    if (e.key === 'Enter' || e.keyCode === 13) {
+    $addProductWithBarcode = function(){
+        barcode = $("#input_barcode")
         if (barcode.val() !==''){
 
                     var url = "{% url 'new-order-item' %}";
@@ -333,7 +330,7 @@ $("#main_form").on("change", function() {
                                 'barcode': barcode.val()
                                 },
                                 success: function (data) {
-                                    var form_idx = $('#id_{{formset_order_item}}-TOTAL_FORMS').val(); // "formset_order_item" came from context of django view    
+                                    var form_idx = $('#id_{{formset_order_item}}-TOTAL_FORMS').val(); // "formset_order_item" came from context of django view
                                     productNumber = parseInt(form_idx)
                                     console.log(data.stock);
                                     $addProductForm();
@@ -342,7 +339,7 @@ $("#main_form").on("change", function() {
                                     priceFieldId = '#id_{{formset_order_item}}-'+ productNumber +'-price'
                                     quantyFieldId = '#id_{{formset_order_item}}-'+ productNumber +'-quantity'
                                     $(productFieldId).html(data);
-                                    
+
                                     $addButtonMove();
                                     var urlStock = "{% url 'stock-options' %}";
                                     var urlOrderPrice = "{% url 'order-item-price' %}";
@@ -369,20 +366,26 @@ $("#main_form").on("change", function() {
                                                     });
                                                 }
                                         });
-                                    
+
                                 },
                                 error: function (data) {
                                     alert('No Product Found!');
                                 },
                         });
-            
+
 
             $addButtonMove();
             barcode.val('');
         }
-        
     }
-    });
+
+
+$("#input_barcode").on('keyup', function (e) {
+    
+    if (e.key === 'Enter' || e.keyCode === 13) {
+        $addProductWithBarcode();
+    }
+});
 
 
 // for preventing Enter key to submit form

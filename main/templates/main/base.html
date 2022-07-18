@@ -14,7 +14,7 @@
     <link rel="stylesheet" type="text/css" href="{% static 'main/main2.css'%}">
     <link rel="shortcut icon" href="{{ business.business_logo.url }}">
 
-{%if form%}
+{%if form_widget%}
     <link rel="stylesheet" type="text/css" href="{% static 'admin/css/widgets.css' %}"/>
 {%endif%}
     <!--for selection filter as typed-->
@@ -47,7 +47,7 @@
         crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js" integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI" crossorigin="anonymous"></script>
-{%if form%}
+{%if form_widget%}
     <script type="text/javascript" src="/jsi18n/"></script>
     <script type="text/javascript" src="{% static 'admin/js/core.js' %}"></script>
     <script type="text/javascript" src="{% static 'admin/js/admin/RelatedObjectLookups.js' %}"></script>

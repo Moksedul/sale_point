@@ -48,7 +48,8 @@ def load_stock_options(request):
     options = []
     if product_id != '':
         purchase_item = PurchaseItem.objects.filter(product=product_id)
-        options = StockEntry.objects.filter(purchase_item__in=purchase_item).order_by('id')
+        stock_entries = StockEntry.objects.exclude(remaining_qty=0)
+        options = stock_entries.filter(purchase_item__in=purchase_item).order_by('id')
 
     context = {
         'options': options,

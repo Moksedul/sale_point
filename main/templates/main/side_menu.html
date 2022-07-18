@@ -171,6 +171,9 @@
               <ul>
                 {% if perms.report.view_orderreport %}
                 <li>
+                  <a href="{% url 'insight' %}">Insight</a>
+                </li>
+                <li>
                   <a href="{% url 'order-report' %}">Order Report</a>
                 </li>
                 <li>

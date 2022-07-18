@@ -80,14 +80,14 @@
 						<td>{{ object.delivery_vendor }}</td>
 						<td>{{ object.delivery_id }}</td>
 						<td>
-							{% if object.delivered %}
-								Delivered
-							{% elif object.confirmed %}
-								Processing
-							{% elif object.returned %}
+							{% if object.returned %}
 								Returned
 							{% elif object.canceled %}
 								Canceled
+							{% elif object.delivered %}
+								Delivered
+							{% elif object.confirmed %}
+								Processing
 							{% else %}
 								Pending
 							{% endif %}
