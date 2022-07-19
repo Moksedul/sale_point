@@ -142,24 +142,6 @@ animation-iteration-count: 2;
 
 }
 
-
-tr:hover {
-  background-color:gray!important;
-  box-shadow: 0px 0px 10px gray;
-  z-index:2;
-  -webkit-transition: background-color 1000ms linear;
-  -moz-transition: background-color 1000ms linear;
-  -o-transition: background-color 1000ms linear;
-  -ms-transition: background-color 1000ms linear;
-  transition: background-color 1000ms linear;
-  -webkit-animation-direction: alternate; /* Chrome, Safari, Opera */
-  animation-direction: alternate;
-
-  -webkit-animation-iteration-count: 2; /* Chrome, Safari, Opera */
-  animation-iteration-count: 2;
-
-  }
-
 table.hover-able tr:hover a {
 color: #331919;
 }
@@ -299,7 +281,6 @@ margin-bottom: 0;
 
 body {
  overflow: hidden;
-  margin-top: 1rem;
   background-color: #002933;
 }
 
@@ -312,7 +293,7 @@ body {
 }
 .card {
     border: none;
-    background-color: #f3f9f9db;
+    background-color: #ffffffe7;
 
 }
 
@@ -622,3 +603,28 @@ border-color: #bee5eb;
     animation: fadeout 4s;
 }
 
+.dashboard-heading{
+  font-family:'Poppins',sans-serif;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.dashboard-heading-main{
+  font-family:'Poppins',sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #130440;
+}
+
+.dashboard-heading-second{
+  font-family:'Poppins',sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #130440;
+}
+
+.data-numbers{
+  font-family:'Cambria',sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+}

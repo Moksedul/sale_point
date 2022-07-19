@@ -3,38 +3,70 @@
 
 {% block content %}
 {% if perms.report.view_orderreport %}
-<form method="post" class="row" action="{% url 'insight' %}">
-        {% csrf_token %}
-        <div class="col-md-3">
-        <label for="date_from">Date From</label>:
-        <input class="form-control"  id="date_from" name="date_from"  type="date">
-        </div>
-
-        <div class="col-md-3">
-        <label for="date_to">Date To</label>:
-        <input class="form-control"  id="date_to" name="date_to"  type="date">
-        </div>
-        <button class="btn btn-sm btn-primary mt-2" type="submit">Search</button>
-    </form>
-
-    <div class="text-center form-title">{{tittle}}</div>
-    <div class="card card-body"></div>
-    <div class="row">
-        <div class="card col-md-3 mr-2">
-            <table>
-            <tr>
-                <td>Total Orders:{{order_info.total}}</td>
-            </tr>
-            <tr>
-                <td>Total Recievable:{{order_info.order_total_receivable}}</td>
-            </tr>
-            <tr>
-                <td>Total Recieved:{{order_info.order_total_received}}</td>
-            </tr>
-            </table>
-        </div>
-        <div class="card col-md-3">ok</div>
+<form method="post" action="{% url 'insight' %}">
+    {% csrf_token %}
+    <div class="card shadow">
+        <table>
+            <td><label for="date_from">Date From</label>:</td>
+            <td><input class="form-control" id="date_from" name="date_from" type="date"></td>
+            <td><label for="date_to">Date To</label>:</td>
+            <td><input class="form-control" id="date_to" name="date_to" type="date"></td>
+            <td><input class="form-control" type="text"></td>
+            <td><button class="btn btn-sm btn-primary" type="submit">Search</button></td>
+        </table>
     </div>
+</form>
+
+<div class="text-center dashboard-heading-main">{{tittle}}</div>
+<div class="dashboard-heading-second">Order Info</div>
+<div class="row">
+    <div class="col-md-2 p-2">
+        <div class="card shadow p-2">
+            <div class="dashboard-heading">Total Orders</div>
+            <div class="data-numbers" style="color: #4f8100;">{{order_info.total}}</div>
+        </div>
+    </div>
+    <div class="col-md-4 p-2">
+        <div class="card shadow p-2">
+            <div class="dashboard-heading">Total Recievable</div>
+            <div class="data-numbers" style="color: #4750bb">{{order_info.order_total_receivable}}</div>
+        </div>
+    </div>
+    <div class="col-md-4 p-2">
+        <div class="card shadow p-2">
+            <div class="dashboard-heading">Total Recieved</div>
+            <div class="data-numbers" style="color: #1520a1">{{order_info.order_total_received}}</div>
+        </div>
+    </div>
+    <div class="col-md-2 p-2">
+        <div class="card shadow p-2">
+            <div class="dashboard-heading">Pending Orders</div>
+            <div class="data-numbers" style="color: #112c05">{{order_info.pending_orders}}</div>
+        </div>
+    </div>
+</div>
+<div class="dashboard-heading-second mt-3">Purchase Info</div>
+<div class="row">
+    <div class="col-md-2 p-2">
+        <div class="card shadow p-2">
+            <div class="dashboard-heading">Total Purchase</div>
+            <div class="data-numbers">{{purchase_info.total_purchase}}</div>
+        </div>
+    </div>
+    <div class="col-md-2 p-2">
+        <div class="card shadow p-2">
+            <div class="dashboard-heading">Total Payable</div>
+            <div class="data-numbers">{{purchase_info.total_payable}}</div>
+        </div>
+    </div>
+    <div class="col-md-2 p-2">
+        <div class="card shadow p-2">
+            <div class="dashboard-heading">Total Paid</div>
+            <div class="data-numbers">{{purchase_info.paid_amount}}</div>
+        </div>
+    </div>
+</div>
+
 </div>
 {% endif %}
 {% endblock content %}

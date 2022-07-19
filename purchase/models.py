@@ -47,8 +47,12 @@ class Purchase(models.Model):
         return total_amount
 
     @property
+    def paid_amount(self):
+        return self.initial_payment
+
+    @property
     def due(self):
-        due = self.total_amount - self.initial_payment
+        due = self.total_amount - self.paid_amount
         return due
 
     @property

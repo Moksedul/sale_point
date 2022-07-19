@@ -74,24 +74,41 @@ def insight(request):
         date_from = date.today() - timedelta(days=30)
 
     orders = Order.objects.filter(order_date__range=[date_from, date_to])
+    pending_orders = orders.filter(confirmed=False)
     orders = orders.filter(confirmed=True, canceled=False, returned=False)
     order_total_receivable = 0
     order_total_received = 0
     for item in orders:
         order_total_receivable += item.grand_total
         order_total_received += item.payment_received - item.refund_amount
-
-    purchases = Purchase.objects.filter(date__range=[date_from, date_to])
-    expanses = Expanse.objects.filter(date__range=[date_from, date_to])
-
     order_info = {
         'total': orders.count(),
         'order_total_receivable': order_total_receivable,
         'order_total_received': order_total_received,
+        'pending_orders': pending_orders.count(),
     }
+
+    purchases = Purchase.objects.filter(date__range=[date_from, date_to])
+    total_payable = 0
+    paid_amount = 0
+    for item in purchases:
+        total_payable += item.total_amount
+        paid_amount += item.paid_amount
+    purchase_info = {
+        'total_purchase': purchases.count(),
+        'total_payable': total_payable,
+        'paid_amount': paid_amount,
+    }
+
+    expanses = Expanse.objects.filter(date__range=[date_from, date_to])
+
+
+
+
 
     context = {
         'tittle': 'Business Insight',
         'order_info': order_info,
+        'purchase_info': purchase_info,
     }
     return render(request, 'report/insight.html', context)
