@@ -3,7 +3,7 @@
 
 {% block content %}
 {% if perms.report.view_orderreport %}
-<form method="post" class="row" action="{% url 'profit-report' %}">
+<form method="post" class="row" action="{% url 'insight' %}">
         {% csrf_token %}
         <div class="col-md-3">
         <label for="date_from">Date From</label>:
@@ -26,7 +26,10 @@
                 <td>Total Orders:{{order_info.total}}</td>
             </tr>
             <tr>
-                <td>Total Recievable:{{order_info.total_amount}}</td>
+                <td>Total Recievable:{{order_info.order_total_receivable}}</td>
+            </tr>
+            <tr>
+                <td>Total Recieved:{{order_info.order_total_received}}</td>
             </tr>
             </table>
         </div>

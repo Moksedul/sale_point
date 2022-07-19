@@ -1,15 +1,16 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.forms import formset_factory, inlineformset_factory
+from django.forms import formset_factory, inlineformset_factory, Textarea
+from django.forms.widgets import Input
 from django.shortcuts import render, redirect
 from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 
 from crm.forms import CustomerForm
 from crm.models import Customer
 from purchase.models import PurchaseItem
-from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed, OrderPaymentForm
-from sale.models import Order, OrderItem, OrderPayment
+from sale.forms import OrderForm, OrderItemForm, OrderFormAfterConfirmed, OrderPaymentForm, OrderRefundForm
+from sale.models import Order, OrderItem, OrderPayment, OrderRefund
 from setting.models import Product, Business
 from stock.models import StockInventory, StockEntry
 
@@ -311,6 +312,48 @@ def order_update(request, pk):
         'form_widget': True,  # for date selection widget
     }
     return render(request, 'sale/order_form.html', context=context)
+
+
+@login_required
+def order_update_after_confirmed(request, pk):
+    order = Order.objects.get(id=pk)
+    order_form = OrderFormAfterConfirmed(instance=order)
+    order_refund_set = inlineformset_factory(
+        Order, OrderRefund, form=OrderRefundForm, extra=1, can_delete=True,
+    )
+
+    order_refund_form_set = order_refund_set(instance=order)
+
+    if request.method == 'POST':
+        order_form = OrderFormAfterConfirmed(request.POST or None, instance=order)
+        order_refund_form_set = order_refund_set(request.POST or None, instance=order)
+
+        if order_form.is_valid():
+            order = order_form.save(commit=False)
+            if not order.added_by:
+                order.added_by = request.user
+            order.updated_by = request.user
+            order.save()
+            if order_refund_form_set.is_valid():
+                for form in order_refund_form_set:
+                    order_refund = form.save(commit=False)
+                    order_refund.order_no = order
+                    # order_item.save() # item does not delete if it save here
+                order_refund_form_set.save()
+                return redirect('/order_list')
+            else:
+                order_refund_form_set = order_refund_form_set
+    else:
+        order_refund_form_set = order_refund_form_set
+    context = {
+        'tittle': 'Update Order|Sale Point',
+        'form_name': 'Update Order',
+        'order_form': order_form,
+        'order_refund_form_set': order_refund_form_set,
+        'button_name': 'Update',
+        'form_widget': True,  # for date selection widget
+    }
+    return render(request, 'sale/order_form_after_confirmed.html', context=context)
 
 
 @login_required

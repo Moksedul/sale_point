@@ -1,7 +1,8 @@
+from django import forms
 from django.contrib.admin.widgets import AdminDateWidget
 from django.forms import ModelForm
 
-from sale.models import Order, OrderItem, OrderPayment
+from sale.models import Order, OrderItem, OrderPayment, OrderRefund
 from stock.models import StockEntry
 
 
@@ -58,3 +59,10 @@ class OrderPaymentForm(ModelForm):
             'payment_method': 'Mode',
             'paid_amount': 'Amount'
         }
+
+
+class OrderRefundForm(ModelForm):
+    class Meta:
+        model = OrderRefund
+        fields = '__all__'
+        exclude = ('order', 'refund_date')

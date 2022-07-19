@@ -83,6 +83,30 @@ class Order(models.Model):
         return order_items
 
     @property
+    def order_payments(self):
+        order_payments = OrderPayment.objects.filter(order=self.pk)
+        return order_payments
+
+    @property
+    def order_refunds(self):
+        order_refunds = OrderRefund.objects.filter(order=self.pk)
+        return order_refunds
+
+    @property
+    def refund_amount(self):
+        refund_amount = 0
+        for item in self.order_refunds:
+            refund_amount += item.refund_amount
+        return refund_amount
+
+    @property
+    def payment_received(self):
+        payment_received = 0
+        for item in self.order_payments:
+            payment_received += item.paid_amount
+        return payment_received
+
+    @property
     def total_amount(self):
         total_amount = 0
         for item in self.order_items:
@@ -122,4 +146,16 @@ class OrderPayment(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, null=True, blank=True)
     payment_method = models.ForeignKey(PaymentMethod, on_delete=models.SET_NULL, null=True, blank=True)
     paid_amount = models.FloatField()
+
+
+class OrderRefund(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, null=True, blank=True)
+    refund_method = models.ForeignKey(PaymentMethod, on_delete=models.SET_NULL, null=True, blank=True)
+    refund_amount = models.FloatField()
+    refund_date = models.DateField(default=now)
+    time_stamp = models.DateTimeField(auto_now_add=True)
+    time_updated = models.DateTimeField(auto_now=True)
+    added_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='refund_added_by')
+    updated_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='refund_updated_by')
 

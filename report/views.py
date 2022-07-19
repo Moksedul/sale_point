@@ -69,22 +69,25 @@ def profit_loss_report(request):
 def insight(request):
     date_from = request.POST.get('date_from')
     date_to = request.POST.get('date_to')
-    if not date_from and not date_to:
+    if not date_from and not date_to or date_from == '' and date_to == '':
         date_to = date.today()
         date_from = date.today() - timedelta(days=30)
 
     orders = Order.objects.filter(order_date__range=[date_from, date_to])
+    orders = orders.filter(confirmed=True, canceled=False, returned=False)
     order_total_receivable = 0
+    order_total_received = 0
     for item in orders:
-        order_total_receivable += item.total_amount
+        order_total_receivable += item.grand_total
+        order_total_received += item.payment_received - item.refund_amount
 
     purchases = Purchase.objects.filter(date__range=[date_from, date_to])
     expanses = Expanse.objects.filter(date__range=[date_from, date_to])
 
     order_info = {
         'total': orders.count(),
-        'total_amount': order_total_receivable,
-
+        'order_total_receivable': order_total_receivable,
+        'order_total_received': order_total_received,
     }
 
     context = {

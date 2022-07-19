@@ -7,8 +7,42 @@
         <hr>
         <form method="post">
             {% csrf_token %}
-            {{ form|crispy }}
-            <div class="float-right mt-2">
+            {{ order_form|crispy }}
+
+
+            {{ order_refund_form_set.management_form }}
+            <div id="form_set"  class="border border-info rounded mt-2" style="width: fit-content; padding:.5em">
+                {% for form in order_refund_form_set.forms %}
+
+                    <div class='no_error '>
+                        <table>
+                            <td style="display: inline-block; margin-bottom: 0.5rem;">
+                                Refund-{{ forloop.counter }}:
+                            </td>
+                            <th>{{ form.refund_method.label_tag }}</th>
+                            <td>
+                              {{ form.refund_method.errors }}
+                              {{ form.refund_method }}
+                            </td>
+                            <th>{{ form.refund_amount.label_tag }}</th>
+                            <td>
+                              {{ form.refund_amount.errors }}
+                              {{ form.refund_amount }}
+                            </td>
+                            <th>{{ form.DELETE.label_tag }}</th>
+                            <td>
+                              {{ form.DELETE.errors }}
+                              {{ form.DELETE }}
+                              {{ form.id }}
+                            </td>
+                        </table>
+                        <!-- {{form}} -->
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="mt-2">
             <button class="btn btn-sm btn-info" onclick="history.back()" type="button">Back</button>
             <button class="btn btn-sm btn-primary" type="submit">{{button_name}}</button>
             </div>
