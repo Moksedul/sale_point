@@ -119,13 +119,17 @@ class Order(models.Model):
         return grand_total
 
     @property
+    def due(self):
+        return self.grand_total - self.payment_received
+
+    @property
     def profit(self):
-        profit = 0
+        product_profit = 0
+        delivery_charge_profit = self.delivery_charge_paid - self.delivery_charge
         for item in self.order_items:
-            profit += item.profit
+            product_profit += item.profit
 
-
-        return profit
+        return product_profit
 
     @staticmethod
     def get_absolute_url():
