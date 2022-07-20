@@ -244,10 +244,7 @@ def order_update(request, pk):
     order = Order.objects.get(id=pk)
     order_form = OrderForm(instance=order)
     customer_form = CustomerForm(instance=Customer.objects.get(id=order.customer.pk))
-    order_item_set = inlineformset_factory(
-                    Order, OrderItem,
-                    fields=('product', 'product_stock', 'quantity', 'price'), extra=0, can_delete=True
-                    )
+    order_item_set = inlineformset_factory(Order, OrderItem, form=OrderItemForm, extra=0, can_delete=True)
     order_item_form_set = order_item_set(instance=order, prefix='order_item')
 
     order_payment_set = inlineformset_factory(
@@ -318,6 +315,13 @@ def order_update(request, pk):
 def order_update_after_confirmed(request, pk):
     order = Order.objects.get(id=pk)
     order_form = OrderFormAfterConfirmed(instance=order)
+
+    order_payment_set = inlineformset_factory(
+        Order, OrderPayment,
+        fields=('payment_method', 'paid_amount'), extra=1, can_delete=True
+    )
+    order_payment_form_set = order_payment_set(instance=order, prefix='order_payment')
+
     order_refund_set = inlineformset_factory(
         Order, OrderRefund, form=OrderRefundForm, extra=1, can_delete=True,
     )
@@ -343,13 +347,16 @@ def order_update_after_confirmed(request, pk):
                 return redirect('/order_list')
             else:
                 order_refund_form_set = order_refund_form_set
+                order_payment_form_set = order_payment_form_set
     else:
         order_refund_form_set = order_refund_form_set
+        order_payment_form_set = order_payment_form_set
     context = {
         'tittle': 'Update Order|Sale Point',
         'form_name': 'Update Order',
         'order_form': order_form,
         'order_refund_form_set': order_refund_form_set,
+        'order_payment_form_set': order_payment_form_set,
         'button_name': 'Update',
         'form_widget': True,  # for date selection widget
     }

@@ -14,7 +14,7 @@ class Order(models.Model):
     delivery_id = models.CharField(max_length=50, default='-')
     delivery_charge = models.FloatField(default=0)
     discount = models.FloatField(default=0)
-    advanced = models.FloatField(default=0)
+    delivery_charge_paid = models.FloatField(default=0)
     order_date = models.DateField(default=now)
     time_stamp = models.DateTimeField(auto_now_add=True)
     time_updated = models.DateTimeField(auto_now=True)
@@ -115,14 +115,17 @@ class Order(models.Model):
 
     @property
     def grand_total(self):
-        grand_total = self.total_amount - self.advanced - self.discount + self.delivery_charge
+        grand_total = self.total_amount - self.discount + self.delivery_charge
         return grand_total
 
     @property
     def profit(self):
-        # total_amount = (self.quantity * self.price) + self.delivery_charge
-        # profit = total_amount - (self.buy_rate * self.quantity)
-        return 0
+        profit = 0
+        for item in self.order_items:
+            profit += item.profit
+
+
+        return profit
 
     @staticmethod
     def get_absolute_url():
@@ -140,6 +143,14 @@ class OrderItem(models.Model):
     @property
     def amount(self):
         return self.price * self.quantity
+
+    @property
+    def profit(self):
+        buy_amount = self.product_stock.purchase_item.price
+        buy_amount = buy_amount * self.quantity
+        sale_amount = self.amount
+        profit = sale_amount - buy_amount
+        return profit
 
 
 class OrderPayment(models.Model):

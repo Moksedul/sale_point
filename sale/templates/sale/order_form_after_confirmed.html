@@ -10,8 +10,43 @@
             {{ order_form|crispy }}
 
 
+
+            {{ order_payment_form_set.management_form }}
+                        <div id="form_set1"  class="border border-info rounded" style="width: fit-content; padding:.5em">
+                            {% for form in order_payment_form_set.forms %}
+
+                                <div class='no_error '>
+                                    <table>
+                                        <td style="display: inline-block; margin-bottom: 0.5rem;">
+                                            Payment({{ forloop.counter }})
+                                        </td>
+                                        <th>{{ form.payment_method.label_tag }}</th>
+                                        <td>
+                                          {{ form.payment_method.errors }}
+                                          {{ form.payment_method }}
+                                        </td>
+                                        <th>{{ form.paid_amount.label_tag }}</th>
+                                        <td>
+                                          {{ form.paid_amount.errors }}
+                                          {{ form.paid_amount }}
+                                        </td>
+                                        <th>{{ form.DELETE.label_tag }}</th>
+                                        <td>
+                                          {{ form.DELETE.errors }}
+                                          {{ form.DELETE }}
+                                          {{ form.id }}
+                                        </td>
+                                    </table>
+                                    <!-- {{form}} -->
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+
+
             {{ order_refund_form_set.management_form }}
-            <div id="form_set"  class="border border-info rounded mt-2" style="width: fit-content; padding:.5em">
+            <div id="form_set2"  class="border border-info rounded mt-2" style="width: fit-content; padding:.5em">
                 {% for form in order_refund_form_set.forms %}
 
                     <div class='no_error '>
@@ -55,36 +90,44 @@
 <script>
 
 if ($('#id_returned').is(":checked")){
-            $('#div_id_return_reason').show();    
+            $('#div_id_return_reason').show();
+            $('#form_set2').show();
         }
         else{
             $('#div_id_return_reason').hide();
+            $('#form_set2').hide();
         }
 
 
     $('#id_returned').click(function(){
         if ($('#id_returned').is(":checked")){
             $('#div_id_return_reason').show();    
+            $('#form_set2').show();
         }
         else{
             $('#div_id_return_reason').hide();
+            $('#form_set2').hide();
         }
     });
 
     if ($('#id_canceled').is(":checked")){
-            $('#div_id_cancel_reason').show();    
+            $('#div_id_cancel_reason').show();
+            $('#form_set2').show();   
         }
         else{
             $('#div_id_cancel_reason').hide();
+            $('#form_set2').hide();
         }
 
 
     $('#id_canceled').click(function(){
         if ($('#id_canceled').is(":checked")){
             $('#div_id_cancel_reason').show();    
+            $('#form_set2').show();
         }
         else{
             $('#div_id_cancel_reason').hide();
+            $('#form_set2').hide();
         }
     });
 
