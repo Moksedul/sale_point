@@ -101,7 +101,13 @@ def insight(request):
     }
 
     expanses = Expanse.objects.filter(date__range=[date_from, date_to])
-
+    expanse_amount = 0
+    for item in expanses:
+        expanse_amount += item.amount
+    expanse_info = {
+        'total_expanse': expanses.count(),
+        'total_amount': expanse_amount,
+    }
 
 
 
@@ -110,5 +116,6 @@ def insight(request):
         'tittle': 'Business Insight',
         'order_info': order_info,
         'purchase_info': purchase_info,
+        'expanse_info': expanse_info,
     }
     return render(request, 'report/insight.html', context)

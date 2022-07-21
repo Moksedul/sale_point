@@ -135,12 +135,12 @@
             <td>{{ order.discount }}</td>
         </tr>
         <tr>
-            <td colspan="4" style="text-align: right;">Advanced:</td>
-            <td>{{ order.advanced }}</td>
+            <td colspan="4" style="text-align: right;">Paid Amount:</td>
+            <td>{{ order.payment_received }}</td>
         </tr>
         <tr>
-            <td colspan="4" style="text-align: right;"> <strong>Grand Total:</strong></td>
-            <td><strong>{{ order.grand_total }}</strong></td>
+            <td colspan="4" style="text-align: right;"> <strong>Due Total:</strong></td>
+            <td><strong>{{ order.due }}</strong></td>
         </tr>
 </table>
 <hr style="border-top: 1px dashed rgb(0, 0, 0); margin-top: 25px;">
