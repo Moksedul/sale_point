@@ -129,7 +129,9 @@ class Order(models.Model):
         for item in self.order_items:
             product_profit += item.profit
 
-        return product_profit
+        total_profit = product_profit + delivery_charge_profit
+
+        return total_profit
 
     @staticmethod
     def get_absolute_url():
