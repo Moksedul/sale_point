@@ -2,87 +2,167 @@
 {% load crispy_forms_tags %}
 
 {% block content %}
+<style>
+.order-icon {
+    background-image: url(/media/icons/order_icon.png);
+    height: 50;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+</style>
 {% if perms.report.view_orderreport %}
+<div class="text-center dashboard-heading-main">{{tittle}}</div>
 <form method="post" action="{% url 'insight' %}">
     {% csrf_token %}
     <div class="card shadow">
         <table>
-            <td><label for="date_from">Date From</label>:</td>
+            <td><label for="date_from">From</label>:</td>
             <td><input class="form-control" id="date_from" name="date_from" type="date"></td>
-            <td><label for="date_to">Date To</label>:</td>
+            <td><label for="date_to">To</label>:</td>
             <td><input class="form-control" id="date_to" name="date_to" type="date"></td>
             <td><input class="form-control" type="text"></td>
             <td><button class="btn btn-sm btn-primary" type="submit">Search</button></td>
         </table>
     </div>
 </form>
-
-<div class="text-center dashboard-heading-main">{{tittle}}</div>
 <div class="dashboard-heading-second">Order Info</div>
 <div class="row">
     <div class="col-md-2 p-2">
-        <div class="card shadow p-2">
+        <div class="card shadow p-4">
+            <!-- <div class="order-icon"></div> -->
             <div class="dashboard-heading">Total Orders</div>
             <div class="data-numbers" style="color: #4f8100;">{{order_info.total}}</div>
         </div>
     </div>
     <div class="col-md-4 p-2">
-        <div class="card shadow p-2">
+        <div class="card shadow p-4">
             <div class="dashboard-heading">Total Recievable</div>
             <div class="data-numbers" style="color: #4750bb">{{order_info.order_total_receivable}}</div>
         </div>
     </div>
     <div class="col-md-4 p-2">
-        <div class="card shadow p-2">
+        <div class="card shadow p-4">
             <div class="dashboard-heading">Total Recieved</div>
             <div class="data-numbers" style="color: #1520a1">{{order_info.order_total_received}}</div>
         </div>
     </div>
     <div class="col-md-2 p-2">
-        <div class="card shadow p-2">
+        <div class="card shadow p-4">
             <div class="dashboard-heading">Pending Orders</div>
             <div class="data-numbers" style="color: #112c05">{{order_info.pending_orders}}</div>
         </div>
     </div>
 </div>
-<div class="dashboard-heading-second mt-3">Purchase Info</div>
+
 <div class="row">
-    <div class="col-md-2 p-2">
-        <div class="card shadow p-2">
-            <div class="dashboard-heading">Total Purchase</div>
-            <div class="data-numbers">{{purchase_info.total_purchase}}</div>
+    <div class="col-md-8">
+        <div class="dashboard-heading-second mt-1">Purchase Info</div>
+        <div id="data-left">
+        <div class="row">
+            <div class="col-md-4 p-2">
+                <div class="card shadow p-4">
+                    <div class="dashboard-heading">Total Purchase</div>
+                    <div class="data-numbers">{{purchase_info.total_purchase}}</div>
+                </div>
+            </div>
+            <div class="col-md-4 p-2">
+                <div class="card shadow p-4">
+                    <div class="dashboard-heading">Total Payable</div>
+                    <div class="data-numbers">{{purchase_info.total_payable}}</div>
+                </div>
+            </div>
+            <div class="col-md-4 p-2">
+                <div class="card shadow p-4">
+                    <div class="dashboard-heading">Total Paid</div>
+                    <div class="data-numbers">{{purchase_info.paid_amount}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="dashboard-heading-second mt-1">Expanse Info</div>
+        <div class="row">
+            <div class="col-md-6 p-2">
+                <div class="card shadow p-4">
+                    <div class="dashboard-heading">Total Expanse</div>
+                    <div class="data-numbers">{{expanse_info.total_expanse}}</div>
+                </div>
+            </div>
+            <div class="col-md-6 p-2">
+                <div class="card shadow p-4">
+                    <div class="dashboard-heading">Total Expanse Amount</div>
+                    <div class="data-numbers">{{expanse_info.total_amount}}</div>
+                </div>
+            </div>
+        </div>
         </div>
     </div>
-    <div class="col-md-2 p-2">
-        <div class="card shadow p-2">
-            <div class="dashboard-heading">Total Payable</div>
-            <div class="data-numbers">{{purchase_info.total_payable}}</div>
-        </div>
-    </div>
-    <div class="col-md-2 p-2">
-        <div class="card shadow p-2">
-            <div class="dashboard-heading">Total Paid</div>
-            <div class="data-numbers">{{purchase_info.paid_amount}}</div>
+    <div class="col-md-4">
+        <div class="dashboard-heading-second mt-1">Recent Orders</div>
+        <div class="row">
+            
+            <div class="col-md-12 p-2">
+                <div class="table-container card shadow p-2">
+                    <table class="table table-sm table-striped table-bordered">
+                        <tr>
+                            <th>Name</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td>{{order.customer.name}}</td>
+                                <td>{{order.order_date}}</td>
+                                <td>{{order.grand_total}}</td>
+                                <td>
+                                    {% if order.returned %}
+                                    Returned
+                                    {% elif order.canceled %}
+                                    Canceled
+                                    {% elif order.delivered %}
+                                    Delivered
+                                    {% elif order.confirmed %}
+                                    Processing
+                                    {% else %}
+                                    Pending
+                                    {% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="dashboard-heading-second mt-3">Expanse Info</div>
+<div class="dashboard-heading-second mt-1">Profit/Loss</div>
 <div class="row">
-    <div class="col-md-2 p-2">
+    <div class="col-md-4 p-2">
         <div class="card shadow p-2">
-            <div class="dashboard-heading">Total Expanse</div>
-            <div class="data-numbers">{{expanse_info.total_expanse}}</div>
+            <div class="dashboard-heading">Order Profit</div>
+            <div class="data-numbers" style="color: #4750bb">{{order_profit}}</div>
         </div>
     </div>
-    <div class="col-md-2 p-2">
+    <div class="col-md-4 p-2">
         <div class="card shadow p-2">
-            <div class="dashboard-heading">Total Expanse Amount</div>
-            <div class="data-numbers">{{expanse_info.total_amount}}</div>
+            <div class="dashboard-heading">Over All Profit</div>
+            <div class="data-numbers" style="color: #1520a1">{{over_all_profit}}</div>
         </div>
     </div>
 </div>
+
 
 </div>
 {% endif %}
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>
+    //for responsive table container height
+$(document).ready(function(){
+
+	var contentHeight = $("#data-left").height()-15;
+	console.log(contentHeight);
+	$('.table-container').css('height', contentHeight);
+});
+</script>
 {% endblock content %}

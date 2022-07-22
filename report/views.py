@@ -74,13 +74,18 @@ def insight(request):
         date_from = date.today() - timedelta(days=30)
 
     orders = Order.objects.filter(order_date__range=[date_from, date_to])
+    recent_orders = Order.objects.filter(order_date__range=[(date.today() - timedelta(days=7)), date.today()])
     pending_orders = orders.filter(confirmed=False)
     orders = orders.filter(confirmed=True, canceled=False, returned=False)
     order_total_receivable = 0
     order_total_received = 0
+    order_profit = 0
+    over_all_profit = 0
+
     for item in orders:
         order_total_receivable += item.grand_total
         order_total_received += item.payment_received - item.refund_amount
+        order_profit += item.profit
     order_info = {
         'total': orders.count(),
         'order_total_receivable': order_total_receivable,
@@ -109,13 +114,15 @@ def insight(request):
         'total_amount': expanse_amount,
     }
 
-
-
+    over_all_profit = order_profit - expanse_amount
 
     context = {
         'tittle': 'Business Insight',
         'order_info': order_info,
         'purchase_info': purchase_info,
         'expanse_info': expanse_info,
+        'order_profit': order_profit,
+        'over_all_profit': over_all_profit,
+        'recent_orders': recent_orders,
     }
     return render(request, 'report/insight.html', context)
