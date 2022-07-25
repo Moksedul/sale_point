@@ -247,10 +247,7 @@ def order_update(request, pk):
     order_item_set = inlineformset_factory(Order, OrderItem, form=OrderItemForm, extra=0, can_delete=True)
     order_item_form_set = order_item_set(instance=order, prefix='order_item')
 
-    order_payment_set = inlineformset_factory(
-                        Order, OrderPayment,
-                        fields=('payment_method', 'paid_amount'), extra=1, can_delete=True
-                        )
+    order_payment_set = inlineformset_factory(Order, OrderPayment, form=OrderPaymentForm, extra=1, can_delete=True)
     order_payment_form_set = order_payment_set(instance=order, prefix='order_payment')
 
     if request.method == 'POST':
@@ -316,10 +313,7 @@ def order_update_after_confirmed(request, pk):
     order = Order.objects.get(id=pk)
     order_form = OrderFormAfterConfirmed(instance=order)
 
-    order_payment_set = inlineformset_factory(
-        Order, OrderPayment,
-        fields=('payment_method', 'paid_amount'), extra=1, can_delete=True
-    )
+    order_payment_set = inlineformset_factory(Order, OrderPayment, form=OrderPaymentForm, extra=1, can_delete=True)
     order_payment_form_set = order_payment_set(instance=order, prefix='order_payment')
 
     order_refund_set = inlineformset_factory(
@@ -331,6 +325,7 @@ def order_update_after_confirmed(request, pk):
     if request.method == 'POST':
         order_form = OrderFormAfterConfirmed(request.POST or None, instance=order)
         order_refund_form_set = order_refund_set(request.POST or None, instance=order)
+        order_payment_form_set = order_payment_set(request.POST or None, instance=order, prefix='order_payment')
 
         if order_form.is_valid():
             order = order_form.save(commit=False)
@@ -339,11 +334,21 @@ def order_update_after_confirmed(request, pk):
             order.updated_by = request.user
             order.save()
             if order_refund_form_set.is_valid():
+                print('refund')
                 for form in order_refund_form_set:
                     order_refund = form.save(commit=False)
                     order_refund.order_no = order
-                    # order_item.save() # item does not delete if it save here
                 order_refund_form_set.save()
+            else:
+                order_refund_form_set = order_refund_form_set
+                order_payment_form_set = order_payment_form_set
+
+            if order_payment_form_set.is_valid():
+                print('payment')
+                for form in order_payment_form_set:
+                    order_payment = form.save(commit=False)
+                    order_payment.order = order
+                order_payment_form_set.save()
                 return redirect('/order_list')
             else:
                 order_refund_form_set = order_refund_form_set

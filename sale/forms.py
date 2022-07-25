@@ -23,7 +23,8 @@ class OrderForm(ModelForm):
 class OrderFormAfterConfirmed(ModelForm):
     class Meta:
         model = Order
-        fields = ('delivered', 'returned', 'return_reason', 'canceled', 'cancel_reason', 'comments', )
+        fields = ('delivered', 'returned', 'return_reason', 'canceled', 'cancel_reason', 'comments', 'delivery_vendor',
+                  'delivery_id', 'delivery_charge_paid')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -66,3 +67,8 @@ class OrderRefundForm(ModelForm):
         model = OrderRefund
         fields = '__all__'
         exclude = ('order', 'refund_date')
+
+        labels = {
+            'refund_method': 'Mode',
+            'refund_amount': 'Amount'
+        }

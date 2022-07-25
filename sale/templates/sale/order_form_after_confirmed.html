@@ -1,131 +1,143 @@
 {% extends "main/base.html" %}
 {% load crispy_forms_tags %}
 {% block content %}
-    <div class="container">
-        <div class="card card-body">
+<div class="container">
+    <div class="card card-body">
         <div class="text-center form-title">{{form_name}}</div>
         <hr>
         <form method="post">
             {% csrf_token %}
             {{ order_form|crispy }}
 
-
-
-            {{ order_payment_form_set.management_form }}
-                        <div id="form_set1"  class="border border-info rounded" style="width: fit-content; padding:.5em">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="table-container" style="height: auto;">
+                        {{ order_payment_form_set.management_form }}
+                        <div id="form_set1" class="border border-info rounded" style="width: fit-content; padding:.5em">
+                            <div class="text-center form-title">Payment Details</div>
                             {% for form in order_payment_form_set.forms %}
+                            <div class='no_error '>
+                                <table style="width: 100%">
+                                    <td style="display: inline-block; margin-bottom: 0.5rem;">
+                                        {{ forloop.counter }}:
+                                    </td>
+                                    <th>{{ form.payment_method.label_tag }}</th>
+                                    <td>
+                                        {{ form.payment_method.errors }}
+                                        {{ form.payment_method }}
+                                    </td>
+                                    <th>{{ form.paid_amount.label_tag }}</th>
+                                    <td>
+                                        {{ form.paid_amount.errors }}
+                                        {{ form.paid_amount }}
+                                    </td>
+                                    <th>{{ form.DELETE.label_tag }}</th>
+                                    <td>
+                                        {{ form.DELETE.errors }}
+                                        {{ form.DELETE }}
+                                        {{ form.id }}
+                                    </td>
+                                </table>
+                                
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
 
-                                <div class='no_error '>
-                                    <table>
-                                        <td style="display: inline-block; margin-bottom: 0.5rem;">
-                                            Payment({{ forloop.counter }})
-                                        </td>
-                                        <th>{{ form.payment_method.label_tag }}</th>
-                                        <td>
-                                          {{ form.payment_method.errors }}
-                                          {{ form.payment_method }}
-                                        </td>
-                                        <th>{{ form.paid_amount.label_tag }}</th>
-                                        <td>
-                                          {{ form.paid_amount.errors }}
-                                          {{ form.paid_amount }}
-                                        </td>
-                                        <th>{{ form.DELETE.label_tag }}</th>
-                                        <td>
-                                          {{ form.DELETE.errors }}
-                                          {{ form.DELETE }}
-                                          {{ form.id }}
-                                        </td>
-                                    </table>
-                                    <!-- {{form}} -->
-                                </div>
+                <div class="col-md-6">
+                    <div class="table-container" style="height: auto;">
+                        {{ order_refund_form_set.management_form }}
+                        <div id="form_set2" class="border border-info rounded mt-2"
+                            style="width: fit-content; padding:.5em">
+                            <div class="text-center form-title">Refund Details</div>
+                            {% for form in order_refund_form_set.forms %}
+                            <div class='no_error '>
+                                <table style="width: 100%">
+                                    <td style="display: inline-block; margin-bottom: 0.5rem;">
+                                        {{ forloop.counter }}:
+                                    </td>
+                                    <th>{{ form.refund_method.label_tag }}</th>
+                                    <td>
+                                        {{ form.refund_method.errors }}
+                                        {{ form.refund_method }}
+                                    </td>
+                                    <th>{{ form.refund_amount.label_tag }}</th>
+                                    <td>
+                                        {{ form.refund_amount.errors }}
+                                        {{ form.refund_amount }}
+                                    </td>
+                                    <th>{{ form.DELETE.label_tag }}</th>
+                                    <td>
+                                        {{ form.DELETE.errors }}
+                                        {{ form.DELETE }}
+                                        {{ form.id }}
+                                    </td>
+                                </table>
+                                
+                            </div>
                             {% endfor %}
 
                         </div>
-
-
-
-            {{ order_refund_form_set.management_form }}
-            <div id="form_set2"  class="border border-info rounded mt-2" style="width: fit-content; padding:.5em">
-                {% for form in order_refund_form_set.forms %}
-
-                    <div class='no_error '>
-                        <table>
-                            <td style="display: inline-block; margin-bottom: 0.5rem;">
-                                Refund-{{ forloop.counter }}:
-                            </td>
-                            <th>{{ form.refund_method.label_tag }}</th>
-                            <td>
-                              {{ form.refund_method.errors }}
-                              {{ form.refund_method }}
-                            </td>
-                            <th>{{ form.refund_amount.label_tag }}</th>
-                            <td>
-                              {{ form.refund_amount.errors }}
-                              {{ form.refund_amount }}
-                            </td>
-                            <th>{{ form.DELETE.label_tag }}</th>
-                            <td>
-                              {{ form.DELETE.errors }}
-                              {{ form.DELETE }}
-                              {{ form.id }}
-                            </td>
-                        </table>
-                        <!-- {{form}} -->
                     </div>
-                {% endfor %}
-
+                </div>
             </div>
 
+
+
+
             <div class="mt-2">
-            <button class="btn btn-sm btn-info" onclick="history.back()" type="button">Back</button>
-            <button class="btn btn-sm btn-primary" type="submit">{{button_name}}</button>
+                <button class="btn btn-sm btn-info" onclick="history.back()" type="button">Back</button>
+                <button class="btn btn-sm btn-primary" type="submit">{{button_name}}</button>
             </div>
         </form>
     </div>
-    </div>
+</div>
 
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script>
 
-if ($('#id_returned').is(":checked")){
+    if ($('#id_returned').is(":checked")) {
+        $('#div_id_return_reason').show();
+    }
+    else {
+        $('#div_id_return_reason').hide();
+    }
+
+    if ($('#id_returned').is(":checked") || $('#id_canceled').is(":checked")) {
+        $('#form_set2').show();
+    }
+    else {
+        $('#form_set2').hide();
+    }
+
+
+    if ($('#id_canceled').is(":checked")) {
+        $('#div_id_cancel_reason').show();
+    }
+    else {
+        $('#div_id_cancel_reason').hide();
+    }
+
+    $('#id_returned').click(function () {
+        if ($('#id_returned').is(":checked")) {
             $('#div_id_return_reason').show();
             $('#form_set2').show();
         }
-        else{
-            $('#div_id_return_reason').hide();
-            $('#form_set2').hide();
-        }
-
-
-    $('#id_returned').click(function(){
-        if ($('#id_returned').is(":checked")){
-            $('#div_id_return_reason').show();    
-            $('#form_set2').show();
-        }
-        else{
+        else {
             $('#div_id_return_reason').hide();
             $('#form_set2').hide();
         }
     });
 
-    if ($('#id_canceled').is(":checked")){
+
+    $('#id_canceled').click(function () {
+        if ($('#id_canceled').is(":checked")) {
             $('#div_id_cancel_reason').show();
-            $('#form_set2').show();   
-        }
-        else{
-            $('#div_id_cancel_reason').hide();
-            $('#form_set2').hide();
-        }
-
-
-    $('#id_canceled').click(function(){
-        if ($('#id_canceled').is(":checked")){
-            $('#div_id_cancel_reason').show();    
             $('#form_set2').show();
         }
-        else{
+        else {
             $('#div_id_cancel_reason').hide();
             $('#form_set2').hide();
         }
@@ -133,5 +145,5 @@ if ($('#id_returned').is(":checked")){
 
 
 </script>
-    
+
 {% endblock content %}
