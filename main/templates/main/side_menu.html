@@ -1,11 +1,11 @@
-  <a id="show-sidebar" class="btn btn-sm btn-dark" href="#">
+  <a id="show-sidebar" class="btn btn-sm btn-dark" href="#" onclick="setSidebarState('on');">
     <i class="fas fa-bars"></i>
   </a>
   <nav id="sidebar" class="sidebar-wrapper">
     <div class="sidebar-content">
       <div class="sidebar-brand">
         <a href="#">{{ business.business_name }}|Sale Point</a>
-        <div id="close-sidebar">
+        <div id="close-sidebar" onclick="setSidebarState('off');">
           <i class="fas fa-times"></i>
         </div>
       </div>
@@ -198,3 +198,5 @@
     </div>
   </nav>
   <!-- sidebar-wrapper  -->
+
+  
