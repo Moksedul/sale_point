@@ -95,7 +95,8 @@ body {
   top: 10px;
   border-radius: 0 4px 4px 0px;
   width: 35px;
-  transition-delay: 0.3s;
+  transition-delay: 2s;
+  z-index: 2;
 }
 .page-wrapper.toggled #show-sidebar {
   left: -40px;
