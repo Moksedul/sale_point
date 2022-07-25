@@ -174,9 +174,11 @@ function setCookie(cname,cvalue,exdays) {
   
   function checkCookie() {
     let user = getCookie("username");
+    let sessionid = getCookie("sessionid");
+    console.log(sessionid);
+
     if (user != "") {
       alert("Welcome again " + user);
-      console.log(document.cookie);
     } else {
        user = prompt("Please enter your name:","");
        if (user != "" && user != null) {
