@@ -17,3 +17,6 @@ def home(request):
 
     }
     return render(request, 'main/home.html', context)
+
+
+
