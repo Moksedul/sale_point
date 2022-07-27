@@ -125,7 +125,7 @@ class Order(models.Model):
     @property
     def profit(self):
         product_profit = 0
-        delivery_charge_profit = self.delivery_charge_paid - self.delivery_charge
+        delivery_charge_profit = self.delivery_charge - self.delivery_charge_paid
         for item in self.order_items:
             product_profit += item.profit
 

@@ -5,6 +5,33 @@
     <div class="card card-body">
         <div class="text-center form-title">{{form_name}}</div>
         <hr>
+        <div class="border border-info">
+            <div class="table-container" style="height: auto;">
+                <table style="width: 100%" class="table table-sm table-striped table-bordered">
+                    <th>Customer Details</th>
+                    <th>Product Details</th>
+                    <th>Amount Receivable</th>
+                    <th>Payment Received</th>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div> Name:{{order.customer.name}} </div>
+                                <div> Phone:{{ order.customer.phone_no }}</div>
+                                <div>Address:{{ order.customer.address }}</div>
+                            </td>
+                            <td>
+                                {% for product in order.order_items %}
+                                    <div>{{ product.product }}-({{ product.quantity }}{{ product.product.unit }})-({{ product.price }}{{ product.product.currency }})</div>
+                                {% endfor %}
+                            </td>
+                            <td>{{ order.grand_total }}</td>
+                            <td>{{ order.payment_received }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
         <form method="post">
             {% csrf_token %}
             {{ order_form|crispy }}
@@ -38,7 +65,7 @@
                                         {{ form.id }}
                                     </td>
                                 </table>
-                                
+
                             </div>
                             {% endfor %}
                         </div>
@@ -74,7 +101,7 @@
                                         {{ form.id }}
                                     </td>
                                 </table>
-                                
+
                             </div>
                             {% endfor %}
 
@@ -92,7 +119,7 @@
             </div>
         </form>
     </div>
-    
+
 </div>
 
 

@@ -295,6 +295,7 @@ def order_update(request, pk):
         order_item_form_set = order_item_form_set
         order_payment_form_set = order_payment_form_set
     context = {
+        'order': order,
         'tittle': 'Update Order|Sale Point',
         'form_name': 'Update Order',
         'customer_form': customer_form,
@@ -357,6 +358,7 @@ def order_update_after_confirmed(request, pk):
         order_refund_form_set = order_refund_form_set
         order_payment_form_set = order_payment_form_set
     context = {
+        'order': order,
         'tittle': 'Update Order|Sale Point',
         'form_name': 'Update Order',
         'order_form': order_form,
