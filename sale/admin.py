@@ -17,11 +17,16 @@ class OrderItemAdmin(admin.ModelAdmin):
 
 class OrderResource(resources.ModelResource):
 
-    myfield = Field(column_name='myfield')
+    order_no = Field()
 
     class Meta:
         model = Order
-        fields = ('id', 'order_no', 'payment_received',)
+        fields = ('id',)
+
+    def dehydrate_order_no(self, order):
+        order_no = getattr(order.order_no, "name", "unknown")
+
+        return order_no
 
 
 @admin.register(Order)
