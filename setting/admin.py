@@ -4,7 +4,7 @@ from setting.models import *
 
 
 class AttributeValueAdmin(admin.ModelAdmin):
-    list_display = ('category', 'attribute', 'value')
+    list_display = ('attribute', 'value')
 
 
 admin.site.register(Business)

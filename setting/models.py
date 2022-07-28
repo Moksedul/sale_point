@@ -59,12 +59,11 @@ class ProductCategory(models.Model):
 
 
 class AttributeValue(models.Model):
-    category = models.ForeignKey(ProductCategory, on_delete=models.CASCADE)
     attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE)
     value = models.CharField(max_length=50)
 
-    class Meta:
-        unique_together = ('category', 'attribute', 'value',)
+    # class Meta:
+    #     # unique_together = ('attribute', 'value')
 
     def __str__(self):
         return str(self.attribute) + '-' + str(self.value)
