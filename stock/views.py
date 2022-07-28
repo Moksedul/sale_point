@@ -240,12 +240,12 @@ def product_attribute(request, product_pk):
                 att_value = AttributeValue.objects.get(id=att_value)
                 ProductAttributeValue.objects.update_or_create(product=product, attribute_name=attribute,
                                                                defaults={'attribute_value': att_value})
-                return redirect(Product)
-
             except ValueError:
                 messages.info(request, 'No Input')
             except IntegrityError as e:
                 messages.info(request, e)
+        return redirect(Product)
+
     existing_attributes_values = {}
     existing_attributes_ids = {}
     for attribute in product.attributes:
