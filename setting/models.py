@@ -62,8 +62,8 @@ class AttributeValue(models.Model):
     attribute = models.ForeignKey(Attribute, on_delete=models.CASCADE)
     value = models.CharField(max_length=50)
 
-    # class Meta:
-    #     # unique_together = ('attribute', 'value')
+    class Meta:
+        unique_together = ('attribute', 'value')
 
     def __str__(self):
         return str(self.attribute) + '-' + str(self.value)

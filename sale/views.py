@@ -30,6 +30,8 @@ class OrderList(LoginRequiredMixin, ListView):
         product_contains = self.request.GET.get('product')
         if product_contains is None:
             product_contains = 'Select Product'
+        else:
+            product_contains = Product.objects.get(id=product_contains)
 
         context['products'] = products
         context['product_selected'] = product_contains
@@ -48,7 +50,7 @@ class OrderList(LoginRequiredMixin, ListView):
         product_contains = self.request.GET.get('product')
 
         if product_contains != 'Select Product' and product_contains is not None:
-            product = Product.objects.get(product_name=product_contains)
+            product = Product.objects.get(id=product_contains)
             order_item = OrderItem.objects.filter(product=product)
             order_id = []
             for item in order_item:

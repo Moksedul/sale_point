@@ -23,9 +23,9 @@
             	</div>
                 <div class="form-group col-md-2">
 					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
-						<option selected>{{ product_selected }}</option>
+						<option value="{{ product_selected.id }}" selected>{{ product_selected }}</option>
 						  {% for product in products %}
-						<option>{{ product }}</option>
+						<option value="{{product.id}}" >{{ product }}</option>
 						  {% endfor %}
 					  </select>
             	</div>
@@ -43,22 +43,18 @@
 		<div class="table-container infinite-trigger">
 			<form id="order_selection_form" name="invoice_form" action="{% url 'mass-invoice-print' %}" method="post">
 				{% csrf_token %}
-			<table id="myTable" class="table table-sm table-striped table-bordered">
+			<table id="" class="table table-sm table-striped table-bordered text-center">
 				<tr>
-					<th><input id="select-all" type="checkbox">SL</th>
-					<th>Customer Name</th>
-					<th>Phone No</th>
-					<th>Address</th>
+					<th><input id="select-all" type="checkbox" title="Select All"></th>
+					<th>SL</th>
+					<th>Customer Details</th>
 					<th>Products</th>
 					<th>Delivery Charge</th>
 					<th>Total Amount</th>
-					<th>Delivery Partner</th>
-					<th>Delivery ID</th>
-					<th>Delivery Status</th>
+					<th>Delivery Details</th>
 					<th>Date</th>
 					{% if user.is_superuser %}
 					<th>Added By</th>
-					<th>Added Time</th>
 					{% endif %}
 					<th>Controls</th>
 				</tr>
@@ -66,20 +62,26 @@
 				<tbody class="infinite-container">
 				{% for object in objects %}
 					<tr class="infinite-item">
-						<td><input name="selected_orders" type="checkbox" value="{{ object.id }}">{{ page_obj.start_index|add:forloop.counter0 }}</td>
-						<td>{{ object.customer.name }}</td>
-						<td>{{ object.customer.phone_no }}</td>
-						<td>{{ object.customer.address }}</td>
+						<td><input title="Select" name="selected_orders" type="checkbox" value="{{ object.id }}"></td>
+						<td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
 						<td>
+							{{ object.customer.name }} <br>
+							{{ object.customer.phone_no }}<br>
+							{{ object.customer.address }}<br>
+						</td>
+						<td class="text-left">
 							{% for product in object.order_items %}
-								<div>{{ product.product }}-({{ product.quantity }}{{ product.product.unit }})-({{ product.price }}{{ product.product.currency }})</div>
+								{{ product.product }}-({{ product.quantity }}{{ product.product.unit }})-({{ product.price }}{{ product.product.currency }})
 							{% endfor %}
 						</td>
 						<td>{{ object.delivery_charge }}</td>
 						<td>{{ object.total_amount }} {{ object.product.currency }}</td>
-						<td>{{ object.delivery_vendor }}</td>
-						<td>{{ object.delivery_id }}</td>
 						<td>
+							Delivery Partner<br>
+							{{ object.delivery_vendor }} <br>
+							Delivery ID<br>
+							{{ object.delivery_id }}<br>
+							Status<br>
 							{% if object.returned %}
 								Returned
 							{% elif object.canceled %}
@@ -91,18 +93,18 @@
 							{% else %}
 								Pending
 							{% endif %}
+
 						</td>
-						<td>{{ object.order_date|date:"d-m-y" }}</td>
+						<td class="text-nowrap">{{ object.order_date|date:"d-m-y" }}</td>
 						{% if user.is_superuser %}
-						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>
-						<td>{{object.time_stamp}}</td>
+						<td>{{object.added_by.first_name}}</td>
 						{% endif %}
 						<td style="white-space: nowrap;">
-							<a class="" href="{% url 'invoice' object.id %}">&#128195;</a>|
+							<a class="" title="Print Invoice" href="{% url 'invoice' object.id %}">&#128195;</a>|
 							{% if not object.canceled %}
 								{% if not object.confirmed %}
 								<span id="btn-modal-{{object.id}}">
-									<span class="btn btn-sm btn-info" id="urL{{object.id}}" status-url{{object.id}}="{% url 'confirm-order' object.id %}">
+									<span title="Click to confirm order" class="btn btn-sm btn-info" id="urL{{object.id}}" status-url{{object.id}}="{% url 'confirm-order' object.id %}">
 										Confirm
 									</span>
 								</span>
@@ -111,12 +113,12 @@
 								{% endif %}
 
 								{% if perms.sale.change_order and not object.confirmed and not object.canceled %}
-									|<span><a class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a></span>
+									|<span><a title="Update Order" class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a></span>
 								{% else %}
-									|<span><a class="" href="{% url 'update-order-after-confirmed' object.id %}"><i class="fa fa-edit"></i></a></span>
+									|<span><a class="" title="Update Order" href="{% url 'update-order-after-confirmed' object.id %}"><i class="fa fa-edit"></i></a></span>
 								{% endif %}
 								{% if perms.sale.delete_order and not object.confirmed %}
-									|<a class="" href="{% url 'delete-order' object.id %}"><i class="fa fa-trash"></i></a>
+									|<a class="" title="Delete Order" href="{% url 'delete-order' object.id %}"><i class="fa fa-trash"></i></a>
 								{% endif %}
 								{% include 'sale/order-confirmation-modal.html' %}
 							{% else %}
