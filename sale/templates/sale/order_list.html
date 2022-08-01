@@ -9,40 +9,41 @@
 {% endblock %}
 
 {% block content %}
-	<form method="GET" id="search">
-		<div class="form-row">
-				{% if perms.sale.add_order %}
-				<div class="form-group col-md-2">
-					<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'new-order' %}">New Order</a>
-				</div>
-				{% endif %}
-			    <div class="form-group col-md-3">
-					<input id="filter" class="form-control"
-						   placeholder="{% if filter %}{% else %}{{filter_place_holder}}{% endif %}"
-						   value="{% if filter %}{{filter}}{% else %}{% endif %}" name="filter">
-            	</div>
-                <div class="form-group col-md-2">
-					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
-						<option value="{{ product_selected.id }}" selected>{{ product_selected }}</option>
-						  {% for product in products %}
-						<option value="{{product.id}}" >{{ product }}</option>
-						  {% endfor %}
-					  </select>
-            	</div>
-				<div class="col-md-2">
-					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
-					<a href="{% url 'order-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
-				</div>
-				<div class="col-md-2">
-					<button type="button" id="btn_inv_print" style="display: none" onclick="submit_orders_selection()">Print</button>
-				</div>
-			</div>
-        </form>
-	<div class="card card-body">
+<form method="GET" id="search">
+	<div class="form-row">
+		{% if perms.sale.add_order %}
+		<div class="form-group col-md-2">
+			<a class="btn btn-secondary  btn-sm btn-block bg-steel" href="{% url 'new-order' %}">New Order</a>
+		</div>
+		{% endif %}
+		<div class="form-group col-md-3">
+			<input id="filter" class="form-control"
+				placeholder="{% if filter %}{% else %}{{filter_place_holder}}{% endif %}"
+				value="{% if filter %}{{filter}}{% else %}{% endif %}" name="filter">
+		</div>
+		<div class="form-group col-md-2">
+			<select id="product" class="form-control" name="product" onchange="this.form.submit()">
+				<option value="{{ product_selected.id }}" selected>{{ product_selected }}</option>
+				{% for product in products %}
+				<option value="{{product.id}}">{{ product }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div class="col-md-2">
+			<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
+			<a href="{% url 'order-list' %}" class="btn btn-sm btn-info"> &#x21BB;</a>
+		</div>
+		<div class="col-md-2">
+			<button type="button" id="btn_inv_print" style="display: none"
+				onclick="submit_orders_selection()">Print</button>
+		</div>
+	</div>
+</form>
+<div class="card card-body">
 	<div class="text-center form-title">{{tittle}}</div>
-		<div class="table-container infinite-trigger">
-			<form id="order_selection_form" name="invoice_form" action="{% url 'mass-invoice-print' %}" method="post">
-				{% csrf_token %}
+	<div class="table-container infinite-trigger">
+		<form id="order_selection_form" name="invoice_form" action="{% url 'mass-invoice-print' %}" method="post">
+			{% csrf_token %}
 			<table id="" class="table table-sm table-striped table-bordered text-center">
 				<tr>
 					<th><input id="select-all" type="checkbox" title="Select All"></th>
@@ -60,7 +61,7 @@
 				</tr>
 
 				<tbody class="infinite-container">
-				{% for object in objects %}
+					{% for object in objects %}
 					<tr class="infinite-item">
 						<td><input title="Select" name="selected_orders" type="checkbox" value="{{ object.id }}"></td>
 						<td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
@@ -71,29 +72,34 @@
 						</td>
 						<td class="text-left">
 							{% for product in object.order_items %}
-								{{ product.product }}-({{ product.quantity }}{{ product.product.unit }})-({{ product.price }}{{ product.product.currency }})
+							{{ product.product }}-({{ product.quantity }}{{ product.product.unit }})-({{ product.price }}{{ product.product.currency }})
 							{% endfor %}
 						</td>
 						<td>{{ object.delivery_charge }}</td>
 						<td>{{ object.total_amount }} {{ object.product.currency }}</td>
 						<td>
-							Delivery Partner<br>
-							{{ object.delivery_vendor }} <br>
-							Delivery ID<br>
-							{{ object.delivery_id }}<br>
-							Status<br>
-							{% if object.returned %}
+							<div style="background-color: rgb(17, 168, 17);" class="rounded text-white p-1 m-1">
+								<strong>Delivery Partner</strong> <br>
+								{{ object.delivery_vendor }}
+							</div>
+							<div style="background-color: rgb(68, 68, 68);" class="rounded text-white p-1 m-1">
+								<strong>Delivery ID</strong> <br>
+								{{ object.delivery_id }}<br>
+							</div>
+							<div style="background-color: rgb(13, 66, 13);" class="rounded text-white p-1 m-1">
+								<strong>Status</strong><br>
+								{% if object.returned %}
 								Returned
-							{% elif object.canceled %}
+								{% elif object.canceled %}
 								Canceled
-							{% elif object.delivered %}
+								{% elif object.delivered %}
 								Delivered
-							{% elif object.confirmed %}
+								{% elif object.confirmed %}
 								Processing
-							{% else %}
+								{% else %}
 								Pending
-							{% endif %}
-
+								{% endif %}
+							</div>
 						</td>
 						<td class="text-nowrap">{{ object.order_date|date:"d-m-y" }}</td>
 						{% if user.is_superuser %}
@@ -102,39 +108,44 @@
 						<td style="white-space: nowrap;">
 							<a class="" title="Print Invoice" href="{% url 'invoice' object.id %}">&#128195;</a>|
 							{% if not object.canceled %}
-								{% if not object.confirmed %}
-								<span id="btn-modal-{{object.id}}">
-									<span title="Click to confirm order" class="btn btn-sm btn-info" id="urL{{object.id}}" status-url{{object.id}}="{% url 'confirm-order' object.id %}">
-										Confirm
-									</span>
+							{% if not object.confirmed %}
+							<span id="btn-modal-{{object.id}}">
+								<span title="Click to confirm order" class="btn btn-sm btn-info" id="urL{{object.id}}"
+									status-url{{object.id}}="{% url 'confirm-order' object.id %}">
+									Confirm
 								</span>
-								{% else %}
-									<span>Confirmed</span>
-								{% endif %}
-
-								{% if perms.sale.change_order and not object.confirmed and not object.canceled %}
-									|<span><a title="Update Order" class="" href="{% url 'update-order' object.id %}"><i class="fa fa-edit"></i></a></span>
-								{% else %}
-									|<span><a class="" title="Update Order" href="{% url 'update-order-after-confirmed' object.id %}"><i class="fa fa-edit"></i></a></span>
-								{% endif %}
-								{% if perms.sale.delete_order and not object.confirmed %}
-									|<a class="" title="Delete Order" href="{% url 'delete-order' object.id %}"><i class="fa fa-trash"></i></a>
-								{% endif %}
-								{% include 'sale/order-confirmation-modal.html' %}
+							</span>
 							{% else %}
-								|<i class="fa fa-edit disabled"></i>
-								|<i class="fa fa-trash disabled"></i>
+							<span>Confirmed</span>
+							{% endif %}
+
+							{% if perms.sale.change_order and not object.confirmed and not object.canceled %}
+							|<span><a title="Update Order" class="" href="{% url 'update-order' object.id %}"><i
+										class="fa fa-edit"></i></a></span>
+							{% else %}
+							|<span><a class="" title="Update Order"
+									href="{% url 'update-order-after-confirmed' object.id %}"><i
+										class="fa fa-edit"></i></a></span>
+							{% endif %}
+							{% if perms.sale.delete_order and not object.confirmed %}
+							|<a class="" title="Delete Order" href="{% url 'delete-order' object.id %}"><i
+									class="fa fa-trash"></i></a>
+							{% endif %}
+							{% include 'sale/order-confirmation-modal.html' %}
+							{% else %}
+							|<i class="fa fa-edit disabled"></i>
+							|<i class="fa fa-trash disabled"></i>
 							{% endif %}
 						</td>
 					</tr>
-				{% endfor %}
+					{% endfor %}
 				</tbody>
 
 			</table>
-			</form>
-		</div>
-		<span>{% include 'main/pagination.html' %}</span>
+		</form>
 	</div>
+	<span>{% include 'main/pagination.html' %}</span>
+</div>
 
 
 
@@ -153,15 +164,15 @@
 <!--for auto complete function-->
 <script src="https://code.jquery.com/jquery-1.12.4.js"></script>
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
-<script>
-    $(function () {
-        $("#filter").autocomplete({
-            source: '{% url 'autocomplete-search-customer' %}',
-            minLength: 2
-        });
-    });
-</script>
 
+<script>
+	$(function () {
+		$("#filter").autocomplete({
+			source: "{% url 'autocomplete-search-customer' %}",
+			minLength: 2
+		});
+	});
+</script>
 {% endblock %}
 
 {% endblock content %}
