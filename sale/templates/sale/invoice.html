@@ -52,7 +52,7 @@
             color: #000000;
             text-align: center;
             margin-bottom: 10px;
-            width: 200px;
+            width: 500px;
             margin-left: auto;
             margin-right: auto;
         }
@@ -73,7 +73,7 @@
     <hr style="border-top: 1px dashed rgb(0, 0, 0); margin-top: 25px;">
     <div class="flex-container">
         <div class=""><img class="logo" src="{{ business.business_logo.url }}" alt="logo"></div>
-        <div class="invoice-title">INVOICE</div>
+        <div class="invoice-title">INVOICE <strong>(Order No: {{ order.delivery_id }})</strong></div>
     </div>
 
     <table>
