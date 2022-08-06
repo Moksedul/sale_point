@@ -38,7 +38,7 @@ class OrderItemForm(ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
+        self.empty_permitted = False
         self.fields['product_stock'].queryset = StockEntry.objects.exclude(remaining_qty=0)
         self.fields['product'].widget.attrs['onchange'] = '$selectStock(this)'
 
@@ -61,6 +61,10 @@ class OrderPaymentForm(ModelForm):
             'paid_amount': 'Amount'
         }
 
+    def __init__(self, *arg, **kwarg):
+        super().__init__(*arg, **kwarg)
+        self.empty_permitted = False
+
 
 class OrderRefundForm(ModelForm):
     class Meta:
@@ -72,3 +76,7 @@ class OrderRefundForm(ModelForm):
             'refund_method': 'Mode',
             'refund_amount': 'Amount'
         }
+
+    def __init__(self, *arg, **kwarg):
+        super().__init__(*arg, **kwarg)
+        self.empty_permitted = False

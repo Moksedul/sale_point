@@ -276,7 +276,10 @@ def order_update(request, pk):
             if order_form.is_valid():
                 order = order_form.save(commit=False)
                 order.customer = Customer.objects.get(id=customer.id)
-                order.added_by = request.user
+                if order.added_by:
+                    pass
+                else:
+                    order.added_by = request.user
                 order.save()
                 if order_item_form_set.is_valid():
                     for form in order_item_form_set:
