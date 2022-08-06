@@ -27,6 +27,6 @@ $(document).ready(function(){
 	var formHeight = $("#search").height()+60;
 	var footerHeight = $('.footer').height();
 	var contentHeight = bodyHeight - formHeight - footerHeight;
-	console.log(contentHeight);
+	
 	$('.table-container').css('height', contentHeight);
 });

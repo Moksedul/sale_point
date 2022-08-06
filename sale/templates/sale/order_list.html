@@ -50,8 +50,8 @@
 					<th>SL</th>
 					<th>Customer Details</th>
 					<th>Products</th>
-					<th>Delivery Charge</th>
 					<th>Total Amount</th>
+					<th>Due Amount</th>
 					<th>Delivery Details</th>
 					<th>Date</th>
 					{% if user.is_superuser %}
@@ -64,7 +64,7 @@
 					{% for object in objects %}
 					<tr class="infinite-item">
 						<td><input title="Select" name="selected_orders" type="checkbox" value="{{ object.id }}"></td>
-						<td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+						<td>{{ object.id }}</td>
 						<td>
 							{{ object.customer.name }} <br>
 							{{ object.customer.phone_no }}<br>
@@ -75,8 +75,8 @@
 							{{ product.product }}-({{ product.quantity }}{{ product.product.unit }})-({{ product.price }}{{ product.product.currency }})
 							{% endfor %}
 						</td>
-						<td>{{ object.delivery_charge }}</td>
 						<td>{{ object.total_amount }} {{ object.product.currency }}</td>
+						<td>{{ object.due }}</td>
 						<td>
 							<div style="background-color: rgb(17, 168, 17);" class="rounded text-white p-1 m-1">
 								<strong>Delivery Partner</strong> <br>
