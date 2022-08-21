@@ -120,7 +120,10 @@ class Order(models.Model):
 
     @property
     def due(self):
-        return self.grand_total - self.payment_received
+        if self.canceled or self.returned:
+            return 0
+        else:
+            return self.grand_total - self.payment_received
 
     @property
     def profit(self):
