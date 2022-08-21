@@ -1,3 +1,5 @@
+from itertools import chain
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -28,7 +30,7 @@ class OrderList(LoginRequiredMixin, ListView):
         filter_value = self.request.GET.get('filter')
         filter_place_holder = 'type to search'
         product_contains = self.request.GET.get('product')
-        if product_contains is None:
+        if not product_contains:
             product_contains = 'Select Product'
         else:
             product_contains = Product.objects.get(id=product_contains)
@@ -49,7 +51,7 @@ class OrderList(LoginRequiredMixin, ListView):
 
         product_contains = self.request.GET.get('product')
 
-        if product_contains != 'Select Product' and product_contains is not None:
+        if product_contains != 'Select Product' and product_contains:
             product = Product.objects.get(id=product_contains)
             order_item = OrderItem.objects.filter(product=product)
             order_id = []
@@ -59,18 +61,25 @@ class OrderList(LoginRequiredMixin, ListView):
 
         filter_val = self.request.GET.get('filter')
         if filter_val != '' and filter_val:
-            customer = Customer.objects.filter(name=filter_val)
-            orders_by_name = orders.filter(customer__in=customer)
-            if not orders_by_name.exists():
-                customer = Customer.objects.filter(phone_no=filter_val)
-                orders_by_phone = orders.filter(customer__in=customer)
-                if orders_by_phone.exists():
-                    orders = orders_by_phone
-                elif not orders_by_phone.exists():
-                    customer = Customer.objects.filter(email=filter_val)
-                    orders = orders.filter(customer__in=customer)
-            else:
-                orders = orders_by_name
+            customers_by_name = Customer.objects.filter(name__contains=filter_val)
+            customers_by_phone = Customer.objects.filter(phone_no__contains=filter_val)
+            customers_by_email = Customer.objects.filter(email__contains=filter_val)
+            customers_by_address = Customer.objects.filter(address__contains=filter_val)
+            filtered_customers = list(chain(customers_by_name, customers_by_phone, customers_by_email,
+                                            customers_by_address))
+
+            orders = orders.filter(customer__in=filtered_customers)
+            # orders_by_name = orders.filter(customer__in=customer)
+            # if not orders_by_name.exists():
+            #     customer = Customer.objects.filter(phone_no__contains=filter_val)
+            #     orders_by_phone = orders.filter(customer__in=customer)
+            #     if orders_by_phone.exists():
+            #         orders = orders_by_phone
+            #     elif not orders_by_phone.exists():
+            #         customer = Customer.objects.filter(email=filter_val)
+            #         orders = orders.filter(customer__in=customer)
+            # else:
+            #     orders = orders_by_name
 
         return orders
 

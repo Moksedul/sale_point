@@ -63,7 +63,7 @@ class OrderPaymentForm(ModelForm):
 
     def __init__(self, *arg, **kwarg):
         super().__init__(*arg, **kwarg)
-        self.empty_permitted = False
+        # self.empty_permitted = False
 
 
 class OrderRefundForm(ModelForm):
@@ -79,4 +79,4 @@ class OrderRefundForm(ModelForm):
 
     def __init__(self, *arg, **kwarg):
         super().__init__(*arg, **kwarg)
-        self.empty_permitted = False
+        # self.empty_permitted = False

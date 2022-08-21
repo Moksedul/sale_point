@@ -14,18 +14,22 @@ from stock.models import StockEntry
 
 def autocomplete_search_customer(request):
     if request.user.is_staff:
-        orders = Customer.objects.all()
+        customers = Customer.objects.all()
     else:
-        orders = Customer.objects.filter(added_by=request.user)
+        customers = Customer.objects.filter(added_by=request.user)
     data = []
 
     if 'term' in request.GET:
         term = request.GET.get('term')
-        qs1 = orders.filter(name__contains=term)
-        qs2 = orders.filter(phone_no__contains=term)
+        qs1 = customers.filter(name__contains=term)
+        qs2 = customers.filter(phone_no__contains=term)
+        qs3 = customers.filter(address__contains=term)
+        qs4 = customers.filter(email__contains=term)
         data1 = [item.name for item in qs1]
         data2 = [item.phone_no for item in qs2]
-        data = list(chain(data1, data2))
+        data3 = [item.address for item in qs3]
+        data4 = [item.email for item in qs4]
+        data = list(chain(data1, data2, data3, data4))
     return JsonResponse(data, safe=False)
 
 
