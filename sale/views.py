@@ -45,7 +45,7 @@ class OrderList(LoginRequiredMixin, ListView):
     def get_queryset(self):
         staff = self.request.user.is_staff
         if staff:
-            orders = Order.objects.all().order_by('-id')
+            orders = Order.objects.all().order_by('confirmed', '-id')
         else:
             orders = Order.objects.filter(added_by=self.request.user)
 

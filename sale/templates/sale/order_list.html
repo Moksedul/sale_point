@@ -86,7 +86,19 @@
 								<strong>Delivery ID</strong> <br>
 								{{ object.delivery_id }}<br>
 							</div>
-							<div style="background-color: rgb(13, 66, 13);" class="rounded text-white p-1 m-1">
+							<div style="
+								{% if object.returned %}
+								background-color: #292b2c;
+								{% elif object.canceled %}
+								background-color: #f0ad4e;
+								{% elif object.delivered %}
+								background-color: #5cb85c;
+								{% elif object.confirmed %}
+								background-color: #5bc0de;
+								{% else %}
+								background-color: #0275d8;
+								{% endif %}"
+								 class="rounded text-white p-1 m-1">
 								<strong>Status</strong><br>
 								{% if object.returned %}
 								Returned

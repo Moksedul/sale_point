@@ -9,11 +9,9 @@ from django.utils.timezone import now
 from finance.models import Expanse
 from purchase.models import Purchase
 from sale.models import Order
-from stock.views import inventory_update
 
 
 def order_report(request):
-    # inventory_update()
     date_from = request.POST.get('date_from')
     date_to = request.POST.get('date_to')
     formate = request.POST.get('formate')
@@ -57,7 +55,6 @@ def profit_loss_report(request):
     date_from = request.POST.get('date_from')
     date_to = request.POST.get('date_to')
     orders = Order.objects.filter(order_date__range=[date_from, date_to])
-    print(orders)
 
     context = {
         'tittle': 'Profit/Loss Report'
