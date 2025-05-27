@@ -277,21 +277,20 @@ $('#add_more').click(function() {
 $(document).ready(function ()
 {
     $addButtonMove();
+    amountCalc();
 });
-
-
-
-
-
 
 // amount calculation
 let product_total = 0;
 let grandTotal = 0;
 
 $("#main_form").on("change", function() {
+    amountCalc();
+    });
+
+function amountCalc() {
     let totalAmount = 0;
     var productTotalID = $("#product_total");
-
 
     for (let i = 0; i < totalProducts; i++) {
         var priceID = '#id_{{formset_order_item}}-'+i+'-price';
@@ -300,25 +299,22 @@ $("#main_form").on("change", function() {
         var quantity = $(quantityID).val();
         var amount = priceAmount * quantity;
         totalAmount = totalAmount + amount;
-
     }
 
     product_total = totalAmount;
     $(productTotalID).html(product_total);
     var deleveryCharge = parseFloat($("#id_delivery_charge").val());
     var discount = parseFloat($("#id_discount").val());
-    var advanced = parseFloat($("#id_advanced").val());
 
-    grandTotal = product_total + deleveryCharge - discount - advanced;
+    grandTotal = product_total + deleveryCharge - discount;
 
     $("#grand_total").html(grandTotal);
-    });
+}
 
 </script>
 
 <script>
     // add product by entering barcode
-
     $addProductWithBarcode = function(){
         barcode = $("#input_barcode")
         if (barcode.val() !==''){
