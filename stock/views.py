@@ -21,35 +21,25 @@ class StockEntryList(LoginRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        stock_entry_selections = StockEntry.objects.all()
         products = Product.objects.all()
 
-        stock_contains = self.request.GET.get('stock_entry')
-        if stock_contains is None:
-            stock_contains = 'Select Stock'
-        product_contains = self.request.GET.get('product')
-        if product_contains is None:
-            product_contains = 'Select Product'
+        product_id = self.request.GET.get('product')
+        if product_id is None:
+            product_id = 'Select Product'
 
         context['products'] = products
-        context['stock_selected'] = stock_contains
-        context['stock_entry_selections'] = stock_entry_selections
-        context['product_selected'] = product_contains
+        context['product_selected'] = product_id
         context['tittle'] = 'Stock Entry List'
         return context
 
     def get_queryset(self):
         stock_entries = StockEntry.objects.all().order_by('-id')
-        stock_contains = self.request.GET.get('stock_entry')
         product_contains = self.request.GET.get('product')
 
         if product_contains != 'Select Product' and product_contains is not None:
             product = Product.objects.get(product_name=product_contains)
             stock_entries = stock_entries.filter(product=product)
 
-        if stock_contains is not None and stock_contains != 'Select Voucher':
-            stock_contains = stock_contains.split('-')[-1]
-            stock_entries = stock_entries.filter(id=stock_contains)
 
         return stock_entries
 
@@ -125,21 +115,22 @@ class Inventories(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         products = Product.objects.all()
 
-        product_contains = self.request.GET.get('product')
-        if product_contains is None:
-            product_contains = 'Select Product'
+        product_id = self.request.GET.get('product')
+        product = 'Select Product'
+        if product_id:
+            product = Product.objects.get(id=product_id)
 
         context['products'] = products
-        context['product_selected'] = product_contains
+        context['product_selected'] = product
         context['tittle'] = 'Product Inventory'
         return context
 
     def get_queryset(self):
         inventories = StockInventory.objects.all().order_by('-id')
-        product_contains = self.request.GET.get('product')
+        product_id = self.request.GET.get('product')
 
-        if product_contains != 'Select Product' and product_contains is not None:
-            product = Product.objects.get(product_name=product_contains)
+        if product_id != '' and product_id is not None:
+            product = Product.objects.get(id=product_id)
             inventories = inventories.filter(product=product)
 
         return inventories

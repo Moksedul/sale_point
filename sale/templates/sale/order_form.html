@@ -177,6 +177,8 @@ $selectStock = function(object){  // this function is called from Django Modelfo
     var productId = productField.val();
 
     var productSL = object.id.match(/\d+/);
+
+    console.log(productSL);
     
 
     $.ajax({
