@@ -24,21 +24,23 @@ class StockEntryList(LoginRequiredMixin, ListView):
         products = Product.objects.all()
 
         product_id = self.request.GET.get('product')
-        if product_id is None:
-            product_id = 'Select Product'
+        product = 'Select Product'
+        if product_id:
+            product = Product.objects.get(id=product_id)
 
         context['products'] = products
-        context['product_selected'] = product_id
+        context['product_selected'] = product
         context['tittle'] = 'Stock Entry List'
         return context
 
     def get_queryset(self):
         stock_entries = StockEntry.objects.all().order_by('-id')
-        product_contains = self.request.GET.get('product')
+        product_id = self.request.GET.get('product')
 
-        if product_contains != 'Select Product' and product_contains is not None:
-            product = Product.objects.get(product_name=product_contains)
-            stock_entries = stock_entries.filter(product=product)
+        if product_id:
+            product = Product.objects.get(id=product_id)
+            purchase_items = PurchaseItem.objects.filter(product=product)
+            stock_entries = stock_entries.filter(purchase_item__in=purchase_items)
 
 
         return stock_entries

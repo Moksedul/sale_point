@@ -6,11 +6,11 @@
 		<div class="form-row">
                 <div class="form-group col-md-3">
 					<select id="product" class="form-control" name="product" onchange="this.form.submit()">
-						<option selected>{{ product_selected }}</option>
+						<option selected value="{{product_selected.id}}">{{ product_selected }}</option>
 						  {% for product in products %}
-						<option>{{ product }}</option>
+						<option value="{{ product.id }}">{{ product }}</option>
 						  {% endfor %}
-					  </select>
+					</select>
             	</div>
 				<div class="col-md-2">
 					<button type="submit" class="btn btn-sm btn-info"><i class="fas fa-search"></i></button>
@@ -58,5 +58,10 @@
 <script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
 <!--for infinite scrolling-->
 
+<script>
 
+	$(document).ready(function() {
+    $("#product").select2();
+});
+</script>
 {% endblock content %}
