@@ -50,10 +50,10 @@ def select_customer(request):
 def load_stock_options(request):
     product_id = request.GET.get('product_id')
     options = []
-    if product_id != '':
-        purchase_item = PurchaseItem.objects.filter(product=product_id)
-        stock_entries = StockEntry.objects.exclude(remaining_qty=0)
-        options = stock_entries.filter(purchase_item__in=purchase_item).order_by('id')
+    if product_id:
+        purchase_items = PurchaseItem.objects.filter(product=product_id)
+        stock_entries = StockEntry.objects.filter(purchase_item__in=purchase_items).order_by('id')
+        options = [stock for stock in stock_entries if stock.real_time_quantity > 0]
 
     context = {
         'options': options,

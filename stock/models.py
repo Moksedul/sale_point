@@ -19,7 +19,17 @@ class StockEntry(models.Model):
     remaining_qty = models.FloatField(null=True, blank=True)
 
     def __str__(self):
-        return str(self.purchase_item.product) + '-' + str(self.min_sale_rate) + '|' + str(self.remaining_qty)
+        return str(self.purchase_item.product) + '-' + str(self.min_sale_rate) + '|' + str(self.real_time_quantity)
+
+    @property
+    def real_time_quantity(self):
+        from sale.models import OrderItem
+        order_items = OrderItem.objects.filter(product_stock=self)
+        total_sold = 0
+        for item in order_items:
+            total_sold += item.quantity
+        remaining = self.purchase_item.quantity - total_sold
+        return remaining
 
     def save(self, *args, **kwargs):
         purchase_item = PurchaseItem.objects.get(id=self.purchase_item.id)
