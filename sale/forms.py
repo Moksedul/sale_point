@@ -13,7 +13,7 @@ class OrderForm(ModelForm):
         exclude = ('added_by', 'updated_by', 'time_stamp', 'time_updated', 'confirmed', 'canceled')
 
         widgets = {
-            'order_date': AdminDateWidget(),
+            'order_date': forms.DateInput(attrs={'type': 'date'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -39,15 +39,8 @@ class OrderItemForm(ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.empty_permitted = False
-        self.fields['product_stock'].queryset = StockEntry.objects.exclude(remaining_qty=0)
+        # self.fields['product_stock'].queryset = StockEntry.objects.exclude(remaining_qty=0)
         self.fields['product'].widget.attrs['onchange'] = '$selectStock(this)'
-
-        # if 'product' in self.data:
-        #     try:
-        #         product = int(self.data.get('product'))
-        #         self.fields['product_stock'].queryset = StockEntry.objects.filter(product=product)
-        #     except (ValueError, TypeError):
-        #         pass
 
 
 class OrderPaymentForm(ModelForm):

@@ -29,6 +29,7 @@
 					<th>Buy Rate</th>
 					<th>MSR</th>
 					<th>Remaining QTY</th>
+					<th title="Real Time QTY includes none confirmed orders Quantity">Real Time QTY</th>
 					<th>Date</th>
 					{% if user.is_superuser %}
 					<th>Added By</th>
@@ -44,6 +45,7 @@
 						<td>{{ object.purchase_item.price }} {{ object.purchase_item.product.currency }}</td>
 						<td>{{ object.min_sale_rate }} {{ object.purchase_item.product.currency }}</td>
 						<td>{{ object.remaining_qty }}</td>
+						<td>{{ object.real_time_quantity }}</td>
 						<td>{{ object.purchase_item.purchase.date|date:"d-m-y" }}</td>
 						{% if user.is_superuser %}
 						<td>{{object.added_by.first_name}} {{object.added_by.last_name}}</td>

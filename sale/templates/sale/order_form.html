@@ -12,9 +12,10 @@
     font-weight: 700;
     }
 </style>
+
     <div class="container">
-        <div class="card card-body responsive-form">
         <div class="text-center form-title">{{form_name}}</div>
+        <div class="card card-body responsive-form">
         <form method="post" id="order_form"
         data-info-url="{% url 'load-order-pre-info' %}"
         data-info-url2="{% url 'load-order-total-amount' %}"

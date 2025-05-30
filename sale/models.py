@@ -75,7 +75,7 @@ class Order(models.Model):
         time = now()
         month = time.month
         year = time.year
-        return 'UBQ-INV-' + str(year) + '-' + str(month) + '-' + str(self.pk)
+        return 'QDS-INV-' + str(year) + '-' + str(month) + '-' + str(self.pk)
 
     @property
     def order_items(self):
