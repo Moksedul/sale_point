@@ -77,14 +77,13 @@
 						</td>
 						<td>{{ object.total_amount }} {{ object.product.currency }}</td>
 						<td>{{ object.due }}</td>
-						<td>
+						<td style="white-space: nowrap;">
 							<div style="background-color: rgb(17, 168, 17);" class="rounded text-white p-1 m-1">
-								<strong>Delivery Partner</strong> <br>
+
 								{{ object.delivery_vendor }}
 							</div>
 							<div style="background-color: rgb(68, 68, 68);" class="rounded text-white p-1 m-1">
-								<strong>Delivery ID</strong> <br>
-								{{ object.delivery_id }}<br>
+								{{ object.delivery_id }}
 							</div>
 							<div style="
 								{% if object.returned %}
@@ -97,9 +96,7 @@
 								background-color: #5bc0de;
 								{% else %}
 								background-color: #0275d8;
-								{% endif %}"
-								 class="rounded text-white p-1 m-1">
-								<strong>Status</strong><br>
+								{% endif %}" class="rounded text-white p-1 m-1">
 								{% if object.returned %}
 								Returned
 								{% elif object.canceled %}
@@ -128,7 +125,7 @@
 								</span>
 							</span>
 							{% else %}
-							<span>Confirmed</span>
+							<span>&#9989;</span>
 							{% endif %}
 
 							{% if perms.sale.change_order and not object.confirmed and not object.canceled %}
