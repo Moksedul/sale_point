@@ -149,6 +149,16 @@ class OrderItem(models.Model):
     price = models.FloatField()
     inventory_updated = models.BooleanField(default=False)
 
+    def delete(self, using=None, keep_parents=False):
+        if self.inventory_updated:
+            stock = StockEntry.objects.get(id=self.product_stock.id)
+            stock.remaining_qty += self.quantity
+            stock.save()
+            inventory = StockInventory.objects.get(product=self.product)
+            inventory.sold_quantity -= self.quantity
+            inventory.save()
+        super(OrderItem, self).delete()
+
     @property
     def amount(self):
         return self.price * self.quantity
