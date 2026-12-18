@@ -27,7 +27,7 @@
 </head>
 
 <body class="bg-ta">
-<div class="page-wrapper chiller-theme toggled">
+<div class="page-wrapper chiller-theme toggled{% if paginator %} list-page{% endif %}">
 {% include 'main/side_menu.html' %}
   <main class="page-content">
     <div class="container-fluid">
@@ -159,6 +159,11 @@ $("#show-sidebar").click(function() {
     <!--for bottom js loading-->
     {% block bottom_js %}{% endblock %}
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
+    {% if page_obj.has_next %}
+    <script src="{% static 'main/js/jquery.waypoints.min.js' %}"></script>
+    <script src="{% static 'main/js/infinite.min.js' %}"></script>
+    <script src="{% static 'main/js/infinite.scrolling.js' %}"></script>
+    {% endif %}
 
 
 

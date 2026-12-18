@@ -89,9 +89,11 @@ background-color: black;
 
 
 .table-container{
+    overflow: auto;
+}
+
+.table-container:not(.infinite-trigger) {
     height: 60vh;
-    overflow-y: auto;
-    overflow-x: auto;
 }
 
 .table-list{

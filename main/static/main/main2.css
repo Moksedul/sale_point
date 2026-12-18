@@ -367,6 +367,57 @@ body {
   overflow-x: hidden;
 }
 
+/* Let the filters, heading and footer take their natural height. */
+.page-wrapper.list-page,
+.list-page .page-content,
+.list-page .page-content > .container-fluid,
+.list-page .container-fluid > .card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-wrapper.list-page {
+  height: 100dvh;
+}
+
+.list-page .page-content,
+.list-page .page-content > .container-fluid,
+.list-page .infinite-trigger {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.list-page .page-content {
+  padding-bottom: 0;
+  overflow-y: auto;
+}
+
+.list-page .footer {
+  position: static;
+  margin: 0;
+  flex: none;
+}
+
+.list-page #search {
+  flex: none;
+  margin: 0 0 .5rem;
+}
+
+.list-page .container-fluid > .card-body {
+  /* Keep the table usable even if the filters fill a short screen. */
+  flex: 1 0 8rem;
+}
+
+.list-page .infinite-trigger table {
+  display: table;
+  overflow: visible;
+  margin-bottom: 0;
+}
+
+.list-page .infinite-trigger form {
+  margin: 0;
+}
+
 /*------scroll bar---------------------*/
 
 ::-webkit-scrollbar {

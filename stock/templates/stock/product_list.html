@@ -65,25 +65,11 @@
 		</div>
 		<span >{% include 'main/pagination.html' %}</span>
 	</div>
-
-
-
-<!-- search options function-->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
-<!--for infinite scrolling-->
-<script type="text/javascript" src="{% static 'main/js/jquery.waypoints.min.js' %}"></script>
-<script type="text/javascript" src="{% static 'main/js/infinite.min.js' %}"></script>
-<!--this file also includes responsive container height-calculator -->
-<script type="text/javascript" src="{% static 'main/js/infinite.scrolling.js' %}"></script>
-<!--for infinite scrolling-->
-
+{% endblock content %}
 
 {% block styles %}
 <!--for search field auto complete function -->
 <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-<!-- search options function-->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 {% endblock %}
 
 {% block bottom_js %}
@@ -99,5 +85,3 @@
     });
 </script>
 {% endblock %}
-
-{% endblock content %}

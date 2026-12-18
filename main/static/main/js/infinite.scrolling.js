@@ -1,32 +1,18 @@
+(() => {
+    const viewport = document.querySelector('.infinite-trigger');
+    const rows = viewport?.querySelector('.infinite-container');
+    if (!rows || !document.querySelector('.infinite-more-link')) return;
 
+    new Waypoint.Infinite({
+        element: rows,
+        context: viewport,
+        offset: 'bottom-in-view',
+    });
 
-//for activating infinite scrolling
-var loaderContainer = $('.infinite-trigger')
-var infinite = new Waypoint.Infinite({
-	element: $('.infinite-container')[0],
-	context: $('.infinite-trigger'),
-
-	offset: 'bottom-in-view',
-
-	onBeforePageLoad: function () {
-		$.ajax({
-            url: "/loader",
-            success: function (data) { $(loaderContainer).append(data); },
-            dataType: 'html'
-            });
-	},
-	onAfterPageLoad: function () {
-		$( "#loading" ).remove();
-	}
-});
-
-
-//for responsive table container height
-$(document).ready(function(){
-	var bodyHeight = $("body").height();
-	var formHeight = $("#search").height()+60;
-	var footerHeight = $('.footer').height();
-	var contentHeight = bodyHeight - formHeight - footerHeight;
-	
-	$('.table-container').css('height', contentHeight);
-});
+    // Recheck the last row when filters wrap, the sidebar moves or rows reflow.
+    if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(() => Waypoint.refreshAll());
+        observer.observe(viewport);
+        observer.observe(rows);
+    }
+})();

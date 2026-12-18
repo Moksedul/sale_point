@@ -8,7 +8,7 @@ from finance.models import Investment, Investor, Expanse
 
 class InvestmentList(LoginRequiredMixin, ListView):
     model = Investment
-    template_name = 'investment/investment_list.html'
+    template_name = 'finance/investment_list.html'
     context_object_name = 'objects'
     ordering = '-id'
     paginate_by = 10
