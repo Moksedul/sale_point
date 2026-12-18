@@ -24,12 +24,11 @@ class StockEntry(models.Model):
     @property
     def real_time_quantity(self):
         from sale.models import OrderItem
-        order_items = OrderItem.objects.filter(product_stock=self)
-        total_sold = 0
-        for item in order_items:
-            total_sold += item.quantity
-        remaining = self.purchase_item.quantity - total_sold
-        return remaining
+        # Pending orders reserve stock. Returns and cancellations release it.
+        reserved = OrderItem.objects.filter(
+            product_stock=self, order_no__canceled=False, order_no__returned=False,
+        ).aggregate(quantity=models.Sum('quantity', default=0))
+        return self.purchase_item.quantity - reserved['quantity']
 
     def save(self, *args, **kwargs):
         purchase_item = PurchaseItem.objects.get(id=self.purchase_item.id)

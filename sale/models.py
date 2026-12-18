@@ -72,10 +72,7 @@ class Order(models.Model):
 
     @property
     def order_no(self):
-        time = now()
-        month = time.month
-        year = time.year
-        return 'QDS-INV-' + str(year) + '-' + str(month) + '-' + str(self.pk)
+        return f'QDS-INV-{self.order_date.year}-{self.order_date.month}-{self.pk}'
 
     @property
     def order_items(self):
@@ -132,7 +129,7 @@ class Order(models.Model):
         for item in self.order_items:
             product_profit += item.profit
 
-        total_profit = product_profit + delivery_charge_profit
+        total_profit = product_profit + delivery_charge_profit - self.discount
 
         return total_profit
 

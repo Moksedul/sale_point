@@ -39,7 +39,12 @@ class OrderItemForm(ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.empty_permitted = False
-        # self.fields['product_stock'].queryset = StockEntry.objects.exclude(remaining_qty=0)
+        # The form loads batches for the selected product via stock-options.
+        # Avoid rendering a full year's stock history for every blank line.
+        if not self.is_bound:
+            self.fields['product_stock'].queryset = StockEntry.objects.filter(
+                purchase_item__product_id=self.instance.product_id,
+            ) if self.instance.product_id else StockEntry.objects.none()
         self.fields['product'].widget.attrs['onchange'] = '$selectStock(this)'
 
 

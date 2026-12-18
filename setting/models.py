@@ -88,9 +88,9 @@ class Product(models.Model):
 
     @property
     def attributes(self):
-        attributes = ProductAttributeValue.objects.filter(product=self.pk)
-        attributes = attributes.filter(attribute_name__in=self.category.attributes.all())
-        return attributes
+        return ProductAttributeValue.objects.filter(
+            product=self.pk, attribute_name__productcategory=self.category_id,
+        ).select_related('attribute_name', 'attribute_value')
 
 
 class ProductAttributeValue(models.Model):

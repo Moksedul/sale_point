@@ -2,6 +2,7 @@ import csv
 from datetime import timedelta, date
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, F, Sum
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.timezone import now
@@ -64,63 +65,69 @@ def profit_loss_report(request):
 
 @login_required
 def insight(request):
-    date_from = request.POST.get('date_from')
-    date_to = request.POST.get('date_to')
-    if not date_from and not date_to or date_from == '' and date_to == '':
-        date_to = date.today()
-        date_from = date.today() - timedelta(days=30)
+    today = date.today()
+    if request.GET.get('period') == 'year':
+        date_from = (today - timedelta(days=364)).isoformat()
+        date_to = today.isoformat()
+    else:
+        date_from = request.POST.get('date_from') or (today - timedelta(days=30)).isoformat()
+        date_to = request.POST.get('date_to') or today.isoformat()
+    period = (date_from, date_to)
 
-    orders = Order.objects.filter(order_date__range=[date_from, date_to])
-    recent_orders = Order.objects.filter(order_date__range=[(date.today() - timedelta(days=7)), date.today()]).order_by('-id')
-    pending_orders = orders.filter(confirmed=False)
-    orders = orders.filter(confirmed=True, canceled=False, returned=False)
-    order_total_receivable = 0
-    order_total_received = 0
-    order_profit = 0
-    over_all_profit = 0
+    active = Order.objects.filter(order_date__range=period, canceled=False, returned=False)
+    orders = active.filter(confirmed=True)
+    line_amount = F('orderitem__quantity') * F('orderitem__price')
 
-    for item in orders:
-        order_total_receivable += item.grand_total
-        order_total_received += item.payment_received - item.refund_amount
-        order_profit += item.profit
+    # Keep each one-to-many relation in its own query. Joining payments to
+    # items would count each payment once per item on the same invoice.
+    totals = orders.aggregate(
+        count=Count('pk'),
+        delivery=Sum('delivery_charge', default=0),
+        delivery_cost=Sum('delivery_charge_paid', default=0),
+        discounts=Sum('discount', default=0),
+    )
+    items = orders.aggregate(
+        sales=Sum(line_amount, default=0),
+        cost=Sum(F('orderitem__quantity') * F('orderitem__product_stock__purchase_item__price'), default=0),
+    )
+    payments = orders.aggregate(total=Sum('orderpayment__paid_amount', default=0))['total']
+    refunds = orders.aggregate(total=Sum('orderrefund__refund_amount', default=0))['total']
+    receivable = items['sales'] + totals['delivery'] - totals['discounts']
+    order_profit = receivable - items['cost'] - totals['delivery_cost']
     order_info = {
-        'total': orders.count(),
-        'order_total_receivable': order_total_receivable,
-        'order_total_received': order_total_received,
-        'pending_orders': pending_orders.count(),
+        'total': totals['count'],
+        'order_total_receivable': round(receivable, 2),
+        'order_total_received': round(payments - refunds, 2),
+        'pending_orders': active.filter(confirmed=False).count(),
     }
 
-    purchases = Purchase.objects.filter(date__range=[date_from, date_to])
-    total_payable = 0
-    paid_amount = 0
-    for item in purchases:
-        total_payable += item.total_amount
-        paid_amount += item.paid_amount
-    purchase_info = {
-        'total_purchase': purchases.count(),
-        'total_payable': total_payable,
-        'paid_amount': paid_amount,
-    }
+    purchases = Purchase.objects.filter(date__range=period)
+    purchase_info = purchases.aggregate(
+        total_purchase=Count('pk'), paid_amount=Sum('initial_payment', default=0),
+    )
+    purchase_info['total_payable'] = purchases.aggregate(
+        total=Sum(F('purchaseitem__quantity') * F('purchaseitem__price'), default=0),
+    )['total']
+    expanse_info = Expanse.objects.filter(date__range=period).aggregate(
+        total_expanse=Count('pk'), total_amount=Sum('amount', default=0),
+    )
 
-    expanses = Expanse.objects.filter(date__range=[date_from, date_to])
-    expanse_amount = 0
-    for item in expanses:
-        expanse_amount += item.amount
-    expanse_info = {
-        'total_expanse': expanses.count(),
-        'total_amount': expanse_amount,
-    }
-
-    over_all_profit = order_profit - expanse_amount
-    over_all_profit = round(over_all_profit, 2)
+    recent_orders = (
+        Order.objects.filter(order_date__range=(today - timedelta(days=7), today))
+        .select_related('customer')
+        .annotate(invoice_total=Sum(line_amount, default=0) + F('delivery_charge') - F('discount'))
+        .order_by('-id')
+    )
 
     context = {
         'tittle': 'Business Insight',
+        'date_from': date_from,
+        'date_to': date_to,
         'order_info': order_info,
         'purchase_info': purchase_info,
         'expanse_info': expanse_info,
-        'order_profit': order_profit,
-        'over_all_profit': over_all_profit,
+        'order_profit': round(order_profit, 2),
+        'over_all_profit': round(order_profit - expanse_info['total_amount'], 2),
         'recent_orders': recent_orders,
     }
     return render(request, 'report/insight.html', context)
