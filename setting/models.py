@@ -6,7 +6,7 @@ class Business(models.Model):
     business_name = models.CharField(max_length=500)
     address = models.TextField(max_length=1000)
     phone_no = models.CharField(max_length=20)
-    business_logo = models.ImageField(upload_to='business_logo', default='default.jpg')
+    business_logo = models.ImageField(upload_to='business_logo', default='business_logo/retail-shop.jpg')
     email = models.EmailField(max_length=254)
 
     def __str__(self):
