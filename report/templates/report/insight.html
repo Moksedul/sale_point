@@ -10,9 +10,8 @@
     background-size: contain;
 }
 </style>
-{% if perms.report.view_orderreport %}
 <div class="text-center dashboard-heading-main">{{tittle}}</div>
-<form method="post" action="{% url 'insight' %}">
+<form method="post" action="{% url 'dashboard' %}">
     {% csrf_token %}
     <div class="card shadow">
         <table>
@@ -21,7 +20,7 @@
             <td><label for="date_to">To</label>:</td>
             <td><input class="form-control" id="date_to" name="date_to" type="date" value="{{ date_to }}"></td>
             <td><button class="btn btn-sm btn-primary" type="submit">Search</button></td>
-            <td><a class="btn btn-sm btn-outline-primary" href="{% url 'insight' %}?period=year">Last 12 months</a></td>
+            <td><a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard' %}?period=year">Last 12 months</a></td>
         </table>
     </div>
 </form>
@@ -151,10 +150,6 @@
         </div>
     </div>
 </div>
-
-
-</div>
-{% endif %}
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script>
     //for responsive table container height

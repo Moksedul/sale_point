@@ -15,7 +15,7 @@ Open [Sale Point](http://127.0.0.1:8000/) and sign in as `demo` with password `D
 
 ## Walkthrough
 
-1. Open **Reports → Insight → Last 12 months** to see sales, purchases, expenses and profit.
+1. Open [Dashboard](http://127.0.0.1:8000/dashboard/) and select **Last 12 months** to see sales, purchases, expenses and profit.
 2. In **Sales → New Order**, enter `01999000101` and leave the phone field to load Samira Chowdhury. Add `DEMO-100001` (Nova X5 smartphone) and `DEMO-100008` (Volt USB-C cable) using the barcode field.
 3. In **Sales → Orders List**, open an order to show payment details. Choose a pending order and note the product quantities.
 4. Compare **Stock → Inventory (History)** before and after confirming the pending order.

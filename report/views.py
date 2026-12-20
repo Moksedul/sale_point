@@ -1,7 +1,7 @@
 import csv
 from datetime import timedelta, date
 
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Count, F, Sum
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -64,6 +64,7 @@ def profit_loss_report(request):
 
 
 @login_required
+@permission_required('report.view_orderreport', raise_exception=True)
 def insight(request):
     today = date.today()
     if request.GET.get('period') == 'year':
