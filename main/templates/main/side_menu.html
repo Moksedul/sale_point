@@ -67,6 +67,14 @@
             </a>
           </li>
           {% endif %}
+          {% if perms.crm.view_customer %}
+          <li>
+            <a href="{% url 'customer-list' %}">
+              <i class="fa fa-users"></i>
+              <span>Customers</span>
+            </a>
+          </li>
+          {% endif %}
           <li class="sidebar-dropdown">
             <a href="#">
               <i class="fa fa-shopping-cart"></i>

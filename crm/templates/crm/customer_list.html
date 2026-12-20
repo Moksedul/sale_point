@@ -1,0 +1,61 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<form method="get" id="search" role="search">
+    <div class="form-row align-items-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="input-group input-group-sm">
+                <input type="search" name="filter" class="form-control"
+                       aria-label="Search customers by name, phone, email or address"
+                       placeholder="Name, phone, email or address" value="{{ request.GET.filter }}">
+                <div class="input-group-append">
+                    <button type="submit" class="btn btn-info">Search</button>
+                    {% if request.GET.filter %}
+                    <a class="btn btn-secondary" href="{% url 'customer-list' %}">Clear</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+<div class="card card-body">
+    <h1 class="form-title text-center h6 mb-0 py-1">{{ tittle }} ({{ paginator.count }})</h1>
+    <div class="table-container infinite-trigger">
+        <table class="table table-sm table-striped table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Added</th>
+                </tr>
+            </thead>
+            <tbody class="infinite-container">
+                {% for customer in customer_list %}
+                <tr class="infinite-item">
+                    <td>{{ customer.pk }}</td>
+                    <td class="font-weight-bold">{{ customer.name }}</td>
+                    <td class="text-nowrap"><a href="tel:{{ customer.phone_no }}">{{ customer.phone_no }}</a></td>
+                    <td>
+                        {% if customer.email %}
+                        <a href="mailto:{{ customer.email }}">{{ customer.email }}</a>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ customer.address }}</td>
+                    <td class="text-nowrap">{{ customer.time_stamp|date:"d M Y"|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        {% if request.GET.filter %}No customers match your search.{% else %}No customers yet.{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'main/pagination.html' %}
+</div>
+{% endblock %}

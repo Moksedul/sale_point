@@ -13,6 +13,7 @@ admin.site.index_title = 'Sale Point Admin'
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('main.urls')),
+    path('', include('crm.urls')),
     path('', include('stock.urls')),
     path('', include('sale.urls')),
     path('', include('report.urls')),
