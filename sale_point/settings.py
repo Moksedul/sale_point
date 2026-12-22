@@ -12,6 +12,9 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
@@ -19,13 +22,17 @@ TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-(5#ovaiiugql6i^*l1ed2jq$n&%d%g-tiwa%ofu+kwm&5(mzja'
+load_dotenv(BASE_DIR / '.env', interpolate=False)
+SECRET_KEY = os.getenv('SECRET_KEY', '')
+if not SECRET_KEY.strip():
+    raise ImproperlyConfigured('Set SECRET_KEY in .env or in the environment.')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'False').strip().lower() in {'true', '1', 'yes', 'on'}
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [
+    host.strip() for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host.strip()
+]
 
 
 # Application definition
@@ -85,10 +92,23 @@ WSGI_APPLICATION = 'sale_point.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases
 
+DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.sqlite3')
+DB_NAME = os.getenv('DB_NAME', '')
+if DB_ENGINE == 'django.db.backends.sqlite3':
+    DB_NAME = DB_NAME or 'db.sqlite3'
+    if DB_NAME != ':memory:' and not DB_NAME.startswith('file:'):
+        DB_NAME = os.path.join(BASE_DIR, DB_NAME)
+elif not DB_NAME:
+    raise ImproperlyConfigured('Set DB_NAME in .env or in the environment.')
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+        'ENGINE': DB_ENGINE,
+        'NAME': DB_NAME,
+        'USER': os.getenv('DB_USER', ''),
+        'PASSWORD': os.getenv('DB_PASSWORD', ''),
+        'HOST': os.getenv('DB_HOST', ''),
+        'PORT': os.getenv('DB_PORT', ''),
     }
 }
 
@@ -129,10 +149,12 @@ USE_TZ = False
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
-STATIC_URL = 'static/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
-STATIC_ROOT = '/home/moksedul/sale_point/static'
-MEDIA_URL = '/media/'
+STATIC_URL = (os.getenv('STATIC_URL') or '/static/').rstrip('/') + '/'
+STATIC_ROOT = BASE_DIR / (os.getenv('STATIC_ROOT') or 'staticfiles')
+
+MEDIA_ROOT = BASE_DIR / (os.getenv('MEDIA_ROOT') or 'media')
+MEDIA_URL = (os.getenv('MEDIA_URL') or '/media/').rstrip('/') + '/'
+
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 LOGIN_REDIRECT_URL = 'main-home'
 LOGOUT_REDIRECT_URL = 'login'

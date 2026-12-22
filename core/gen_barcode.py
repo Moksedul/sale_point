@@ -1,35 +1,21 @@
-import os
 import random
 import string
-import sys
-from io import BytesIO
-from os.path import expanduser
+from pathlib import Path
 
-from barcode import EAN13
 from barcode.upc import UniversalProductCodeA
 from barcode.writer import SVGWriter
-
-# # Write to a file-like object:
-# rv = BytesIO()
-# EAN13(str("100000902922"), writer=SVGWriter()).write(rv)
-
-# Or to an actual file:
-# with open("some_file.svg", "wb") as f:
-#     EAN13(str(100000011111), writer=SVGWriter()).write(f)
+from django.conf import settings
 from django.http import JsonResponse
 
 
 def generate_barcode(number):
-    root_dir = os.path.abspath(os.path.dirname(__name__))
-    directory = root_dir + '/media/barcodes/'
-    file_name_init = 'b-' + str(number) + '.svg'
-    file_name = directory + file_name_init
-    with open(file_name, "wb") as f:
+    directory = Path(settings.MEDIA_ROOT) / 'barcodes'
+    directory.mkdir(parents=True, exist_ok=True)
+    filename = f'b-{number}.svg'
+    with (directory / filename).open('wb') as f:
         UniversalProductCodeA(str(number), writer=SVGWriter()).write(f)
 
-    barcode_url = 'barcodes/' + file_name_init
-
-    return barcode_url
+    return f'barcodes/{filename}'
 
 
 def gen_barcode_add_product(request):

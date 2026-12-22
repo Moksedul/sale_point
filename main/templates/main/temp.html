@@ -8,14 +8,14 @@
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-    <link rel="stylesheet" type="text/css" href="{% static 'main/main.css'%}">
+    {% include 'main/styles.html' %}
  <link rel="shortcut icon" href="https://portal.richmondbd.com/imgs/richmond%20portal%20fav.png">
         <link rel="stylesheet" type="text/css" href="{% static 'main/css/style.css' %}" />
         <script src="{% static 'main/js/modernizr.custom.63321.js' %}"></script>
 		<style>
 			body {
 			    margin-top: 0rem;
-				background: #002933 url("/media/backgrounds/home_bg2.jpg");
+				background: #002933 url("{% get_media_prefix %}backgrounds/home_bg2.jpg");
 			}
 		</style>
         <title>Sale Point | Login</title>
