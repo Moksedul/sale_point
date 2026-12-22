@@ -2,7 +2,7 @@ import csv
 from datetime import timedelta, date
 
 from django.contrib.auth.decorators import login_required, permission_required
-from django.db.models import Count, F, Sum
+from django.db.models import Count, F, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.timezone import now
@@ -63,44 +63,65 @@ def profit_loss_report(request):
     return render(request, 'report/profit_loss_report.html', context)
 
 
+def daily_sales(orders, line_amount):
+    # Group each related table separately so multiple payments never multiply item totals.
+    days = orders.values('order_date')
+    items = {
+        row['order_date']: row for row in days.annotate(
+            sales=Sum(line_amount, default=0),
+            cost=Sum(F('orderitem__quantity') * F('orderitem__product_stock__purchase_item__price'), default=0),
+        )
+    }
+    payments = dict(days.annotate(amount=Sum('orderpayment__paid_amount', default=0))
+                    .values_list('order_date', 'amount'))
+    refunds = dict(days.annotate(amount=Sum('orderrefund__refund_amount', default=0))
+                   .values_list('order_date', 'amount'))
+
+    for row in days.annotate(count=Count('pk'), delivery=Sum('delivery_charge'),
+                             delivery_cost=Sum('delivery_charge_paid'), discounts=Sum('discount')):
+        day = row['order_date']
+        invoiced = items[day]['sales'] + row['delivery'] - row['discounts']
+        yield {
+            'date': day, 'orders': row['count'], 'invoiced': invoiced,
+            'received': payments[day] - refunds[day],
+            'profit': invoiced - items[day]['cost'] - row['delivery_cost'],
+        }
+
+
 @login_required
 @permission_required('report.view_orderreport', raise_exception=True)
 def insight(request):
     today = date.today()
-    if request.GET.get('period') == 'year':
-        date_from = (today - timedelta(days=364)).isoformat()
-        date_to = today.isoformat()
-    else:
-        date_from = request.POST.get('date_from') or (today - timedelta(days=30)).isoformat()
-        date_to = request.POST.get('date_to') or today.isoformat()
-    period = (date_from, date_to)
+    days = {'week': 7, 'year': 365}.get(request.GET.get('period'), 31)
+    start, end = today - timedelta(days=days - 1), today
+    error = None
+    if request.method == 'POST':
+        try:
+            first = date.fromisoformat(request.POST.get('date_from', ''))
+            last = date.fromisoformat(request.POST.get('date_to', ''))
+            if first > last:
+                raise ValueError
+            start, end = first, last
+        except ValueError:
+            error = 'Choose a valid start and end date. Showing the default period.'
+    period = (start, end)
 
-    active = Order.objects.filter(order_date__range=period, canceled=False, returned=False)
-    orders = active.filter(confirmed=True)
+    period_orders = Order.objects.filter(order_date__range=period)
+    active = period_orders.filter(canceled=False, returned=False)
     line_amount = F('orderitem__quantity') * F('orderitem__price')
-
-    # Keep each one-to-many relation in its own query. Joining payments to
-    # items would count each payment once per item on the same invoice.
-    totals = orders.aggregate(
-        count=Count('pk'),
-        delivery=Sum('delivery_charge', default=0),
-        delivery_cost=Sum('delivery_charge_paid', default=0),
-        discounts=Sum('discount', default=0),
+    sales = list(daily_sales(active.filter(confirmed=True), line_amount))
+    receivable = sum(day['invoiced'] for day in sales)
+    received = sum(day['received'] for day in sales)
+    order_profit = sum(day['profit'] for day in sales)
+    order_info = period_orders.aggregate(
+        pending_orders=Count('pk', filter=Q(confirmed=False, canceled=False, returned=False)),
+        canceled=Count('pk', filter=Q(canceled=True, returned=False)),
+        returned=Count('pk', filter=Q(returned=True)),
+        all_orders=Count('pk'),
     )
-    items = orders.aggregate(
-        sales=Sum(line_amount, default=0),
-        cost=Sum(F('orderitem__quantity') * F('orderitem__product_stock__purchase_item__price'), default=0),
-    )
-    payments = orders.aggregate(total=Sum('orderpayment__paid_amount', default=0))['total']
-    refunds = orders.aggregate(total=Sum('orderrefund__refund_amount', default=0))['total']
-    receivable = items['sales'] + totals['delivery'] - totals['discounts']
-    order_profit = receivable - items['cost'] - totals['delivery_cost']
-    order_info = {
-        'total': totals['count'],
-        'order_total_receivable': round(receivable, 2),
-        'order_total_received': round(payments - refunds, 2),
-        'pending_orders': active.filter(confirmed=False).count(),
-    }
+    confirmed = sum(day['orders'] for day in sales)
+    order_info.update(total=confirmed, order_total_receivable=round(receivable, 2),
+                      order_total_received=round(received, 2))
 
     purchases = Purchase.objects.filter(date__range=period)
     purchase_info = purchases.aggregate(
@@ -122,8 +143,11 @@ def insight(request):
 
     context = {
         'tittle': 'Business Insight',
-        'date_from': date_from,
-        'date_to': date_to,
+        'date_from': start, 'date_to': end, 'date_error': error,
+        'sales': sales,
+        'average': receivable / confirmed if confirmed else None,
+        'collected': received / receivable * 100 if receivable else None,
+        'margin': (order_profit - expanse_info['total_amount']) / receivable * 100 if receivable else None,
         'order_info': order_info,
         'purchase_info': purchase_info,
         'expanse_info': expanse_info,

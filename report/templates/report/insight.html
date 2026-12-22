@@ -1,163 +1,116 @@
 {% extends "main/base.html" %}
-{% load crispy_forms_tags static %}
+{% load static %}
+
+{% block styles %}
+<link rel="stylesheet" href="{% static 'report/dashboard.css' %}">
+{% endblock %}
 
 {% block content %}
-<style>
-.order-icon {
-    background-image: url("{% get_media_prefix %}icons/order_icon.png");
-    height: 50;
-    background-repeat: no-repeat;
-    background-size: contain;
-}
-</style>
-<div class="text-center dashboard-heading-main">{{tittle}}</div>
-<form method="post" action="{% url 'dashboard' %}">
-    {% csrf_token %}
-    <div class="card shadow">
-        <table>
-            <td><label for="date_from">From</label>:</td>
-            <td><input class="form-control" id="date_from" name="date_from" type="date" value="{{ date_from }}"></td>
-            <td><label for="date_to">To</label>:</td>
-            <td><input class="form-control" id="date_to" name="date_to" type="date" value="{{ date_to }}"></td>
-            <td><button class="btn btn-sm btn-primary" type="submit">Search</button></td>
-            <td><a class="btn btn-sm btn-outline-primary" href="{% url 'dashboard' %}?period=year">Last 12 months</a></td>
-        </table>
+{% include 'report/icons.html' %}
+<div class="dashboard-content">
+    <div class="toolbar">
+        <div class="text-center dashboard-heading-main">{{ tittle }}</div>
+        <details id="period">
+            <summary><svg><use href="#calendar"/></svg>{{ date_from|date:"M j, Y" }} – {{ date_to|date:"M j, Y" }}</summary>
+            <form method="post" action="{% url 'dashboard' %}">
+                {% csrf_token %}
+                <a href="{% url 'dashboard' %}?period=week">Last 7 days</a>
+                <a href="{% url 'dashboard' %}">Last 31 days</a>
+                <a href="{% url 'dashboard' %}?period=year">Last 12 months</a>
+                <label>From<input required type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}"></label>
+                <label>To<input required type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}"></label>
+                <button class="primary">Apply dates</button>
+            </form>
+        </details>
     </div>
-</form>
-<div class="dashboard-heading-second">Order Info</div>
-<div class="row">
-    <div class="col-md-2 p-2">
-        <div class="card shadow p-4">
-            <!-- <div class="order-icon"></div> -->
-            <div class="dashboard-heading">Confirmed Orders</div>
-            <div class="data-numbers" style="color: #4f8100;">{{order_info.total|floatformat:"0g"}}</div>
-        </div>
-    </div>
-    <div class="col-md-4 p-2">
-        <div class="card shadow p-4">
-            <div class="dashboard-heading">Total Invoiced</div>
-            <div class="data-numbers" style="color: #4750bb">{{order_info.order_total_receivable|floatformat:"-2g"}}</div>
-        </div>
-    </div>
-    <div class="col-md-4 p-2">
-        <div class="card shadow p-4">
-            <div class="dashboard-heading">Total Received</div>
-            <div class="data-numbers" style="color: #1520a1">{{order_info.order_total_received|floatformat:"-2g"}}</div>
-        </div>
-    </div>
-    <div class="col-md-2 p-2">
-        <div class="card shadow p-4">
-            <div class="dashboard-heading">Pending Orders</div>
-            <div class="data-numbers" style="color: #112c05">{{order_info.pending_orders}}</div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-8">
-        <div class="dashboard-heading-second mt-1">Purchase Info</div>
-        <div id="data-left">
-        <div class="row">
-            <div class="col-md-4 p-2">
-                <div class="card shadow p-4">
-                    <div class="dashboard-heading">Purchases</div>
-                    <div class="data-numbers">{{purchase_info.total_purchase}}</div>
-                </div>
+    {% if date_error %}<p role="alert">{{ date_error }}</p>{% endif %}
+    <section class="metrics" aria-label="Key metrics">
+        <article>
+            <h3><svg><use href="#invoice"/></svg>Total invoiced</h3>
+            <strong>৳{{ order_info.order_total_receivable|floatformat:"-2g" }}</strong>
+            <small>Avg. order <b>{% if average != None %}৳{{ average|floatformat:"0g" }}{% else %}—{% endif %}</b></small>
+        </article>
+        <article class="green">
+            <h3><svg><use href="#wallet"/></svg>Total received</h3>
+            <strong>৳{{ order_info.order_total_received|floatformat:"-2g" }}</strong>
+            <small>{% if collected != None %}<b>{{ collected|floatformat:"-1" }}%</b> collected{% else %}No invoices{% endif %}</small>
+        </article>
+        <article class="purple">
+            <h3><svg><use href="#trend"/></svg>Overall profit</h3>
+            <strong {% if over_all_profit < 0 %}class="loss"{% endif %}>৳{{ over_all_profit|floatformat:"-2g" }}</strong>
+            <small>Profit margin <b>{% if margin != None %}{{ margin|floatformat:"-1" }}%{% else %}—{% endif %}</b></small>
+        </article>
+        <article class="orange">
+            <h3><svg><use href="#bag"/></svg>Confirmed orders</h3>
+            <strong>{{ order_info.total|floatformat:"0g" }}</strong>
+            <small><b>{{ order_info.pending_orders }}</b> pending orders</small>
+        </article>
+    </section>
+    <div class="panels">
+        <section class="sales">
+            <div class="heading">
+                <h3>Sales overview</h3>
+                <select id="group" aria-label="Group sales by"></select>
             </div>
-            <div class="col-md-4 p-2">
-                <div class="card shadow p-4">
-                    <div class="dashboard-heading">Total Payable</div>
-                    <div class="data-numbers">{{purchase_info.total_payable|floatformat:"-2g"}}</div>
-                </div>
+            <div class="legend"><span>Invoiced</span><span>Order profit</span><small>BDT</small></div>
+            <div id="plot" tabindex="0" role="group" aria-label="Sales in BDT. Use the left and right arrows to explore dates.">
+                <svg id="chart" aria-hidden="true"></svg>
+                <output hidden></output>
             </div>
-            <div class="col-md-4 p-2">
-                <div class="card shadow p-4">
-                    <div class="dashboard-heading">Total Paid</div>
-                    <div class="data-numbers">{{purchase_info.paid_amount|floatformat:"-2g"}}</div>
-                </div>
+            {{ sales|json_script:"daily-sales" }}
+        </section>
+        <section class="status">
+            <h3>Order status</h3>
+            <div class="ring"><div><strong>{{ order_info.all_orders|floatformat:"0g" }}</strong><small>Total orders</small></div></div>
+            <dl>
+                <div><dt>Confirmed</dt><dd>{{ order_info.total }}</dd></div>
+                <div><dt>Pending</dt><dd>{{ order_info.pending_orders }}</dd></div>
+                <div><dt>Canceled</dt><dd>{{ order_info.canceled }}</dd></div>
+                <div><dt>Returned</dt><dd>{{ order_info.returned }}</dd></div>
+            </dl>
+        </section>
+        <section class="recent">
+            <div class="heading"><h3>Recent orders <small>Past week</small></h3>
+                {% if perms.sale.view_order %}<a href="{% url 'order-list' %}">View all <span aria-hidden="true">→</span></a>{% endif %}
             </div>
-        </div>
-        <div class="dashboard-heading-second mt-1">Expenses</div>
-        <div class="row">
-            <div class="col-md-6 p-2">
-                <div class="card shadow p-4">
-                    <div class="dashboard-heading">Expense Entries</div>
-                    <div class="data-numbers">{{expanse_info.total_expanse}}</div>
-                </div>
-            </div>
-            <div class="col-md-6 p-2">
-                <div class="card shadow p-4">
-                    <div class="dashboard-heading">Total Expenses</div>
-                    <div class="data-numbers">{{expanse_info.total_amount|floatformat:"-2g"}}</div>
-                </div>
-            </div>
-        </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="dashboard-heading-second mt-1">Recent Orders</div>
-        <div class="row">
-            
-            <div class="col-md-12 p-2">
-                <div class="table-container card shadow p-2">
-                    <table class="table table-sm table-striped table-bordered">
+            <div class="scroll" tabindex="0" role="region" aria-label="Recent orders from the past week">
+                <table>
+                    <thead><tr><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for order in recent_orders %}
                         <tr>
-                            <th>Name</th>
-                            <th>Date</th>
-                            <th>Amount</th>
-                            <th>Status</th>
+                            <td><span class="avatar">{{ order.customer.name|first|upper|default:"?" }}</span>{{ order.customer.name|default:"Walk-in" }}<small>{{ order.order_date|date:"M j, Y" }}</small></td>
+                            <td>{{ order.order_date|date:"M j, Y" }}</td>
+                            <td>৳{{ order.invoice_total|floatformat:"-2g" }}</td>
+                            <td>{% if order.returned %}<span class="purple">Returned</span>
+                                {% elif order.canceled %}<span class="red">Canceled</span>
+                                {% elif order.delivered %}<span class="green">Delivered</span>
+                                {% elif order.confirmed %}<span>Processing</span>
+                                {% else %}<span class="orange">Pending</span>{% endif %}</td>
                         </tr>
-                        <tbody>
-                            {% for order in recent_orders %}
-                            <tr>
-                                <td>{{order.customer.name}}</td>
-                                <td>{{order.order_date}}</td>
-                                <td>{{order.invoice_total|floatformat:"-2g"}}</td>
-                                <td>
-                                    {% if order.returned %}
-                                    Returned
-                                    {% elif order.canceled %}
-                                    Canceled
-                                    {% elif order.delivered %}
-                                    Delivered
-                                    {% elif order.confirmed %}
-                                    Processing
-                                    {% else %}
-                                    Pending
-                                    {% endif %}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                    {% empty %}
+                        <tr><td colspan="4">No recent orders in the past week.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
             </div>
-        </div>
+        </section>
+        <section class="summary">
+            <h3>Financial summary</h3>
+            <dl>
+                <div><dt>Purchases</dt><dd>{{ purchase_info.total_purchase }}</dd></div>
+                <div><dt>Total payable</dt><dd>৳{{ purchase_info.total_payable|floatformat:"-2g" }}</dd></div>
+                <div><dt>Total paid</dt><dd>৳{{ purchase_info.paid_amount|floatformat:"-2g" }}</dd></div>
+                <div><dt>Expense entries</dt><dd>{{ expanse_info.total_expanse }}</dd></div>
+                <div><dt>Total expenses</dt><dd>৳{{ expanse_info.total_amount|floatformat:"-2g" }}</dd></div>
+                <div><dt>Order profit</dt><dd>৳{{ order_profit|floatformat:"-2g" }}</dd></div>
+                <div><dt>Overall profit</dt><dd {% if over_all_profit < 0 %}class="loss"{% endif %}>৳{{ over_all_profit|floatformat:"-2g" }}</dd></div>
+            </dl>
+        </section>
     </div>
 </div>
+{% endblock %}
 
-<div class="dashboard-heading-second mt-1">Profit/Loss</div>
-<div class="row">
-    <div class="col-md-4 p-2">
-        <div class="card shadow p-2">
-            <div class="dashboard-heading">Order Profit</div>
-            <div class="data-numbers" style="color: #4750bb">{{order_profit|floatformat:"-2g"}}</div>
-        </div>
-    </div>
-    <div class="col-md-4 p-2">
-        <div class="card shadow p-2">
-            <div class="dashboard-heading">Overall Profit</div>
-            <div class="data-numbers" style="color: #1520a1">{{over_all_profit|floatformat:"-2g"}}</div>
-        </div>
-    </div>
-</div>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script>
-    //for responsive table container height
-$(document).ready(function(){
-
-	var contentHeight = $("#data-left").height()-15;
-	console.log(contentHeight);
-	$('.table-container').css('height', contentHeight);
-});
-</script>
-{% endblock content %}
+{% block bottom_js %}
+<script type="module" src="{% static 'report/dashboard.js' %}"></script>
+{% endblock %}
