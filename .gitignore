@@ -137,3 +137,9 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# PyCharm project files
+.idea/
+*.iml
+*.ipr
+*.iws
