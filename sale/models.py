@@ -9,6 +9,15 @@ from stock.models import StockInventory, StockEntry
 
 
 class Order(models.Model):
+    class Meta:
+        permissions = [('view_all_orders', 'Can view all orders')]
+
+    @classmethod
+    def visible_to(cls, user):
+        if user.is_staff or user.has_perm('sale.view_all_orders'):
+            return cls.objects.all()
+        return cls.objects.filter(added_by=user)
+
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, null=True, blank=True)
     delivery_vendor = models.ForeignKey(DeliveryVendor, on_delete=models.SET_NULL, null=True, blank=True)
     delivery_id = models.CharField(max_length=50, default='-')

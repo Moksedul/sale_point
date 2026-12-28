@@ -24,6 +24,8 @@ With `DEBUG=False`, run `python manage.py collectstatic --noinput` and configure
 
 ## Run the client demo
 
+Set `DEMO_CASHIER_PASSWORD` in `.env` or the deployment environment before seeding to enable the `cashier` login. If omitted, the seeded cashier has no usable password.
+
 SQLite files stay on your machine. To create a fresh local demo, run these commands in the project's Python environment.
 
 ```powershell

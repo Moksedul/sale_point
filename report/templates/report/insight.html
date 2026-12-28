@@ -71,7 +71,7 @@
         </section>
         <section class="recent">
             <div class="heading"><h3>Recent orders <small>Past week</small></h3>
-                {% if perms.sale.view_order %}<a href="{% url 'order-list' %}">View all <span aria-hidden="true">→</span></a>{% endif %}
+                {% if perms.sale.view_order or perms.sale.view_all_orders %}<a href="{% url 'order-list' %}">View all <span aria-hidden="true">→</span></a>{% endif %}
             </div>
             <div class="scroll" tabindex="0" role="region" aria-label="Recent orders from the past week">
                 <table>

@@ -12,10 +12,11 @@ class CustomerList(LoginRequiredMixin, PermissionRequiredMixin, ListView):
     paginate_by = 25
     extra_context = {'tittle': 'Customer List'}
 
+    def has_permission(self):
+        return super().has_permission() or self.request.user.has_perm('crm.view_all_customers')
+
     def get_queryset(self):
-        customers = super().get_queryset()
-        if not self.request.user.is_staff:
-            customers = customers.filter(added_by=self.request.user)
+        customers = Customer.visible_to(self.request.user).order_by(*self.ordering)
 
         search = self.request.GET.get('filter', '').strip()
         if search:

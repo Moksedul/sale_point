@@ -1,3 +1,4 @@
+import os
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
@@ -5,6 +6,7 @@ from random import Random
 
 from barcode.upc import UniversalProductCodeA
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.management import BaseCommand, call_command
 from django.core.management.base import CommandError
 from django.db import transaction
@@ -24,6 +26,7 @@ from ._demo_catalog import PRODUCTS, SUPPLIERS
 from ._demo_customers import customer_pool
 
 SHOP = "Riverbend Home & Tech"
+BUSINESS_APPS = ("crm", "finance", "purchase", "report", "sale", "setting", "stock")
 PAYMENTS = ("Cash", "bKash", "Nagad", "Card", "Bank Transfer")
 COURIERS = ("Pathao Courier", "Steadfast Courier", "RedX")
 
@@ -96,7 +99,13 @@ class Command(BaseCommand):
             )
         self.manager.date_joined = self.at(self.start, 8)
         self.manager.save(update_fields=["date_joined"])
-        # The cashier names are for attribution only. They have no usable passwords.
+        cashier = User.objects.create_user(
+            username="cashier", password=os.getenv("DEMO_CASHIER_PASSWORD") or None, first_name="Cashier",
+            date_joined=self.manager.date_joined, is_staff=False, is_superuser=False,
+        )
+        cashier.user_permissions.set(Permission.objects.filter(content_type__app_label__in=BUSINESS_APPS))
+
+        # These inactive cashiers are only used for attribution.
         self.staff = [self.manager] + [
             User.objects.create_user(
                 username=f"cashier.{first.lower()}", first_name=first, last_name=last,

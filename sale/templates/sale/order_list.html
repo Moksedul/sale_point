@@ -117,6 +117,7 @@
 						<td style="white-space: nowrap;">
 							<a class="" title="Print Invoice" href="{% url 'invoice' object.id %}">&#128195;</a>|
 							{% if not object.canceled %}
+							{% if user.is_staff or object.added_by_id == user.pk or perms.sale.change_order %}
 							{% if not object.confirmed %}
 							<span id="btn-modal-{{object.id}}">
 								<span title="Click to confirm order" class="btn btn-sm btn-info" id="urL{{object.id}}"
@@ -136,11 +137,12 @@
 									href="{% url 'update-order-after-confirmed' object.id %}"><i
 										class="fa fa-edit"></i></a></span>
 							{% endif %}
+							{% include 'sale/order-confirmation-modal.html' %}
+							{% endif %}
 							{% if perms.sale.delete_order and not object.confirmed %}
 							|<a class="" title="Delete Order" href="{% url 'delete-order' object.id %}"><i
 									class="fa fa-trash"></i></a>
 							{% endif %}
-							{% include 'sale/order-confirmation-modal.html' %}
 							{% else %}
 							|<i class="fa fa-edit disabled"></i>
 							|<i class="fa fa-trash disabled"></i>

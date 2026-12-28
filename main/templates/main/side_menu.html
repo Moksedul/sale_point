@@ -67,7 +67,7 @@
             </a>
           </li>
           {% endif %}
-          {% if perms.crm.view_customer %}
+          {% if perms.crm.view_customer or perms.crm.view_all_customers %}
           <li>
             <a href="{% url 'customer-list' %}">
               <i class="fa fa-users"></i>
@@ -87,7 +87,7 @@
                   <a href="{% url 'new-order' %}">New Order</a>
                 </li>
                 {% endif %}
-                {% if perms.sale.view_order %}
+                {% if perms.sale.view_order or perms.sale.view_all_orders %}
                 <li>
                   <a href="{% url 'order-list' %}">Orders List</a>
                 </li>

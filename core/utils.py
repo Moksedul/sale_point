@@ -1,5 +1,6 @@
 from itertools import chain
 
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import BadRequest
 from django.http import JsonResponse
 from django.shortcuts import render
@@ -12,11 +13,9 @@ from setting.models import Product
 from stock.models import StockEntry
 
 
+@login_required
 def autocomplete_search_customer(request):
-    if request.user.is_staff:
-        customers = Customer.objects.all()
-    else:
-        customers = Customer.objects.filter(added_by=request.user)
+    customers = Customer.visible_to(request.user)
     data = []
 
     if 'term' in request.GET:
@@ -33,10 +32,11 @@ def autocomplete_search_customer(request):
     return JsonResponse(data, safe=False)
 
 
+@login_required
 def select_customer(request):
     phone_no = request.GET.get('phone_no')
-    if phone_no:
-        customer = Customer.objects.get(phone_no=phone_no)
+    customer = Customer.visible_to(request.user).filter(phone_no=phone_no).first() if phone_no else None
+    if customer:
         data = {
             'customer_name': customer.name,
             'customer_email': customer.email,

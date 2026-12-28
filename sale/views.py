@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.forms import formset_factory, inlineformset_factory, Textarea
 from django.forms.widgets import Input
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.views.generic import ListView, UpdateView, CreateView, DeleteView
 
 from crm.forms import CustomerForm
@@ -43,11 +43,7 @@ class OrderList(LoginRequiredMixin, ListView):
         return context
 
     def get_queryset(self):
-        staff = self.request.user.is_staff
-        if staff:
-            orders = Order.objects.all().order_by('confirmed', '-id')
-        else:
-            orders = Order.objects.filter(added_by=self.request.user)
+        orders = Order.visible_to(self.request.user).order_by('confirmed', '-id')
 
         product_contains = self.request.GET.get('product')
 
@@ -123,10 +119,20 @@ class OrderUpdate(LoginRequiredMixin, UpdateView):
         return context
 
 
+def writable_orders(user, permission):
+    orders = Order.visible_to(user)
+    if user.is_staff or user.has_perm(permission):
+        return orders
+    return orders.filter(added_by=user)
+
+
 class OrderDelete(LoginRequiredMixin, DeleteView):
     model = Order
     template_name = 'main/confirm_delete.html'
     success_url = '/order_list'
+
+    def get_queryset(self):
+        return writable_orders(self.request.user, 'sale.delete_order')
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -252,7 +258,7 @@ def order_create(request):
 
 @login_required
 def order_update(request, pk):
-    order = Order.objects.get(id=pk)
+    order = get_object_or_404(writable_orders(request.user, 'sale.change_order'), pk=pk)
     order_form = OrderForm(instance=order)
     customer_form = CustomerForm(instance=Customer.objects.get(id=order.customer.pk))
     order_item_set = inlineformset_factory(Order, OrderItem, form=OrderItemForm, extra=0, can_delete=True)
@@ -325,7 +331,7 @@ def order_update(request, pk):
 
 @login_required
 def order_update_after_confirmed(request, pk):
-    order = Order.objects.get(id=pk)
+    order = get_object_or_404(writable_orders(request.user, 'sale.change_order'), pk=pk)
     order_form = OrderFormAfterConfirmed(instance=order)
 
     order_payment_set = inlineformset_factory(Order, OrderPayment, form=OrderPaymentForm, extra=1, can_delete=True)
@@ -387,7 +393,7 @@ def order_update_after_confirmed(request, pk):
 @login_required
 def order_confirm(request, pk):
     confirmed = request.GET.get('confirmed')
-    order = Order.objects.get(id=pk)
+    order = get_object_or_404(writable_orders(request.user, 'sale.change_order'), pk=pk)
     if confirmed:
         order.confirmed = True
         order.save()
@@ -403,7 +409,7 @@ def order_confirm(request, pk):
 @login_required
 def invoice(request, pk):
     business = Business.objects.all().last()
-    orders = Order.objects.filter(id=pk)
+    orders = Order.visible_to(request.user).filter(id=pk)
 
     context = {
         'title': 'Invoice Print',
@@ -419,7 +425,7 @@ def invoice(request, pk):
 def mass_invoice_print(request):
     orders_selected = request.POST.getlist('selected_orders')
     business = Business.objects.all().last()
-    orders = Order.objects.filter(id__in=orders_selected)
+    orders = Order.visible_to(request.user).filter(id__in=orders_selected)
 
     context = {
         'title': 'Invoice Print',

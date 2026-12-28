@@ -3,6 +3,15 @@ from django.db import models
 
 
 class Customer(models.Model):
+    class Meta:
+        permissions = [('view_all_customers', 'Can view all customers')]
+
+    @classmethod
+    def visible_to(cls, user):
+        if user.is_staff or user.has_perm('crm.view_all_customers'):
+            return cls.objects.all()
+        return cls.objects.filter(added_by=user)
+
     name = models.CharField(max_length=200)
     phone_no = models.CharField(max_length=20, unique=True)
     email = models.EmailField(max_length=254, unique=True, null=True, blank=True)
